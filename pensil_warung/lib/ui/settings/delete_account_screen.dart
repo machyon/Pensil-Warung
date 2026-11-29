@@ -125,7 +125,7 @@ class _BodyState extends State<_Body> {
               child: Text(context.tr('YANG IKUT TERHAPUS', 'ALSO DELETED'), style: appText(13, weight: FontWeight.w700, color: context.colors.muted, letterSpacing: 0.4)),
             ),
             _Lost(Icons.inventory_2_outlined, context.tr('Produk dan stok', 'Products and stock'),
-                products.loaded ? context.tr('${products.items.length} barang', '${products.items.length} items') : null),
+                products.loaded ? context.tr('${products.items.length} barang', products.items.length == 1 ? '1 item' : '${products.items.length} items') : null),
             _Lost(Icons.receipt_long_outlined, context.tr('Histori jualan', 'Sales history'),
                 context.tr('Semua transaksi sejak akun dibuat', 'All transactions since the account was created')),
             _Lost(Icons.bar_chart_rounded, context.tr('Laporan analitik', 'Analytics reports'),

@@ -102,7 +102,7 @@ class _Body extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             scheduled
-                ? context.tr('Terkirim ${untilText(b.shownAt, long: true)}', 'Sends in ${untilText(b.shownAt, long: true)}')
+                ? context.tr('Terkirim ${untilText(b.shownAt, long: true)}', 'Sends in ${untilText(b.shownAt, long: true).replaceFirst(RegExp(r' left$'), '')}')
                 : cancelled
                     ? context.tr(
                         'Dibatalkan oleh ${b.cancelledByName ?? 'penyiar'}, ${b.cancelledAt == null ? '' : wibRelative(b.cancelledAt!).toLowerCase()}',
@@ -124,7 +124,7 @@ class _Body extends StatelessWidget {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(context.tr('Semua pengguna', 'All users'), style: appText(15, weight: FontWeight.w700)),
-                Text(context.tr('${groupedDigits(count)} akun', '${groupedDigits(count)} accounts'), style: appText(14, color: context.colors.label)),
+                Text(context.tr('${groupedDigits(count)} akun', count == 1 ? '1 account' : '${groupedDigits(count)} accounts'), style: appText(14, color: context.colors.label)),
               ]),
             ),
           ]),
@@ -260,7 +260,7 @@ class _Actions extends StatelessWidget {
         Text(context.tr('Batalkan siaran ini?', 'Cancel this broadcast?'), style: appText(22, weight: FontWeight.w800, letterSpacing: -0.3)),
         const SizedBox(height: 12),
         Text(context.tr('Siaran tidak akan dikirim ke ${groupedDigits(count)} pengguna. Kalau ingin mengirimnya nanti, kamu perlu membuatnya lagi.',
-            'The broadcast will not be sent to ${groupedDigits(count)} users. To send it later, you will need to create it again.'),
+            'The broadcast will not be sent to ${count == 1 ? '1 user' : '${groupedDigits(count)} users'}. To send it later, you will need to create it again.'),
             style: appText(15, color: context.colors.label).copyWith(height: 22 / 15)),
         const SizedBox(height: 18),
         Row(children: [

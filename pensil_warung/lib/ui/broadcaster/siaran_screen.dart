@@ -59,7 +59,7 @@ class _SiaranScreenState extends State<SiaranScreen> {
           AppHeader(
             title: context.tr('Siaran', 'Broadcasts'),
             subtitle: vm.loaded
-                ? context.tr('Ke semua pengguna · ${groupedDigits(vm.recipientCount)} akun', 'To all users · ${groupedDigits(vm.recipientCount)} accounts')
+                ? context.tr('Ke semua pengguna · ${groupedDigits(vm.recipientCount)} akun', 'To all users · ${vm.recipientCount == 1 ? '1 account' : '${groupedDigits(vm.recipientCount)} accounts'}')
                 : null,
             avatar: true,
           ),

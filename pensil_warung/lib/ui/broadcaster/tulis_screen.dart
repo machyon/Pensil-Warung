@@ -47,7 +47,7 @@ class TulisScreen extends StatelessWidget {
           child: _Form(
             key: ValueKey(draft.revision),
             draft: draft,
-            recipients: count == null ? '…' : context.tr('${groupedDigits(count)} akun', '${groupedDigits(count)} accounts'),
+            recipients: count == null ? '…' : context.tr('${groupedDigits(count)} akun', count == 1 ? '1 account' : '${groupedDigits(count)} accounts'),
           ),
         ),
         Container(

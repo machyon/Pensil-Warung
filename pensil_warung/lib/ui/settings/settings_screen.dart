@@ -179,7 +179,7 @@ Future<void> _confirmSignOut(BuildContext context) async {
             child: Row(children: [
               const Icon(Icons.edit_note_rounded, size: 20),
               const SizedBox(width: 10),
-              Expanded(child: Text(context.tr('$unsaved baris di Catat belum disimpan', '$unsaved lines in Log not saved yet'), style: appText(13, weight: FontWeight.w600))),
+              Expanded(child: Text(context.tr('$unsaved baris di Catat belum disimpan', unsaved == 1 ? '1 line in Log not saved yet' : '$unsaved lines in Log not saved yet'), style: appText(13, weight: FontWeight.w600))),
             ]),
           ),
         ],

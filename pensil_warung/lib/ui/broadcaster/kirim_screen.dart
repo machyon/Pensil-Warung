@@ -56,7 +56,7 @@ class _KirimScreenState extends State<KirimScreen> {
     final ok = await showAppSheet<bool>(
       context,
       builder: (context) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(later ? context.tr('Jadwalkan untuk $when?', 'Schedule for $when?') : context.tr('Kirim ke ${groupedDigits(count)} pengguna sekarang?', 'Send to ${groupedDigits(count)} users now?'),
+        Text(later ? context.tr('Jadwalkan untuk $when?', 'Schedule for $when?') : context.tr('Kirim ke ${groupedDigits(count)} pengguna sekarang?', count == 1 ? 'Send to 1 user now?' : 'Send to ${groupedDigits(count)} users now?'),
             style: appText(22, weight: FontWeight.w800, letterSpacing: -0.3).copyWith(height: 28 / 22)),
         const SizedBox(height: 12),
         Text(
@@ -76,7 +76,7 @@ class _KirimScreenState extends State<KirimScreen> {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(d.title.trim(), style: appText(15, weight: FontWeight.w700)),
-                Text('${categoryText(context, d.category)} · ${context.tr('${groupedDigits(count)} penerima', '${groupedDigits(count)} recipients')}',
+                Text('${categoryText(context, d.category)} · ${context.tr('${groupedDigits(count)} penerima', count == 1 ? '1 recipient' : '${groupedDigits(count)} recipients')}',
                     style: appText(13, weight: FontWeight.w600, color: context.colors.muted)),
               ]),
             ),
@@ -214,7 +214,7 @@ class _KirimScreenState extends State<KirimScreen> {
                     ),
                   ),
                   _Line(context.tr('Penerima', 'Recipients'), context.tr('Semua pengguna', 'All users'),
-                      sub: context.tr('${groupedDigits(count)} akun', '${groupedDigits(count)} accounts')),
+                      sub: context.tr('${groupedDigits(count)} akun', count == 1 ? '1 account' : '${groupedDigits(count)} accounts')),
                   _Line(context.tr('Kategori', 'Category'), categoryText(context, d.category)),
                   _Line(context.tr('Judul', 'Title'), d.title.trim()),
                   _Line(context.tr('Waktu', 'Time'), d.sendNow ? context.tr('Sekarang', 'Now') : _label(d)),
