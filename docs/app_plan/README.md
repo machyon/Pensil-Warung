@@ -7,7 +7,7 @@ The Flutter client in `pensil_warung/`. The plan is split into small files, so r
 3. `branches/NN-*.md`: one file per branch, holding its screens, endpoints, rules, commits and done-when checks. Read only the branch you're working on.
 4. `backend_issues.md`: backend faults found while building the app. Append to it, never fix the backend from an app branch.
 
-The design source is the "Prototype" canvas, page Hi-Fi: https://claude.ai/code/artifact/6b2fbac6-7e39-4e12-927c-37523595267d. Screens are named by their file, `project/<Name>.dc.html`, with the canvas number in brackets (for example `AppCatat` [04]). The API is `docs/api.md`.
+The design source is the "Prototype" canvas, page Hi-Fi: https://claude.ai/code/artifact/6b2fbac6-7e39-4e12-927c-37523595267d. Screens are named by their file, `project/<Name>.dc.html`, with the canvas number in brackets (for example `AppCatat` [04]). The API is `docs/api.md`. Dark mode and English (branches 13–14) use the dark canvas https://claude.ai/artifact/H4TRzDsf6y5dKrcCKXmzrc and the English canvas https://claude.ai/artifact/NvHfgzspGLCZmVHmgrKait, with local copies in `.design/dark/` and `.design/english/` (not committed).
 
 ## Workflow
 - The app talks to the **real local backend from the first commit**. There are no fake repositories. Start it with `cd backend && cargo run -- migrate && cargo run` before running the app.
@@ -31,3 +31,5 @@ The design source is the "Prototype" canvas, page Hi-Fi: https://claude.ai/code/
 | 10 | `feature/app-settings` | `branches/10-app-settings.md` | 2 |
 | 11 | `feature/app-broadcaster` | `branches/11-app-broadcaster.md` | 10 |
 | 12 | release `app-v0.1.0` | `branches/12-app-release.md` | all |
+| 13 | `feature/app-theme-locale` | `branches/13-app-theme-locale.md` | 1–11 |
+| 14a–e | `feature/app-dark-en-<area>` (auth, catat, histori, produk, settings), **in parallel** | `branches/14-app-dark-en.md` (common rules + your area's section only) | 13 |
