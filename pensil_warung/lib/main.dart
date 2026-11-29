@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -127,13 +128,22 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         Provider(create: (_) => BroadcasterRepository(widget.api)),
         Provider(create: (_) => CatatRepository(widget.api, _products)),
       ],
-      child: MaterialApp.router(
-        title: 'Pensil Warung',
-        theme: buildTheme(Brightness.light),
-        routerConfig: _router,
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(textScaler: context.watch<DisplaySettings>().textScaler),
-          child: child!,
+      child: ListenableBuilder(
+        listenable: _display,
+        builder: (context, _) => MaterialApp.router(
+          title: 'Pensil Warung',
+          theme: buildTheme(Brightness.light),
+          darkTheme: buildTheme(Brightness.dark),
+          themeMode: _display.themeMode,
+          routerConfig: _router,
+          builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+            value: (Theme.of(context).brightness == Brightness.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
+                .copyWith(statusBarColor: Colors.transparent, systemNavigationBarColor: context.colors.paper),
+            child: MediaQuery(
+              data: MediaQuery.of(context).copyWith(textScaler: _display.textScaler),
+              child: child!,
+            ),
+          ),
         ),
       ),
     );

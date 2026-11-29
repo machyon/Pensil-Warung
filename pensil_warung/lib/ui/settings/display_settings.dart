@@ -1,8 +1,8 @@
-import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../data/prefs.dart';
 
-/// Tampilan: text size (applied to the whole app) and tema (saved, no effect yet).
+/// Tampilan: text size, tema and language, applied to the whole app.
 class DisplaySettings extends ChangeNotifier {
   DisplaySettings(this._prefs) : textSize = _prefs.textSize, tema = _prefs.tema;
 
@@ -14,6 +14,8 @@ class DisplaySettings extends ChangeNotifier {
 
   int textSize;
   int tema;
+
+  ThemeMode get themeMode => const [ThemeMode.light, ThemeMode.dark, ThemeMode.system][tema];
 
   TextScaler get textScaler => TextScaler.linear(_scales[textSize]);
 
