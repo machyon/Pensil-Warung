@@ -141,7 +141,7 @@ class _BodyState extends State<_Body> {
                       if (vm.error != null)
                         Padding(
                           padding: const EdgeInsets.only(top: 12),
-                          child: Text(vm.error!, style: appText(14, weight: FontWeight.w700, color: AppColors.error)),
+                          child: Text(vm.error!, style: appText(14, weight: FontWeight.w700, color: context.colors.error)),
                         ),
                     ],
                   ),
@@ -150,9 +150,9 @@ class _BodyState extends State<_Body> {
             ),
             Container(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-              decoration: const BoxDecoration(
-                color: AppColors.surface,
-                border: Border(top: BorderSide(color: AppColors.border)),
+              decoration: BoxDecoration(
+                color: context.colors.surface,
+                border: Border(top: BorderSide(color: context.colors.border)),
               ),
               child: PrimaryButton(
                 label: 'Simpan',

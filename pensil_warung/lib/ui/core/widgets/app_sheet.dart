@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n.dart';
 import '../theme.dart';
 import 'buttons.dart';
 
@@ -8,7 +9,7 @@ Future<T?> showAppSheet<T>(BuildContext context, {required WidgetBuilder builder
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: AppColors.surface,
+    backgroundColor: context.colors.surface,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
     builder: (context) => SafeArea(
       child: Padding(
@@ -21,7 +22,7 @@ Future<T?> showAppSheet<T>(BuildContext context, {required WidgetBuilder builder
               child: Container(
                 width: 40,
                 height: 4,
-                decoration: BoxDecoration(color: AppColors.fieldBorder, borderRadius: BorderRadius.circular(2)),
+                decoration: BoxDecoration(color: context.colors.fieldBorder, borderRadius: BorderRadius.circular(2)),
               ),
             ),
             const SizedBox(height: 16),
@@ -38,8 +39,8 @@ Future<bool> confirmSheet(
   BuildContext context, {
   required String title,
   String? text,
-  String confirmLabel = 'Ya',
-  String cancelLabel = 'Batal',
+  String? confirmLabel,
+  String? cancelLabel,
 }) async {
   final ok = await showAppSheet<bool>(
     context,
@@ -50,12 +51,12 @@ Future<bool> confirmSheet(
         Text(title, style: appText(20, weight: FontWeight.w800)),
         if (text != null) ...[
           const SizedBox(height: 8),
-          Text(text, style: appText(15, color: AppColors.muted)),
+          Text(text, style: appText(15, color: context.colors.muted)),
         ],
         const SizedBox(height: 20),
-        PrimaryButton(label: confirmLabel, onPressed: () => Navigator.pop(context, true)),
+        PrimaryButton(label: confirmLabel ?? context.tr('Ya', 'Yes'), onPressed: () => Navigator.pop(context, true)),
         const SizedBox(height: 10),
-        SecondaryButton(label: cancelLabel, onPressed: () => Navigator.pop(context, false)),
+        SecondaryButton(label: cancelLabel ?? context.tr('Batal', 'Cancel'), onPressed: () => Navigator.pop(context, false)),
       ],
     ),
   );

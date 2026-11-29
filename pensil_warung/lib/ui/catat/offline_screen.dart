@@ -52,7 +52,7 @@ class _OfflineScreenState extends State<OfflineScreen> {
                 child: Container(
                   width: 88,
                   height: 88,
-                  decoration: const BoxDecoration(color: AppColors.chip, shape: BoxShape.circle),
+                  decoration: BoxDecoration(color: context.colors.chip, shape: BoxShape.circle),
                   child: const Icon(Icons.wifi_off_rounded, size: 40),
                 ),
               ),
@@ -60,7 +60,7 @@ class _OfflineScreenState extends State<OfflineScreen> {
               Text('Tidak ada internet', textAlign: TextAlign.center, style: appText(26, weight: FontWeight.w800, letterSpacing: -0.5)),
               const SizedBox(height: 8),
               Text('Tulisanmu di Catat masih ada. Sambungkan internet lalu coba lagi.',
-                  textAlign: TextAlign.center, style: appText(16, color: AppColors.muted)),
+                  textAlign: TextAlign.center, style: appText(16, color: context.colors.muted)),
               const SizedBox(height: 24),
               for (var i = 0; i < tips.length; i++)
                 Padding(
@@ -70,7 +70,7 @@ class _OfflineScreenState extends State<OfflineScreen> {
                       width: 28,
                       height: 28,
                       alignment: Alignment.center,
-                      decoration: const BoxDecoration(color: AppColors.chip, shape: BoxShape.circle),
+                      decoration: BoxDecoration(color: context.colors.chip, shape: BoxShape.circle),
                       child: Text('${i + 1}', style: appText(14, weight: FontWeight.w800)),
                     ),
                     const SizedBox(width: 12),

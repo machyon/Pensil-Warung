@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../data/session.dart';
+import '../l10n.dart';
 import '../theme.dart';
 
 /// Big title, optional subtitle, bell (unread dot) and avatar letter.
@@ -42,13 +43,13 @@ class AppHeader extends StatelessWidget {
                   ),
                 ),
                 if (subtitle != null)
-                  Text(subtitle!, style: appText(14, color: AppColors.muted)),
+                  Text(subtitle!, style: appText(14, color: context.colors.muted)),
               ],
             ),
           ),
           if (onBell != null)
             IconButton(
-              tooltip: 'Notifikasi',
+              tooltip: context.tr('Notifikasi', 'Notifications'),
               onPressed: onBell,
               icon: Stack(
                 clipBehavior: Clip.none,
@@ -62,9 +63,9 @@ class AppHeader extends StatelessWidget {
                         width: 10,
                         height: 10,
                         decoration: BoxDecoration(
-                          color: AppColors.error,
+                          color: context.colors.error,
                           shape: BoxShape.circle,
-                          border: Border.all(color: AppColors.paper, width: 2),
+                          border: Border.all(color: context.colors.paper, width: 2),
                         ),
                       ),
                     ),
@@ -87,16 +88,16 @@ class AvatarButton extends StatelessWidget {
     final name = context.select<Session, String>((s) => s.user?.username ?? '');
     return Semantics(
       button: true,
-      label: 'Pengaturan',
+      label: context.tr('Pengaturan', 'Settings'),
       child: GestureDetector(
         onTap: () => context.push('/pengaturan'),
         child: Container(
           width: 44,
           height: 44,
           alignment: Alignment.center,
-          decoration: const BoxDecoration(color: AppColors.avatar, shape: BoxShape.circle),
+          decoration: BoxDecoration(color: context.colors.avatar, shape: BoxShape.circle),
           child: Text(name.isEmpty ? '?' : name[0].toUpperCase(),
-              style: appText(16, weight: FontWeight.w800, color: AppColors.surface)),
+              style: appText(16, weight: FontWeight.w800, color: context.colors.onAvatar)),
         ),
       ),
     );
@@ -119,7 +120,7 @@ class BackHeader extends StatelessWidget {
       child: Row(
         children: [
           IconButton(
-            tooltip: 'Kembali',
+            tooltip: context.tr('Kembali', 'Back'),
             onPressed: onBack ?? () => Navigator.maybePop(context),
             icon: const Icon(Icons.arrow_back_rounded),
           ),

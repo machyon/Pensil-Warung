@@ -29,9 +29,9 @@ class DayTile extends StatelessWidget {
         else if (items == null)
           const Padding(padding: EdgeInsets.all(8), child: Center(child: CircularProgressIndicator()))
         else ...[
-          Align(alignment: Alignment.centerLeft, child: Text('Barang terjual', style: appText(13, weight: FontWeight.w700, color: AppColors.muted))),
-          for (final i in items.items) _row(i.name, '${i.qty} terjual', rupiah(i.revenue)),
-          if (items.other > 0) _row('Barang lain', null, rupiah(items.other)),
+          Align(alignment: Alignment.centerLeft, child: Text('Barang terjual', style: appText(13, weight: FontWeight.w700, color: context.colors.muted))),
+          for (final i in items.items) _row(context, i.name, '${i.qty} terjual', rupiah(i.revenue)),
+          if (items.other > 0) _row(context, 'Barang lain', null, rupiah(items.other)),
           const Divider(height: 24),
           Row(children: [
             Expanded(child: Text('Total', style: appText(15, weight: FontWeight.w800))),
@@ -47,13 +47,13 @@ class DayTile extends StatelessWidget {
     );
   }
 
-  Widget _row(String name, String? sub, String amount) => Padding(
+  Widget _row(BuildContext context, String name, String? sub, String amount) => Padding(
         padding: const EdgeInsets.only(top: 10),
         child: Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(name, style: appText(15, weight: FontWeight.w700)),
-              if (sub != null) Text(sub, style: appText(13, color: AppColors.muted)),
+              if (sub != null) Text(sub, style: appText(13, color: context.colors.muted)),
             ]),
           ),
           Text(amount, style: appText(15, weight: FontWeight.w700)),

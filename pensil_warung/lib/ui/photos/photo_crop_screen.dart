@@ -123,7 +123,7 @@ class _PhotoCropScreenState extends State<PhotoCropScreen> {
                     max: 4,
                     label: 'Perbesar foto',
                     semanticFormatterCallback: (_) => 'Perbesar foto',
-                    activeColor: AppColors.accent,
+                    activeColor: context.colors.accent,
                     onChanged: _busy ? null : _setZoom,
                   ),
                 ),

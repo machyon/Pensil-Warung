@@ -1,8 +1,9 @@
 import 'package:flutter/foundation.dart';
 
-import '../../data/api_exception.dart';
 import '../../data/repositories/product_repository.dart';
 import '../../domain/product.dart';
+import '../../data/api_error_text.dart';
+import '../core/l10n.dart';
 
 class ProductDetailViewModel extends ChangeNotifier {
   ProductDetailViewModel(this._repo, this.id, this.product) {
@@ -40,7 +41,7 @@ class ProductDetailViewModel extends ChangeNotifier {
         ..addAll(page.items);
       _next = page.next;
     } catch (e) {
-      error = messageOf(e);
+      error = errorText(e, en: appEnglish);
     }
     loading = false;
     notifyListeners();

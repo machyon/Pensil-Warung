@@ -58,7 +58,7 @@ class _Body extends StatelessWidget {
                           Text('Tambah barang dagangan', style: appText(26, weight: FontWeight.w800, letterSpacing: -0.5)),
                           const SizedBox(height: 6),
                           Text('Isi nama, harga, dan stok. Satu barang sudah cukup untuk mulai.',
-                              style: appText(15, color: AppColors.muted)),
+                              style: appText(15, color: context.colors.muted)),
                         ],
                       ),
                     ),
@@ -66,8 +66,8 @@ class _Body extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.fromLTRB(10, 4, 6, 4),
                       decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        border: Border.all(color: AppColors.border),
+                        color: context.colors.surface,
+                        border: Border.all(color: context.colors.border),
                         borderRadius: BorderRadius.circular(24),
                       ),
                       child: Column(
@@ -77,9 +77,9 @@ class _Body extends StatelessWidget {
                             padding: const EdgeInsets.fromLTRB(0, 10, 0, 4),
                             child: Row(children: [
                               const SizedBox(width: 50),
-                              Expanded(child: _head('Barang')),
-                              SizedBox(width: 108, child: _head('Harga')),
-                              SizedBox(width: 56, child: _head('Stok')),
+                              Expanded(child: _head(context, 'Barang')),
+                              SizedBox(width: 108, child: _head(context, 'Harga')),
+                              SizedBox(width: 56, child: _head(context, 'Stok')),
                               const SizedBox(width: 36),
                             ]),
                           ),
@@ -88,7 +88,7 @@ class _Body extends StatelessWidget {
                             onTap: vm.add,
                             child: Container(
                               height: 52,
-                              decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.border))),
+                              decoration: BoxDecoration(border: Border(top: BorderSide(color: context.colors.border))),
                               child: Row(children: [
                                 const SizedBox(width: 2),
                                 const Icon(Icons.add_rounded),
@@ -103,13 +103,13 @@ class _Body extends StatelessWidget {
                     if (vm.error != null)
                       Padding(
                         padding: const EdgeInsets.fromLTRB(8, 12, 8, 0),
-                        child: Text(vm.error!, style: appText(14, weight: FontWeight.w700, color: AppColors.error)),
+                        child: Text(vm.error!, style: appText(14, weight: FontWeight.w700, color: context.colors.error)),
                       ),
                     const SizedBox(height: 16),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                       child: Text.rich(
-                        TextSpan(style: appText(14, color: AppColors.label), children: [
+                        TextSpan(style: appText(14, color: context.colors.label), children: [
                           TextSpan(text: 'Stok', style: appText(14, weight: FontWeight.w700)),
                           const TextSpan(text: ' = jumlah yang siap dijual. Jualan ditolak kalau stok tidak cukup.'),
                         ]),
@@ -121,9 +121,9 @@ class _Body extends StatelessWidget {
             ),
             Container(
               padding: const EdgeInsets.fromLTRB(24, 14, 16, 14),
-              decoration: const BoxDecoration(
-                color: AppColors.surface,
-                border: Border(top: BorderSide(color: AppColors.border)),
+              decoration: BoxDecoration(
+                color: context.colors.surface,
+                border: Border(top: BorderSide(color: context.colors.border)),
               ),
               child: Row(
                 children: [
@@ -131,7 +131,7 @@ class _Body extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Siap disimpan', style: appText(13, weight: FontWeight.w600, color: AppColors.muted)),
+                        Text('Siap disimpan', style: appText(13, weight: FontWeight.w600, color: context.colors.muted)),
                         Text('${vm.readyCount} barang', style: appText(22, weight: FontWeight.w800, letterSpacing: -0.4)),
                       ],
                     ),
@@ -163,8 +163,8 @@ class _Body extends StatelessWidget {
     );
   }
 
-  Widget _head(String t) =>
-      Text(t.toUpperCase(), style: appText(12, weight: FontWeight.w700, color: AppColors.muted, letterSpacing: 0.4));
+  Widget _head(BuildContext context, String t) =>
+      Text(t.toUpperCase(), style: appText(12, weight: FontWeight.w700, color: context.colors.muted, letterSpacing: 0.4));
 }
 
 class _RowView extends StatelessWidget {
@@ -173,23 +173,23 @@ class _RowView extends StatelessWidget {
   final BulkRow row;
   final bool first;
 
-  Widget _box(Widget child, {bool error = false}) => Container(
+  Widget _box(BuildContext context, Widget child, {bool error = false}) => Container(
         height: 44,
         alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(horizontal: 8),
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: context.colors.surface,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: error ? AppColors.error : AppColors.fieldBorder, width: error ? 2 : 1),
+          border: Border.all(color: error ? context.colors.error : context.colors.fieldBorder, width: error ? 2 : 1),
         ),
         child: child,
       );
 
-  InputDecoration _plain(String? hint) => InputDecoration(
+  InputDecoration _plain(BuildContext context, String? hint) => InputDecoration(
         border: InputBorder.none,
         isCollapsed: true,
         hintText: hint,
-        hintStyle: appText(16, color: AppColors.faint),
+        hintStyle: appText(16, color: context.colors.faint),
       );
 
   @override
@@ -198,7 +198,7 @@ class _RowView extends StatelessWidget {
     final note = row.nameError ?? row.skipNote;
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      decoration: BoxDecoration(border: first ? null : const Border(top: BorderSide(color: AppColors.border))),
+      decoration: BoxDecoration(border: first ? null : Border(top: BorderSide(color: context.colors.border))),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -217,30 +217,30 @@ class _RowView extends StatelessWidget {
                     height: 44,
                     margin: const EdgeInsets.only(right: 6),
                     clipBehavior: Clip.antiAlias,
-                    decoration: BoxDecoration(color: AppColors.chip, borderRadius: BorderRadius.circular(12)),
+                    decoration: BoxDecoration(color: context.colors.chip, borderRadius: BorderRadius.circular(12)),
                     child: row.photo == null
-                        ? const Icon(Icons.add_a_photo_outlined, size: 20, color: AppColors.label)
+                        ? Icon(Icons.add_a_photo_outlined, size: 20, color: context.colors.label)
                         : Image.memory(row.photo!, fit: BoxFit.cover),
                   ),
                 ),
               ),
               Expanded(
-                child: _box(
+                child: _box(context, 
                   error: row.nameError != null,
                   TextField(
                     controller: row.nameCtrl,
                     textCapitalization: TextCapitalization.sentences,
                     onChanged: (_) => vm.edited(row),
                     style: appText(15),
-                    decoration: _plain('Nama barang'),
+                    decoration: _plain(context, 'Nama barang'),
                   ),
                 ),
               ),
               const SizedBox(width: 6),
               SizedBox(
                 width: 102,
-                child: _box(Row(children: [
-                  Text('Rp', style: appText(14, weight: FontWeight.w600, color: AppColors.muted)),
+                child: _box(context, Row(children: [
+                  Text('Rp', style: appText(14, weight: FontWeight.w600, color: context.colors.muted)),
                   const SizedBox(width: 4),
                   Expanded(
                     child: TextField(
@@ -249,7 +249,7 @@ class _RowView extends StatelessWidget {
                       inputFormatters: const [RupiahInputFormatter()],
                       onChanged: (_) => vm.edited(row),
                       style: appText(16),
-                      decoration: _plain('0'),
+                      decoration: _plain(context, '0'),
                     ),
                   ),
                 ])),
@@ -257,14 +257,14 @@ class _RowView extends StatelessWidget {
               const SizedBox(width: 6),
               SizedBox(
                 width: 50,
-                child: _box(TextField(
+                child: _box(context, TextField(
                   controller: row.stockCtrl,
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(9)],
                   textAlign: TextAlign.center,
                   onChanged: (_) => vm.edited(row),
                   style: appText(16),
-                  decoration: _plain('0'),
+                  decoration: _plain(context, '0'),
                 )),
               ),
               SizedBox(
@@ -272,7 +272,7 @@ class _RowView extends StatelessWidget {
                 child: IconButton(
                   tooltip: 'Hapus baris',
                   padding: EdgeInsets.zero,
-                  icon: const Icon(Icons.close_rounded, color: AppColors.muted),
+                  icon: Icon(Icons.close_rounded, color: context.colors.muted),
                   onPressed: () => vm.remove(row),
                 ),
               ),
@@ -283,8 +283,8 @@ class _RowView extends StatelessWidget {
               padding: const EdgeInsets.only(top: 6),
               child: Text(note,
                   style: row.nameError != null
-                      ? appText(13, weight: FontWeight.w700, color: AppColors.error)
-                      : appText(13, color: AppColors.muted)),
+                      ? appText(13, weight: FontWeight.w700, color: context.colors.error)
+                      : appText(13, color: context.colors.muted)),
             ),
         ],
       ),

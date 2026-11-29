@@ -4,6 +4,8 @@ import '../../data/api_exception.dart';
 import '../../data/repositories/product_repository.dart';
 import '../../domain/product.dart';
 import '../core/money_input.dart';
+import '../../data/api_error_text.dart';
+import '../core/l10n.dart';
 
 class ProductEditViewModel extends ChangeNotifier {
   ProductEditViewModel(this._repo, this.product);
@@ -70,13 +72,13 @@ class ProductEditViewModel extends ChangeNotifier {
       return true;
     } on ApiException catch (e) {
       if (e.code == 'name_taken' || e.code == 'invalid_name') {
-        nameError = e.message;
+        nameError = errorText(e, en: appEnglish);
       } else {
-        error = e.message;
+        error = errorText(e, en: appEnglish);
       }
       return false;
     } on NetworkException {
-      error = messageOf(const NetworkException());
+      error = errorText(const NetworkException(), en: appEnglish);
       return false;
     } finally {
       running = false;

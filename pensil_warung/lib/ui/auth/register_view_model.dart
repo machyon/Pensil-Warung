@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart';
 import '../../data/api_exception.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../data/session.dart';
+import '../../data/api_error_text.dart';
+import '../core/l10n.dart';
 
 class RegisterViewModel extends ChangeNotifier {
   RegisterViewModel(this._auth, this._session);
@@ -40,7 +42,7 @@ class RegisterViewModel extends ChangeNotifier {
     } on ApiException catch (e) {
       final field = e.code == 'email_taken' ? 'email' : e.details?['field'];
       errors[field is String && const {'display_name', 'email', 'password'}.contains(field) ? field : 'form'] =
-          e.message;
+          errorText(e, en: appEnglish);
     } on NetworkException {
       errors['form'] = 'Tidak ada koneksi. Coba lagi.';
     } finally {

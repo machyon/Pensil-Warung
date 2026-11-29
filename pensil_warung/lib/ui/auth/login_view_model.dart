@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart';
 import '../../data/api_exception.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../data/session.dart';
+import '../../data/api_error_text.dart';
+import '../core/l10n.dart';
 
 class LoginViewModel extends ChangeNotifier {
   LoginViewModel(this._auth, this._session);
@@ -35,7 +37,7 @@ class LoginViewModel extends ChangeNotifier {
       if (e.code == 'invalid_credentials') {
         wrongPassword = true;
       } else {
-        error = e.message;
+        error = errorText(e, en: appEnglish);
       }
     } on NetworkException {
       error = 'Tidak ada koneksi. Coba lagi.';

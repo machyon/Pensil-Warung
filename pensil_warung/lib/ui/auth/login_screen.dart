@@ -53,7 +53,7 @@ class _LoginBodyState extends State<_LoginBody> {
               const SizedBox(height: 4),
               Text('Masuk', style: appText(34, weight: FontWeight.w800, letterSpacing: -0.8)),
               const SizedBox(height: 8),
-              Text('Lanjutkan catatan jualanmu.', style: appText(16, color: AppColors.muted)),
+              Text('Lanjutkan catatan jualanmu.', style: appText(16, color: context.colors.muted)),
               const SizedBox(height: 24),
               LabeledField(
                 label: 'Email',
@@ -75,7 +75,7 @@ class _LoginBodyState extends State<_LoginBody> {
               if (vm.error != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
-                  child: Text(vm.error!, style: appText(14, weight: FontWeight.w700, color: AppColors.error)),
+                  child: Text(vm.error!, style: appText(14, weight: FontWeight.w700, color: context.colors.error)),
                 ),
               const SizedBox(height: 24),
               PrimaryButton(
@@ -84,7 +84,7 @@ class _LoginBodyState extends State<_LoginBody> {
                 onPressed: () => vm.login(_email.text, _password.text),
               ),
               const SizedBox(height: 16),
-              const OrDivider(),
+              OrDivider(),
               const SizedBox(height: 16),
               const GoogleButton(label: 'Masuk dengan Google'),
               const SizedBox(height: 24),

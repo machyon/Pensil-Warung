@@ -7,6 +7,8 @@ import '../core/format.dart';
 import '../core/theme.dart';
 import '../core/widgets/app_sheet.dart';
 import '../core/widgets/buttons.dart';
+import '../../data/api_error_text.dart';
+import '../core/l10n.dart';
 
 enum VoidResult { voided, alreadyVoided }
 
@@ -52,13 +54,13 @@ class _VoidSheetState extends State<_VoidSheet> {
       if (e.code == 'already_voided') return Navigator.pop(context, VoidResult.alreadyVoided);
       setState(() {
         _busy = false;
-        _error = e.message;
+        _error = errorText(e, en: appEnglish);
       });
     } on NetworkException catch (e) {
       if (mounted) {
         setState(() {
           _busy = false;
-          _error = messageOf(e);
+          _error = errorText(e, en: appEnglish);
         });
       }
     }
@@ -73,10 +75,10 @@ class _VoidSheetState extends State<_VoidSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text('Batalkan transaksi ini?', style: appText(22, weight: FontWeight.w800, letterSpacing: -0.4)),
-        Text('${rupiah(tx.total)} · ${tx.items.length} barang · ${wibTime(tx.occurredAt)}', style: appText(14, color: AppColors.muted)),
+        Text('${rupiah(tx.total)} · ${tx.items.length} barang · ${wibTime(tx.occurredAt)}', style: appText(14, color: context.colors.muted)),
         const SizedBox(height: 16),
         Container(
-          decoration: BoxDecoration(color: AppColors.paper, borderRadius: BorderRadius.circular(20)),
+          decoration: BoxDecoration(color: context.colors.paper, borderRadius: BorderRadius.circular(20)),
           child: Column(children: [
             if (_dayRevenue != null)
               _line(
@@ -96,11 +98,11 @@ class _VoidSheetState extends State<_VoidSheet> {
             TextSpan(text: 'Dibatalkan', style: appText(13, weight: FontWeight.w800)),
             const TextSpan(text: ', tapi tidak dihitung lagi.'),
           ]),
-          style: appText(13, color: AppColors.label),
+          style: appText(13, color: context.colors.label),
         ),
         if (_error != null) ...[
           const SizedBox(height: 12),
-          Text(_error!, style: appText(14, weight: FontWeight.w600, color: AppColors.error)),
+          Text(_error!, style: appText(14, weight: FontWeight.w600, color: context.colors.error)),
         ],
         const SizedBox(height: 16),
         Row(children: [
@@ -114,12 +116,12 @@ class _VoidSheetState extends State<_VoidSheet> {
 
   Widget _line(String label, {String? before, required String after, bool first = false}) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(border: first ? null : const Border(top: BorderSide(color: AppColors.border))),
+        decoration: BoxDecoration(border: first ? null : Border(top: BorderSide(color: context.colors.border))),
         child: Row(children: [
           Expanded(child: Text(label, style: appText(14, weight: FontWeight.w700))),
           if (before != null) ...[
-            Text(before, style: appText(14, weight: FontWeight.w600, color: AppColors.muted).copyWith(decoration: TextDecoration.lineThrough)),
-            const Padding(padding: EdgeInsets.symmetric(horizontal: 6), child: Icon(Icons.arrow_forward, size: 16, color: AppColors.muted)),
+            Text(before, style: appText(14, weight: FontWeight.w600, color: context.colors.muted).copyWith(decoration: TextDecoration.lineThrough)),
+            Padding(padding: EdgeInsets.symmetric(horizontal: 6), child: Icon(Icons.arrow_forward, size: 16, color: context.colors.muted)),
           ],
           Text(after, style: appText(15, weight: FontWeight.w800)),
         ]),

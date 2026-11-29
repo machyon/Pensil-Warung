@@ -79,11 +79,11 @@ class _DatePickerState extends State<_DatePicker> {
         ]),
         Row(children: [
           for (final d in const ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'])
-            Expanded(child: Center(child: Text(d, style: appText(12, weight: FontWeight.w700, color: AppColors.faint)))),
+            Expanded(child: Center(child: Text(d, style: appText(12, weight: FontWeight.w700, color: context.colors.faint)))),
         ]),
         const SizedBox(height: 4),
         if (_error != null)
-          Padding(padding: const EdgeInsets.all(24), child: Center(child: Text('Tidak bisa memuat tanggal. Coba lagi.', style: appText(14, color: AppColors.muted))))
+          Padding(padding: const EdgeInsets.all(24), child: Center(child: Text('Tidak bisa memuat tanggal. Coba lagi.', style: appText(14, color: context.colors.muted))))
         else
           Opacity(
             opacity: _loading ? 0.4 : 1,
@@ -100,7 +100,7 @@ class _DatePickerState extends State<_DatePicker> {
         const SizedBox(height: 8),
         Text(
           picked == null ? 'Hanya tanggal yang ada jualannya bisa dipilih.' : '${picked.count} transaksi · ${rupiah(picked.revenue)}',
-          style: appText(14, weight: FontWeight.w600, color: AppColors.label),
+          style: appText(14, weight: FontWeight.w600, color: context.colors.label),
         ),
         const SizedBox(height: 16),
         Row(children: [
@@ -131,11 +131,11 @@ class _DatePickerState extends State<_DatePicker> {
         child: Container(
           margin: const EdgeInsets.all(3),
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: on ? AppColors.accent : null, shape: BoxShape.circle),
+          decoration: BoxDecoration(color: on ? context.colors.accent : null, shape: BoxShape.circle),
           child: Text('$d',
               style: appText(15,
                   weight: enabled ? FontWeight.w700 : FontWeight.w500,
-                  color: on ? AppColors.onAccent : enabled ? AppColors.ink : AppColors.faint)),
+                  color: on ? context.colors.onAccent : enabled ? context.colors.ink : context.colors.faint)),
         ),
       ),
     );

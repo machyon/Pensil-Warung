@@ -66,11 +66,11 @@ class _BodyState extends State<_Body> {
         FormCard(children: [
           LabeledField(
               label: 'Kata sandi sekarang', controller: _current, password: true, error: vm.currentError, onChanged: edited),
-          const Divider(height: 1, color: AppColors.border),
+          Divider(height: 1, color: context.colors.border),
           LabeledField(label: 'Kata sandi baru', controller: _new, password: true, error: vm.newError ?? vm.error, onChanged: edited),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(color: AppColors.paper, borderRadius: BorderRadius.circular(16)),
+            decoration: BoxDecoration(color: context.colors.paper, borderRadius: BorderRadius.circular(16)),
             child: Column(children: [
               _Check('Minimal 8 karakter', longEnough),
               const SizedBox(height: 8),
@@ -96,8 +96,8 @@ class _Check extends StatelessWidget {
         Container(
           width: 22,
           height: 22,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: done ? AppColors.ink : AppColors.disabled),
-          child: Icon(Icons.check_rounded, size: 14, color: done ? AppColors.surface : AppColors.onDisabled),
+          decoration: BoxDecoration(shape: BoxShape.circle, color: done ? context.colors.ink : context.colors.disabled),
+          child: Icon(Icons.check_rounded, size: 14, color: done ? context.colors.surface : context.colors.onDisabled),
         ),
         const SizedBox(width: 10),
         Expanded(child: Text(text, style: appText(14, weight: FontWeight.w600))),

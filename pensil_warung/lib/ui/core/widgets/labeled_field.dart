@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n.dart';
 import '../theme.dart';
 
 class LabeledField extends StatefulWidget {
@@ -54,7 +55,7 @@ class _LabeledFieldState extends State<LabeledField> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(widget.label, style: appText(14, weight: FontWeight.w700, color: AppColors.label)),
+        Text(widget.label, style: appText(14, weight: FontWeight.w700, color: context.colors.label)),
         const SizedBox(height: 6),
         SizedBox(
           height: 56,
@@ -75,20 +76,20 @@ class _LabeledFieldState extends State<LabeledField> {
                       padding: const EdgeInsets.only(left: 16, right: 6),
                       child: Center(
                         widthFactor: 1,
-                        child: Text(widget.prefix!, style: appText(15, weight: FontWeight.w600, color: AppColors.muted)),
+                        child: Text(widget.prefix!, style: appText(15, weight: FontWeight.w600, color: context.colors.muted)),
                       ),
                     ),
-              hintStyle: appText(16, color: AppColors.faint),
+              hintStyle: appText(16, color: context.colors.faint),
               filled: true,
-              fillColor: AppColors.surface,
+              fillColor: context.colors.surface,
               contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-              enabledBorder: hasError ? _border(AppColors.error, 2) : _border(AppColors.fieldBorder),
-              focusedBorder: _border(hasError ? AppColors.error : AppColors.ink, 2),
+              enabledBorder: hasError ? _border(context.colors.error, 2) : _border(context.colors.fieldBorder),
+              focusedBorder: _border(hasError ? context.colors.error : context.colors.ink, 2),
               suffixIcon: widget.password
                   ? IconButton(
-                      tooltip: _hidden ? 'Tampilkan kata sandi' : 'Sembunyikan kata sandi',
+                      tooltip: _hidden ? context.tr('Tampilkan kata sandi', 'Show password') : context.tr('Sembunyikan kata sandi', 'Hide password'),
                       icon: Icon(_hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                          color: AppColors.muted),
+                          color: context.colors.muted),
                       onPressed: () => setState(() => _hidden = !_hidden),
                     )
                   : null,
@@ -100,8 +101,8 @@ class _LabeledFieldState extends State<LabeledField> {
             padding: const EdgeInsets.only(top: 6),
             child: Text(note,
                 style: hasError
-                    ? appText(14, weight: FontWeight.w700, color: AppColors.error)
-                    : appText(13, color: AppColors.muted)),
+                    ? appText(14, weight: FontWeight.w700, color: context.colors.error)
+                    : appText(13, color: context.colors.muted)),
           ),
       ],
     );

@@ -13,6 +13,8 @@ import '../core/widgets/category_icon.dart';
 import 'broadcast_draft.dart';
 import 'broadcast_widgets.dart';
 import 'siaran_view_model.dart';
+import '../../data/api_error_text.dart';
+import '../core/l10n.dart';
 
 /// [20] Kirim, step 2: now or later, summary, confirm.
 class KirimScreen extends StatefulWidget {
@@ -62,19 +64,19 @@ class _KirimScreenState extends State<KirimScreen> {
             later
                 ? 'Siaran dikirim ke semua pengguna pada waktu itu. Sebelumnya, kamu masih bisa mengubah atau membatalkannya.'
                 : 'Setelah terkirim, siaran tidak bisa ditarik kembali atau diubah.',
-            style: appText(15, color: AppColors.label).copyWith(height: 22 / 15)),
+            style: appText(15, color: context.colors.label).copyWith(height: 22 / 15)),
         const SizedBox(height: 14),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          decoration: BoxDecoration(color: AppColors.paper, borderRadius: BorderRadius.circular(18)),
+          decoration: BoxDecoration(color: context.colors.paper, borderRadius: BorderRadius.circular(18)),
           child: Row(children: [
-            Icon(categoryIcon(d.category), size: 20, color: AppColors.label),
+            Icon(categoryIcon(d.category), size: 20, color: context.colors.label),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(d.title.trim(), style: appText(15, weight: FontWeight.w700)),
                 Text('${_catLabel(d.category)} · ${groupedDigits(count)} penerima',
-                    style: appText(13, weight: FontWeight.w600, color: AppColors.muted)),
+                    style: appText(13, weight: FontWeight.w600, color: context.colors.muted)),
               ]),
             ),
           ]),
@@ -100,12 +102,12 @@ class _KirimScreenState extends State<KirimScreen> {
     final e = d.error;
     if (e is ApiException && e.code == 'not_editable' && editing != null) {
       // Already sent, cancelled or just due: show where it stands now.
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorText(e, en: appEnglish))));
       d.reset();
       context.go('/siaran');
       context.push('/siaran/${editing.id}');
     } else if (e != null && !(e is ApiException && e.code == 'time_passed')) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(messageOf(e))));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorText(e, en: appEnglish))));
     }
   }
 
@@ -133,7 +135,7 @@ class _KirimScreenState extends State<KirimScreen> {
                     text: 'Sampai ke pengguna dalam beberapa menit.',
                     onTap: () => d.update(sendNow: true),
                   ),
-                  const Divider(height: 1, color: AppColors.border),
+                  Divider(height: 1, color: context.colors.border),
                   _Radio(
                     on: !d.sendNow,
                     title: 'Jadwalkan',
@@ -186,13 +188,13 @@ class _KirimScreenState extends State<KirimScreen> {
                         const SizedBox(height: 10),
                         if (err != null)
                           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            const Icon(Icons.error_outline_rounded, size: 20, color: AppColors.error),
+                            Icon(Icons.error_outline_rounded, size: 20, color: context.colors.error),
                             const SizedBox(width: 8),
-                            Expanded(child: Text(err, style: appText(14, weight: FontWeight.w700, color: AppColors.error).copyWith(height: 20 / 14))),
+                            Expanded(child: Text(err, style: appText(14, weight: FontWeight.w700, color: context.colors.error).copyWith(height: 20 / 14))),
                           ])
                         else
                           Text('${_label(d)} · ${untilText(d.at!, long: true)}',
-                              style: appText(14, weight: FontWeight.w600, color: AppColors.label).copyWith(height: 20 / 14)),
+                              style: appText(14, weight: FontWeight.w600, color: context.colors.label).copyWith(height: 20 / 14)),
                       ]),
                     ),
                 ]),
@@ -205,7 +207,7 @@ class _KirimScreenState extends State<KirimScreen> {
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                     child: Align(
                       alignment: Alignment.centerLeft,
-                      child: Text('RINGKASAN', style: appText(13, weight: FontWeight.w700, color: AppColors.muted, letterSpacing: 0.4)),
+                      child: Text('RINGKASAN', style: appText(13, weight: FontWeight.w700, color: context.colors.muted, letterSpacing: 0.4)),
                     ),
                   ),
                   _Line('Penerima', 'Semua pengguna', sub: '${groupedDigits(count)} akun'),
@@ -222,7 +224,7 @@ class _KirimScreenState extends State<KirimScreen> {
           ),
           Container(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-            decoration: const BoxDecoration(color: AppColors.surface, border: Border(top: BorderSide(color: AppColors.border))),
+            decoration: BoxDecoration(color: context.colors.surface, border: Border(top: BorderSide(color: context.colors.border))),
             child: PrimaryButton(
               label: d.editing != null ? 'Simpan perubahan' : (d.sendNow ? 'Kirim siaran' : 'Jadwalkan siaran'),
               busy: d.running,
@@ -254,13 +256,13 @@ class _Radio extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded, size: 22, color: AppColors.ink),
+              Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded, size: 22, color: context.colors.ink),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(title, style: appText(16, weight: FontWeight.w700)),
                   const SizedBox(height: 2),
-                  Text(text, style: appText(14, color: AppColors.label).copyWith(height: 20 / 14)),
+                  Text(text, style: appText(14, color: context.colors.label).copyWith(height: 20 / 14)),
                 ]),
               ),
             ]),
@@ -278,13 +280,13 @@ class _Cell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(label, style: appText(13, weight: FontWeight.w700, color: AppColors.label)),
+        Text(label, style: appText(13, weight: FontWeight.w700, color: context.colors.label)),
         const SizedBox(height: 6),
         Material(
-          color: AppColors.surface,
+          color: context.colors.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
-            side: BorderSide(color: error ? AppColors.error : AppColors.fieldBorder, width: error ? 2 : 1),
+            side: BorderSide(color: error ? context.colors.error : context.colors.fieldBorder, width: error ? 2 : 1),
           ),
           clipBehavior: Clip.antiAlias,
           child: child,
@@ -302,13 +304,13 @@ class _Line extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.border))),
+        decoration: BoxDecoration(border: Border(top: BorderSide(color: context.colors.border))),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          SizedBox(width: 96, child: Text(label, style: appText(14, weight: FontWeight.w600, color: AppColors.muted))),
+          SizedBox(width: 96, child: Text(label, style: appText(14, weight: FontWeight.w600, color: context.colors.muted))),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(value, style: appText(15, weight: FontWeight.w700)),
-              if (sub != null) Text(sub!, style: appText(14, color: AppColors.label)),
+              if (sub != null) Text(sub!, style: appText(14, color: context.colors.label)),
             ]),
           ),
         ]),

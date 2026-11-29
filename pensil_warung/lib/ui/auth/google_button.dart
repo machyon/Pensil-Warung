@@ -23,10 +23,10 @@ class GoogleButton extends StatelessWidget {
             SizedBox(
               height: 56,
               child: Material(
-                color: AppColors.surface,
+                color: context.colors.surface,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(18),
-                  side: const BorderSide(color: AppColors.fieldBorder),
+                  side: BorderSide(color: context.colors.fieldBorder),
                 ),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(18),
@@ -41,7 +41,7 @@ class GoogleButton extends StatelessWidget {
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                border: Border.all(color: AppColors.ink, width: 1.5),
+                                border: Border.all(color: context.colors.ink, width: 1.5),
                               ),
                               child: Text('G', style: appText(13, weight: FontWeight.w800)),
                             ),
@@ -57,7 +57,7 @@ class GoogleButton extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 10),
                 child: Text(vm.error!,
                     textAlign: TextAlign.center,
-                    style: appText(14, weight: FontWeight.w700, color: AppColors.error)),
+                    style: appText(14, weight: FontWeight.w700, color: context.colors.error)),
               ),
           ],
         ),

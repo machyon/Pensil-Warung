@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -19,6 +21,7 @@ import 'data/repositories/product_repository.dart';
 import 'data/repositories/transaction_repository.dart';
 import 'data/session.dart';
 import 'routing/router.dart';
+import 'ui/core/l10n.dart';
 import 'ui/core/theme.dart';
 import 'ui/notifications/notification_feed.dart';
 import 'ui/settings/display_settings.dart';
@@ -39,6 +42,7 @@ Future<void> main() async {
     ));
     return;
   }
+  await Future.wait([initializeDateFormatting('id'), initializeDateFormatting('en')]);
   final prefs = Prefs(await SharedPreferences.getInstance());
   final session = Session();
   final api = ApiClient(token: () => session.token, onUnauthorized: session.signOut);
@@ -58,6 +62,14 @@ class MyApp extends StatefulWidget {
 
 class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   late final _display = DisplaySettings(widget.prefs);
+  late bool _wasEnglish = appEnglish;
+
+  void _onDisplay() {
+    if (appEnglish == _wasEnglish) return;
+    _wasEnglish = appEnglish;
+    rebuildAll();
+  }
+
   late final _router = buildRouter(widget.session);
   late final _products = ProductRepository(widget.api);
   late final _transactions = TransactionRepository(widget.api, _products);
@@ -82,6 +94,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   }
 
   @override
+  void didChangeLocales(List<Locale>? locales) => _display.refresh(); // Ikuti HP
+
+  @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && widget.session.signedIn) _feed.load();
   }
@@ -90,6 +105,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     widget.session.addListener(_onSession);
+    _display.addListener(_onDisplay);
     WidgetsBinding.instance.addObserver(this);
     if (widget.session.signedIn) _feed.load();
   }
@@ -101,6 +117,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     _feed.dispose();
     _siaran.dispose();
     _draft.dispose();
+    _display.removeListener(_onDisplay);
     _display.dispose();
     _catat.dispose();
     _router.dispose();
@@ -127,13 +144,25 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         Provider(create: (_) => BroadcasterRepository(widget.api)),
         Provider(create: (_) => CatatRepository(widget.api, _products)),
       ],
-      child: MaterialApp.router(
-        title: 'Pensil Warung',
-        theme: buildTheme(),
-        routerConfig: _router,
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(textScaler: context.watch<DisplaySettings>().textScaler),
-          child: child!,
+      child: ListenableBuilder(
+        listenable: _display,
+        builder: (context, _) => MaterialApp.router(
+          title: 'Pensil Warung',
+          theme: buildTheme(Brightness.light),
+          darkTheme: buildTheme(Brightness.dark),
+          themeMode: _display.themeMode,
+          locale: _display.locale,
+          supportedLocales: const [Locale('id'), Locale('en')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          routerConfig: _router,
+          builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+            value: (Theme.of(context).brightness == Brightness.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
+                .copyWith(statusBarColor: Colors.transparent, systemNavigationBarColor: context.colors.paper),
+            child: MediaQuery(
+              data: MediaQuery.of(context).copyWith(textScaler: _display.textScaler),
+              child: child!,
+            ),
+          ),
         ),
       ),
     );

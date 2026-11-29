@@ -17,7 +17,7 @@ Future<bool> showConfirmSheet(BuildContext context, ConfirmSummary s, {required 
         children: [
           Text('Simpan catatan ini?', style: appText(22, weight: FontWeight.w800, letterSpacing: -0.4)),
           const SizedBox(height: 4),
-          Text('$lineCount baris · ${wibDateShort(DateTime.now())}', style: appText(14, color: AppColors.muted)),
+          Text('$lineCount baris · ${wibDateShort(DateTime.now())}', style: appText(14, color: context.colors.muted)),
           const SizedBox(height: 12),
           Flexible(
             child: SingleChildScrollView(
@@ -59,18 +59,18 @@ class _Section extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10),
-      decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.border))),
+      decoration: BoxDecoration(border: Border(top: BorderSide(color: context.colors.border))),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title.toUpperCase(), style: appText(12, weight: FontWeight.w700, color: AppColors.muted, letterSpacing: 0.4)),
+              Text(title.toUpperCase(), style: appText(12, weight: FontWeight.w700, color: context.colors.muted, letterSpacing: 0.4)),
               Text(text, style: appText(16, weight: FontWeight.w700)),
               if (warning != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
-                  child: Text(warning!, style: appText(13, weight: FontWeight.w600, color: AppColors.error)),
+                  child: Text(warning!, style: appText(13, weight: FontWeight.w600, color: context.colors.error)),
                 ),
             ]),
           ),

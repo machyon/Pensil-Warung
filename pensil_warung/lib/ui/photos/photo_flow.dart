@@ -3,11 +3,12 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../../data/api_exception.dart';
 import '../../data/repositories/product_repository.dart';
 import '../../domain/product.dart';
 import 'photo_crop_screen.dart';
 import 'photo_pick_sheet.dart';
+import '../../data/api_error_text.dart';
+import '../core/l10n.dart';
 
 /// Sheet, then camera or gallery, then crop. `bytes` is the cropped image; `remove`
 /// means "Hapus foto". Null when the user backed out.
@@ -67,7 +68,7 @@ Future<bool> changeProductPhoto(BuildContext context, Product p) async {
     }
     return true;
   } catch (e) {
-    messenger.showSnackBar(SnackBar(content: Text(messageOf(e))));
+    messenger.showSnackBar(SnackBar(content: Text(errorText(e, en: appEnglish))));
     return false;
   } finally {
     nav.pop();

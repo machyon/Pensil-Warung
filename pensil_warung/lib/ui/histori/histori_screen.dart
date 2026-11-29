@@ -56,7 +56,7 @@ class _BodyState extends State<_Body> {
           Expanded(child: _content(context, vm)),
           if (!vm.isEmpty && vm.error == null && !vm.loading)
             Container(
-              decoration: const BoxDecoration(color: AppColors.surface, border: Border(top: BorderSide(color: AppColors.border))),
+              decoration: BoxDecoration(color: context.colors.surface, border: Border(top: BorderSide(color: context.colors.border))),
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               child: MonthStepper(
                 year: int.parse(vm.month.substring(0, 4)),
@@ -85,11 +85,11 @@ class _BodyState extends State<_Body> {
         actionLabel: 'Catat jualan pertama',
         onAction: () => context.go('/catat'),
         footer: Column(children: [
-          Text('Coba ketik di Catat', style: appText(13, color: AppColors.muted)),
+          Text('Coba ketik di Catat', style: appText(13, color: context.colors.muted)),
           const SizedBox(height: 6),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            decoration: BoxDecoration(color: AppColors.chip, borderRadius: BorderRadius.circular(12)),
+            decoration: BoxDecoration(color: context.colors.chip, borderRadius: BorderRadius.circular(12)),
             child: Text('nasi goreng 2', style: monoText(15)),
           ),
         ]),
@@ -110,7 +110,7 @@ class _BodyState extends State<_Body> {
           Text('Per hari', style: appText(18, weight: FontWeight.w800)),
           const SizedBox(height: 8),
           if (vm.days.isEmpty && !vm.loading)
-            Padding(padding: const EdgeInsets.all(16), child: Text('Belum ada jualan bulan ini.', style: appText(15, color: AppColors.muted))),
+            Padding(padding: const EdgeInsets.all(16), child: Text('Belum ada jualan bulan ini.', style: appText(15, color: context.colors.muted))),
           for (final d in shown) ...[DayTile(vm: vm, d: d), const SizedBox(height: 8)],
           if (!vm.showAll && vm.days.length > _firstDays)
             TextButton(onPressed: vm.expandList, child: Text('Lihat semua ${vm.days.length} hari', style: appText(15, weight: FontWeight.w700))),
@@ -131,10 +131,10 @@ class _SummaryCard extends StatelessWidget {
     final mon = monthNames[int.parse(vm.month.substring(5, 7)) - 1];
     return AppCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(current ? 'Penjualan bulan ini' : 'Penjualan $mon', style: appText(14, weight: FontWeight.w600, color: AppColors.muted)),
+        Text(current ? 'Penjualan bulan ini' : 'Penjualan $mon', style: appText(14, weight: FontWeight.w600, color: context.colors.muted)),
         const SizedBox(height: 4),
         Text(rupiah(s.revenue), style: appText(30, weight: FontWeight.w800, letterSpacing: -0.5)),
-        Text('${s.count} transaksi · s.d. ${s.throughDay} ${mon.substring(0, 3)}', style: appText(14, color: AppColors.muted)),
+        Text('${s.count} transaksi · s.d. ${s.throughDay} ${mon.substring(0, 3)}', style: appText(14, color: context.colors.muted)),
       ]),
     );
   }
@@ -148,7 +148,7 @@ class _TopCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Terlaris', style: appText(14, weight: FontWeight.w700, color: AppColors.muted)),
+        Text('Terlaris', style: appText(14, weight: FontWeight.w700, color: context.colors.muted)),
         for (var i = 0; i < items.length; i++)
           Padding(
             padding: const EdgeInsets.only(top: 10),
@@ -157,7 +157,7 @@ class _TopCard extends StatelessWidget {
                 width: 28,
                 height: 28,
                 alignment: Alignment.center,
-                decoration: const BoxDecoration(color: AppColors.chip, shape: BoxShape.circle),
+                decoration: BoxDecoration(color: context.colors.chip, shape: BoxShape.circle),
                 child: Text('${i + 1}', style: appText(13, weight: FontWeight.w800)),
               ),
               const SizedBox(width: 12),

@@ -10,6 +10,7 @@ import '../core/widgets/buttons.dart';
 import '../core/widgets/segmented_tabs.dart';
 import '../catat/catat_view_model.dart';
 import 'google_reauth.dart';
+import '../core/l10n.dart';
 import 'display_settings.dart';
 import 'settings_widgets.dart';
 
@@ -49,8 +50,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         Container(
           padding: const EdgeInsets.fromLTRB(24, 32, 24, 28),
           decoration: BoxDecoration(
-            color: AppColors.surface,
-            border: Border.all(color: AppColors.border),
+            color: context.colors.surface,
+            border: Border.all(color: context.colors.border),
             borderRadius: BorderRadius.circular(28),
           ),
           child: Column(children: [
@@ -59,21 +60,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
               height: 112,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: AppColors.avatar,
+                color: context.colors.avatar,
                 shape: BoxShape.circle,
-                boxShadow: [BoxShadow(color: AppColors.paper, spreadRadius: 6)],
+                boxShadow: [BoxShadow(color: context.colors.paper, spreadRadius: 6)],
               ),
-              child: Text(user.username[0].toUpperCase(), style: appText(48, weight: FontWeight.w800, color: AppColors.surface)),
+              child: Text(user.username[0].toUpperCase(), style: appText(48, weight: FontWeight.w800, color: context.colors.onAvatar)),
             ),
             const SizedBox(height: 16),
             Text(user.username, textAlign: TextAlign.center, style: appText(26, weight: FontWeight.w800, letterSpacing: -0.4)),
             const SizedBox(height: 4),
-            Text(user.email, textAlign: TextAlign.center, style: appText(16, color: AppColors.muted)),
+            Text(user.email, textAlign: TextAlign.center, style: appText(16, color: context.colors.muted)),
             if (user.isBroadcaster) ...[
               const SizedBox(height: 14),
               Container(
                 padding: const EdgeInsets.fromLTRB(10, 5, 12, 5),
-                decoration: BoxDecoration(color: AppColors.chip, borderRadius: BorderRadius.circular(14)),
+                decoration: BoxDecoration(color: context.colors.chip, borderRadius: BorderRadius.circular(14)),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   const Icon(Icons.campaign_outlined, size: 16),
                   const SizedBox(width: 6),
@@ -104,14 +105,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
         SettingsSection(title: 'Tampilan', children: [
           _Choice(
               icon: Icons.contrast_rounded,
-              label: 'Tema',
-              labels: DisplaySettings.temaLabels,
+              label: context.tr('Tema', 'Theme'),
+              labels: context.isEn ? const ['Light', 'Dark', 'Match phone'] : DisplaySettings.temaLabels,
               selected: display.tema,
               onChanged: display.setTema),
           _Choice(
+              icon: Icons.translate_rounded,
+              label: context.tr('Bahasa', 'Language'),
+              labels: context.isEn ? DisplaySettings.languageLabelsEn : DisplaySettings.languageLabels,
+              selected: display.language,
+              onChanged: display.setLanguage),
+          _Choice(
               icon: Icons.text_fields_rounded,
-              label: 'Ukuran tulisan',
-              labels: DisplaySettings.textSizeLabels,
+              label: context.tr('Ukuran tulisan', 'Text size'),
+              labels: context.isEn ? const ['Small', 'Medium', 'Large'] : DisplaySettings.textSizeLabels,
               selected: display.textSize,
               onChanged: display.setTextSize),
         ]),
@@ -150,7 +157,7 @@ Future<void> _confirmSignOut(BuildContext context) async {
           Container(
             width: 48,
             height: 48,
-            decoration: const BoxDecoration(color: AppColors.errorBg, shape: BoxShape.circle),
+            decoration: BoxDecoration(color: context.colors.errorBg, shape: BoxShape.circle),
             child: const Icon(Icons.logout_rounded, color: Color(0xFFB3261E)),
           ),
           const SizedBox(width: 14),
@@ -159,7 +166,7 @@ Future<void> _confirmSignOut(BuildContext context) async {
               Text('Keluar dari akun?', style: appText(22, weight: FontWeight.w800, letterSpacing: -0.4).copyWith(height: 28 / 22)),
               const SizedBox(height: 4),
               Text('Jualan yang sudah disimpan tetap aman. Catatan yang belum disimpan di HP ini akan hilang.',
-                  style: appText(14, color: AppColors.label).copyWith(height: 20 / 14)),
+                  style: appText(14, color: context.colors.label).copyWith(height: 20 / 14)),
             ]),
           ),
         ]),
@@ -167,7 +174,7 @@ Future<void> _confirmSignOut(BuildContext context) async {
           const SizedBox(height: 16),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(color: AppColors.paper, borderRadius: BorderRadius.circular(16)),
+            decoration: BoxDecoration(color: context.colors.paper, borderRadius: BorderRadius.circular(16)),
             child: Row(children: [
               const Icon(Icons.edit_note_rounded, size: 20),
               const SizedBox(width: 10),
@@ -200,10 +207,10 @@ class _Tile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: border ? AppColors.surface : Colors.transparent,
+        color: border ? context.colors.surface : Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
-          side: border ? const BorderSide(color: AppColors.border) : BorderSide.none,
+          side: border ? BorderSide(color: context.colors.border) : BorderSide.none,
         ),
         child: InkWell(
           borderRadius: BorderRadius.circular(18),
@@ -211,9 +218,9 @@ class _Tile extends StatelessWidget {
           child: SizedBox(
             height: height,
             child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(icon, size: border ? 20 : 18, color: const Color(0xFFB3261E)),
+              Icon(icon, size: border ? 20 : 18, color: context.colors.danger),
               SizedBox(width: border ? 10 : 8),
-              Text(label, style: appText(border ? 17 : 15, weight: FontWeight.w700, color: const Color(0xFFB3261E))),
+              Text(label, style: appText(border ? 17 : 15, weight: FontWeight.w700, color: context.colors.danger)),
             ]),
           ),
         ),

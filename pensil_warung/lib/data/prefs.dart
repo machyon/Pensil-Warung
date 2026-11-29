@@ -17,7 +17,11 @@ class Prefs {
   int get textSize => _p.getInt('text_size') ?? 1;
   Future<void> setTextSize(int v) => _p.setInt('text_size', v);
 
-  /// Index into Terang / Gelap / Ikuti HP. Saved only: the app stays light.
+  /// Index into Terang / Gelap / Ikuti HP. 
   int get tema => _p.getInt('tema') ?? 0;
   Future<void> setTema(int v) => _p.setInt('tema', v);
+
+  /// Index into Indonesia / English / Ikuti HP; Indonesia by default.
+  int get language => _p.getInt('language') ?? 0;
+  Future<void> setLanguage(int v) => _p.setInt('language', v);
 }

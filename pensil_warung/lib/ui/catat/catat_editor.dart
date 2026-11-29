@@ -23,10 +23,10 @@ class CatatController extends TextEditingController {
         TextSpan(
           text: rows[i],
           style: _errorLines.contains(i + 1) && rows[i].trim().isNotEmpty
-              ? const TextStyle(
+              ? TextStyle(
                   decoration: TextDecoration.underline,
                   decorationStyle: TextDecorationStyle.wavy,
-                  decorationColor: AppColors.error,
+                  decorationColor: context.colors.error,
                   decorationThickness: 1.5,
                 )
               : null,
@@ -91,8 +91,8 @@ class CatatEditorState extends State<CatatEditor> {
           height: _h,
           padding: const EdgeInsets.fromLTRB(6, 14, 14, 14),
           decoration: BoxDecoration(
-            color: AppColors.surface,
-            border: Border.all(color: AppColors.ink, width: 2),
+            color: context.colors.surface,
+            border: Border.all(color: context.colors.ink, width: 2),
             borderRadius: BorderRadius.circular(24),
           ),
           clipBehavior: Clip.antiAlias,
@@ -118,7 +118,7 @@ class CatatEditorState extends State<CatatEditor> {
                                 padding: const EdgeInsets.only(top: 6),
                                 child: Text(
                                   '${i + 1}',
-                                  style: monoText(13, color: widget.errorLines.contains(i + 1) ? AppColors.error : AppColors.faint)
+                                  style: monoText(13, color: widget.errorLines.contains(i + 1) ? context.colors.error : context.colors.faint)
                                       .copyWith(fontWeight: widget.errorLines.contains(i + 1) ? FontWeight.w700 : null),
                                 ),
                               ),
@@ -140,13 +140,13 @@ class CatatEditorState extends State<CatatEditor> {
                             enableSuggestions: false,
                             style: _style,
                             strutStyle: _strut,
-                            cursorColor: AppColors.ink,
+                            cursorColor: context.colors.ink,
                             decoration: InputDecoration(
                               isCollapsed: true,
                               border: InputBorder.none,
                               hintText: widget.hint,
                               hintMaxLines: 3,
-                              hintStyle: monoText(17, color: AppColors.faint),
+                              hintStyle: monoText(17, color: context.colors.faint),
                             ),
                           ),
                         ),
@@ -184,9 +184,9 @@ class CatatEditorState extends State<CatatEditor> {
                       width: 34,
                       height: 34,
                       decoration: BoxDecoration(
-                        color: AppColors.chip,
+                        color: context.colors.chip,
                         shape: BoxShape.circle,
-                        border: Border.all(color: AppColors.paper, width: 3),
+                        border: Border.all(color: context.colors.paper, width: 3),
                       ),
                       child: const Icon(Icons.unfold_more_rounded, size: 18),
                     ),

@@ -13,6 +13,8 @@ import '../../data/repositories/product_repository.dart';
 import '../../data/repositories/transaction_repository.dart';
 import '../../domain/transaction.dart';
 import 'catat_editor.dart';
+import '../../data/api_error_text.dart';
+import '../core/l10n.dart';
 
 enum SaveOutcome { saved, linesInvalid, offline, failed }
 
@@ -159,7 +161,7 @@ class CatatViewModel extends ChangeNotifier {
         notifyListeners();
         return SaveOutcome.linesInvalid;
       }
-      error = e.message;
+      error = errorText(e, en: appEnglish);
       notifyListeners();
       return SaveOutcome.failed;
     } on NetworkException {
@@ -204,7 +206,7 @@ class CatatViewModel extends ChangeNotifier {
     try {
       await _tx.voidTransaction(s.tx.id);
     } catch (e) {
-      return messageOf(e);
+      return errorText(e, en: appEnglish);
     }
     setText(s.rawText);
     saved = null;

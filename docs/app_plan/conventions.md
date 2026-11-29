@@ -61,7 +61,7 @@ Sizes: the design is 412 × 915. Touch targets ≥ 44 px.
 ## Theme and language (branch 13 onward)
 - Colours only from `context.colors.<token>` (`AppColors` is a `ThemeExtension` with `light` and `dark`). Never a `Color(0x…)` literal in a screen. A new colour becomes a token with both values.
 - Every visible string goes through `context.tr('Indonesian', 'English')` (`ui/core/l10n.dart`). Code without a context takes `bool en`. Server errors are shown with `errorText(e, en:)`, never `e.message`.
-- Tests default to light + Indonesian. Use `ThemeMode.dark` + `Locale('en')` for the English/dark cases.
+- Tests default to light + Indonesian (a bare `MaterialApp` is fine). `context.isEn` reads the global `appEnglish` (set by `DisplaySettings`), not the locale, so for an English case build `DisplaySettings` with `language` 1 (or set `appEnglish = true`, and reset it in `tearDown`). For dark, use `theme: buildTheme(Brightness.dark)`. View models take no context: use `errorText(e, en: appEnglish)`.
 
 ## Rules
 - **Screens are thin.** A screen reads its view model with `context.watch`, and calls its methods. No HTTP or parsing in widgets.

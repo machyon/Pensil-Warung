@@ -132,7 +132,7 @@ class _CatatScreenState extends State<CatatScreen> {
                   const SizedBox(height: 40),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: Text.rich(TextSpan(style: appText(14, color: AppColors.label), children: [
+                    child: Text.rich(TextSpan(style: appText(14, color: context.colors.label), children: [
                       const TextSpan(text: 'Satu barang per baris: '),
                       TextSpan(text: 'buat produk nama harga 2000 stok 30', style: monoText(13)),
                     ])),
@@ -176,7 +176,7 @@ class _Bar extends StatelessWidget {
     final value = newOnly ? '${vm.summary.newProducts.length}' : rupiah(vm.lint.total);
     return Container(
       padding: const EdgeInsets.fromLTRB(24, 14, 16, 14),
-      decoration: const BoxDecoration(color: AppColors.surface, border: Border(top: BorderSide(color: AppColors.border))),
+      decoration: BoxDecoration(color: context.colors.surface, border: Border(top: BorderSide(color: context.colors.border))),
       child: Row(
         children: [
           Expanded(
@@ -184,9 +184,9 @@ class _Bar extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (vm.lint.errors > 0)
-                  Text('Betulkan ${vm.lint.errors} baris dulu', style: appText(16, weight: FontWeight.w800, color: AppColors.error))
+                  Text('Betulkan ${vm.lint.errors} baris dulu', style: appText(16, weight: FontWeight.w800, color: context.colors.error))
                 else ...[
-                  Text(label, style: appText(13, weight: FontWeight.w600, color: AppColors.muted)),
+                  Text(label, style: appText(13, weight: FontWeight.w600, color: context.colors.muted)),
                   Text(value, style: appText(26, weight: FontWeight.w800, letterSpacing: -0.5)),
                 ],
               ],
@@ -211,7 +211,7 @@ class _NoProducts extends StatelessWidget {
         Text('Belum ada barang', style: appText(20, weight: FontWeight.w800)),
         const SizedBox(height: 6),
         Text('Catat hanya mengenali barang yang sudah terdaftar. Cukup isi nama, harga, dan stok. Satu barang sudah bisa.',
-            style: appText(15, color: AppColors.muted)),
+            style: appText(15, color: context.colors.muted)),
         const SizedBox(height: 16),
         PrimaryButton(label: 'Tambah barang', onPressed: onAdd),
         const SizedBox(height: 10),

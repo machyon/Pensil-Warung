@@ -16,7 +16,7 @@ class SegmentedTabs extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: yellow ? AppColors.chip : AppColors.disabled, borderRadius: BorderRadius.circular(yellow ? 20 : 22)),
+      decoration: BoxDecoration(color: yellow ? context.colors.chip : context.colors.track, borderRadius: BorderRadius.circular(yellow ? 20 : 22)),
       child: Row(
         children: [
           for (var i = 0; i < labels.length; i++) ...[
@@ -32,14 +32,14 @@ class SegmentedTabs extends StatelessWidget {
                     height: yellow ? 44 : 40,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: i == selected ? (yellow ? AppColors.accent : AppColors.surface) : null,
+                      color: i == selected ? (yellow ? context.colors.accent : context.colors.surface) : null,
                       borderRadius: BorderRadius.circular(yellow ? 16 : 18),
-                      boxShadow: i == selected && !yellow ? const [BoxShadow(color: Color(0x1F000000), blurRadius: 3, offset: Offset(0, 1))] : null,
+                      boxShadow: i == selected && !yellow ? [BoxShadow(color: context.colors.shadow, blurRadius: 3, offset: Offset(0, 1))] : null,
                     ),
                     child: Text(
                       labels[i],
                       style: appText(15, weight: i == selected ? (yellow ? FontWeight.w800 : FontWeight.w700) : (yellow ? FontWeight.w500 : FontWeight.w600),
-                          color: i == selected ? (yellow ? AppColors.onAccent : AppColors.ink) : (yellow ? AppColors.ink : AppColors.label)),
+                          color: i == selected ? (yellow ? context.colors.onAccent : context.colors.ink) : (yellow ? context.colors.ink : context.colors.label)),
                     ),
                   ),
                 ),
