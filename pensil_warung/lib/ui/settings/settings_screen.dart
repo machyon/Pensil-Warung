@@ -158,7 +158,7 @@ Future<void> _confirmSignOut(BuildContext context) async {
             width: 48,
             height: 48,
             decoration: BoxDecoration(color: context.colors.errorBg, shape: BoxShape.circle),
-            child: const Icon(Icons.logout_rounded, color: Color(0xFFB3261E)),
+            child: Icon(Icons.logout_rounded, color: context.colors.danger),
           ),
           const SizedBox(width: 14),
           Expanded(
