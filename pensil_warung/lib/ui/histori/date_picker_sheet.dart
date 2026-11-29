@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/repositories/analytics_repository.dart';
 import '../../domain/analytics.dart';
 import '../core/format.dart';
+import '../core/l10n.dart';
 import '../core/theme.dart';
 import '../core/widgets/app_sheet.dart';
 import '../core/widgets/buttons.dart';
@@ -70,20 +71,20 @@ class _DatePickerState extends State<_DatePicker> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(children: [
-          IconButton(tooltip: 'Bulan sebelumnya', onPressed: idx > monthIndex(_first) ? () => _go(-1) : null, icon: const Icon(Icons.chevron_left)),
+          IconButton(tooltip: context.tr('Bulan sebelumnya', 'Previous month'), onPressed: idx > monthIndex(_first) ? () => _go(-1) : null, icon: const Icon(Icons.chevron_left)),
           Expanded(child: Text(monthYear(y, m), textAlign: TextAlign.center, style: appText(18, weight: FontWeight.w800))),
           IconButton(
-              tooltip: 'Bulan berikutnya',
+              tooltip: context.tr('Bulan berikutnya', 'Next month'),
               onPressed: idx < monthIndex(HistoriViewModel.currentMonth) ? () => _go(1) : null,
               icon: const Icon(Icons.chevron_right)),
         ]),
         Row(children: [
-          for (final d in const ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'])
+          for (final d in context.isEn ? const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : const ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'])
             Expanded(child: Center(child: Text(d, style: appText(12, weight: FontWeight.w700, color: context.colors.faint)))),
         ]),
         const SizedBox(height: 4),
         if (_error != null)
-          Padding(padding: const EdgeInsets.all(24), child: Center(child: Text('Tidak bisa memuat tanggal. Coba lagi.', style: appText(14, color: context.colors.muted))))
+          Padding(padding: const EdgeInsets.all(24), child: Center(child: Text(context.tr('Tidak bisa memuat tanggal. Coba lagi.', "Couldn't load dates. Try again."), style: appText(14, color: context.colors.muted))))
         else
           Opacity(
             opacity: _loading ? 0.4 : 1,
@@ -99,17 +100,17 @@ class _DatePickerState extends State<_DatePicker> {
           ),
         const SizedBox(height: 8),
         Text(
-          picked == null ? 'Hanya tanggal yang ada jualannya bisa dipilih.' : '${picked.count} transaksi · ${rupiah(picked.revenue)}',
+          picked == null ? context.tr('Hanya tanggal yang ada jualannya bisa dipilih.', 'Only dates with sales can be chosen.') : '${txCount(picked.count, context.isEn)} · ${rupiah(picked.revenue)}',
           style: appText(14, weight: FontWeight.w600, color: context.colors.label),
         ),
         const SizedBox(height: 16),
         Row(children: [
-          Expanded(flex: 2, child: SecondaryButton(label: 'Batal', onPressed: () => Navigator.pop(context))),
+          Expanded(flex: 2, child: SecondaryButton(label: context.tr('Batal', 'Cancel'), onPressed: () => Navigator.pop(context))),
           const SizedBox(width: 12),
           Expanded(
             flex: 3,
             child: PrimaryButton(
-              label: picked == null ? 'Lihat transaksi' : 'Lihat ${dayShort(picked.day)}',
+              label: picked == null ? context.tr('Lihat transaksi', 'View transactions') : context.tr('Lihat ${dayShort(picked.day)}', 'View ${dayShort(picked.day)}'),
               onPressed: picked == null ? null : () => Navigator.pop(context, picked.day),
             ),
           ),
@@ -124,7 +125,7 @@ class _DatePickerState extends State<_DatePicker> {
       button: true,
       selected: on,
       enabled: enabled,
-      label: '${dayLong(iso)}${enabled ? '' : ', tidak ada jualan'}',
+      label: '${dayLong(iso)}${enabled ? '' : context.tr(', tidak ada jualan', ', no sales')}',
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: enabled ? () => setState(() => _sel = iso) : null,

@@ -4,14 +4,15 @@ import 'package:flutter/foundation.dart';
 
 import '../../data/repositories/analytics_repository.dart';
 import '../../domain/analytics.dart';
+import '../core/l10n.dart';
 
 /// Top 5 by share plus "Lainnya" (the rest, hidden when it rounds to 0).
-List<({String label, double pct})> shareSegments(List<SoldItem> items) {
+List<({String label, double pct})> shareSegments(List<SoldItem> items, {bool en = false}) {
   final top = items.take(5).toList();
   final rest = 100 - top.fold<double>(0, (a, i) => a + i.sharePct);
   return [
     for (final i in top) (label: i.item.name, pct: i.sharePct),
-    if (items.length > 5 && rest >= 0.05) (label: 'Lainnya', pct: double.parse(rest.toStringAsFixed(1))),
+    if (items.length > 5 && rest >= 0.05) (label: en ? 'Others' : 'Lainnya', pct: double.parse(rest.toStringAsFixed(1))),
   ];
 }
 
@@ -33,7 +34,7 @@ class BarangViewModel extends ChangeNotifier {
   Timer? _timer;
   bool _disposed = false;
 
-  List<({String label, double pct})> get segments => shareSegments(allItems);
+  List<({String label, double pct})> get segments => shareSegments(allItems, en: appEnglish);
 
   Future<void> load() async {
     final asked = q;

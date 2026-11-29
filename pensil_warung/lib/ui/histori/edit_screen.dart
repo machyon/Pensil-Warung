@@ -7,6 +7,7 @@ import '../../data/repositories/transaction_repository.dart';
 import '../../domain/product.dart';
 import '../../domain/transaction.dart';
 import '../core/format.dart';
+import '../core/l10n.dart';
 import '../core/theme.dart';
 import '../core/widgets/app_card.dart';
 import '../core/widgets/app_header.dart';
@@ -40,7 +41,7 @@ class _Body extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            const BackHeader(title: 'Ubah transaksi'),
+            BackHeader(title: context.tr('Ubah transaksi', 'Edit transaction')),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -72,7 +73,7 @@ class _Body extends StatelessWidget {
                               children: [
                                 const Icon(Icons.add, size: 20),
                                 const SizedBox(width: 10),
-                                Text('Tambah barang ke transaksi', style: appText(15, weight: FontWeight.w700)),
+                                Text(context.tr('Tambah barang ke transaksi', 'Add item to transaction'), style: appText(15, weight: FontWeight.w700)),
                               ],
                             ),
                           ),
@@ -86,7 +87,7 @@ class _Body extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'SETELAH DISIMPAN',
+                          context.tr('SETELAH DISIMPAN', 'AFTER SAVING'),
                           style: appText(13, weight: FontWeight.w700, color: context.colors.muted, letterSpacing: 0.4),
                         ),
                         const SizedBox(height: 8),
@@ -97,7 +98,7 @@ class _Body extends StatelessWidget {
                             children: [
                               Expanded(
                                 child: Text(
-                                  'Total',
+                                  context.tr('Total', 'Total'),
                                   style: appText(13, weight: FontWeight.w600, color: context.colors.muted),
                                 ),
                               ),
@@ -123,9 +124,9 @@ class _Body extends StatelessWidget {
                         Text(
                           notes.isEmpty
                               ? vm.changed
-                                    ? 'Stok tidak berubah. Transaksi asli tetap tercatat di riwayat ubahan.'
-                                    : 'Belum ada yang diubah.'
-                              : 'Stok ${notes.join(', ')}. Transaksi asli tetap tercatat di riwayat ubahan.',
+                                    ? context.tr('Stok tidak berubah. Transaksi asli tetap tercatat di riwayat ubahan.', 'Stock does not change. The original transaction stays recorded in the edit history.')
+                                    : context.tr('Belum ada yang diubah.', 'Nothing changed yet.')
+                              : context.tr('Stok ${notes.join(', ')}. Transaksi asli tetap tercatat di riwayat ubahan.', 'Stock: ${notes.join(', ')}. The original transaction stays recorded in the edit history.'),
                           style: appText(13, color: context.colors.label),
                         ),
                       ],
@@ -149,7 +150,7 @@ class _Body extends StatelessWidget {
                 border: Border(top: BorderSide(color: context.colors.border)),
               ),
               child: PrimaryButton(
-                label: 'Simpan perubahan',
+                label: context.tr('Simpan perubahan', 'Save changes'),
                 busy: vm.running,
                 onPressed: vm.changed
                     ? () async {
@@ -176,10 +177,10 @@ class _LineTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = vm.lines[index];
     final note = l.itemId == null
-        ? 'baru'
+        ? context.tr('baru', 'new')
         : l.qty == l.oldQty
-        ? 'tidak berubah'
-        : 'semula ${l.oldQty}';
+        ? context.tr('tidak berubah', 'unchanged')
+        : context.tr('semula ${l.oldQty}', 'was ${l.oldQty}');
     final err = vm.rowErrors[index];
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -199,7 +200,7 @@ class _LineTile extends StatelessWidget {
                 ),
               ),
               IconButton(
-                tooltip: 'Hapus ${l.name} dari transaksi',
+                tooltip: context.tr('Hapus ${l.name} dari transaksi', 'Remove ${l.name} from transaction'),
                 onPressed: vm.canRemove ? () => vm.remove(index) : null,
                 icon: const Icon(Icons.delete_outline),
               ),
@@ -215,7 +216,7 @@ class _LineTile extends StatelessWidget {
                   padding: const EdgeInsets.all(2),
                   child: Row(
                     children: [
-                      _StepButton(icon: Icons.remove, label: 'Kurangi', onTap: l.qty > 1 ? () => vm.setQty(index, l.qty - 1) : null),
+                      _StepButton(icon: Icons.remove, label: context.tr('Kurangi', 'Decrease'), onTap: l.qty > 1 ? () => vm.setQty(index, l.qty - 1) : null),
                       SizedBox(
                         width: 44,
                         child: Text(
@@ -224,7 +225,7 @@ class _LineTile extends StatelessWidget {
                           style: appText(18, weight: FontWeight.w800),
                         ),
                       ),
-                      _StepButton(icon: Icons.add, label: 'Tambah', onTap: () => vm.setQty(index, l.qty + 1)),
+                      _StepButton(icon: Icons.add, label: context.tr('Tambah', 'Increase'), onTap: () => vm.setQty(index, l.qty + 1)),
                     ],
                   ),
                 ),
@@ -294,13 +295,13 @@ class _ProductPickerState extends State<_ProductPicker> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Tambah barang', style: appText(20, weight: FontWeight.w800)),
+        Text(context.tr('Tambah barang', 'Add item'), style: appText(20, weight: FontWeight.w800)),
         const SizedBox(height: 12),
         TextField(
           autofocus: false,
           onChanged: (v) => setState(() => _q = v),
           decoration: InputDecoration(
-            hintText: 'Cari barang',
+            hintText: context.tr('Cari barang', 'Search items'),
             prefixIcon: const Icon(Icons.search),
             filled: true,
             fillColor: context.colors.paper,
@@ -312,7 +313,7 @@ class _ProductPickerState extends State<_ProductPicker> {
           height: 340,
           child: shown.isEmpty
               ? Center(
-                  child: Text('Barang tidak ditemukan', style: appText(15, color: context.colors.muted)),
+                  child: Text(context.tr('Barang tidak ditemukan', 'Item not found'), style: appText(15, color: context.colors.muted)),
                 )
               : ListView(
                   children: [
@@ -321,7 +322,7 @@ class _ProductPickerState extends State<_ProductPicker> {
                         contentPadding: EdgeInsets.zero,
                         leading: ProductAvatar(name: p.name, size: 44, photoUrl: p.photoUrl),
                         title: Text(p.name, style: appText(16, weight: FontWeight.w700)),
-                        subtitle: Text('${rupiah(p.price)} · stok ${p.stock}', style: appText(13, color: context.colors.muted)),
+                        subtitle: Text('${rupiah(p.price)} · ${context.tr('stok', 'stock')} ${p.stock}', style: appText(13, color: context.colors.muted)),
                         onTap: () => Navigator.pop(context, p),
                       ),
                   ],

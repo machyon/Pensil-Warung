@@ -21,7 +21,7 @@ class EditLine {
 
 /// `Nasi goreng kembali 1 (18 jadi 19)`: what the edit does to stock, from the cached stock.
 /// [stock] maps product id to its current stock; [names] to its name.
-List<String> stockChanges(List<TxItem> before, List<EditLine> after, Map<int, int> stock, Map<int, String> names) {
+List<String> stockChanges(List<TxItem> before, List<EditLine> after, Map<int, int> stock, Map<int, String> names, {bool en = false}) {
   final delta = <int, int>{};
   for (final i in before) {
     if (i.productId != null) delta[i.productId!] = (delta[i.productId!] ?? 0) + i.quantity;
@@ -32,7 +32,9 @@ List<String> stockChanges(List<TxItem> before, List<EditLine> after, Map<int, in
   return [
     for (final e in delta.entries)
       if (e.value != 0 && stock.containsKey(e.key))
-        '${names[e.key]} ${e.value > 0 ? 'kembali' : 'berkurang'} ${e.value.abs()} (${stock[e.key]} jadi ${stock[e.key]! + e.value})',
+        en
+            ? '${names[e.key]} ${e.value > 0 ? 'restored' : 'reduced'} ${e.value.abs()} (${stock[e.key]} to ${stock[e.key]! + e.value})'
+            : '${names[e.key]} ${e.value > 0 ? 'kembali' : 'berkurang'} ${e.value.abs()} (${stock[e.key]} jadi ${stock[e.key]! + e.value})',
   ];
 }
 
@@ -62,7 +64,7 @@ class EditViewModel extends ChangeNotifier {
   bool get canRemove => lines.length > 1;
 
   List<String> get stockNotes =>
-      stockChanges(tx.items, lines, {for (final p in _products.items) p.id: p.stock}, {for (final p in _products.items) p.id: p.name});
+      stockChanges(tx.items, lines, {for (final p in _products.items) p.id: p.stock}, {for (final p in _products.items) p.id: p.name}, en: appEnglish);
 
   void _edited() {
     _uuid = null; // a different edit is a different Simpan
@@ -115,7 +117,7 @@ class EditViewModel extends ChangeNotifier {
           rowErrors[(l['line_no'] as int) - 1] = l['message'] as String;
         }
       }
-      error = e.code == 'lines_invalid' ? 'Periksa barang yang bertanda.' : errorText(e, en: appEnglish);
+      error = e.code == 'lines_invalid' ? (appEnglish ? 'Check the marked items.' : 'Periksa barang yang bertanda.') : errorText(e, en: appEnglish);
     } on NetworkException catch (e) {
       error = errorText(e, en: appEnglish);
     }

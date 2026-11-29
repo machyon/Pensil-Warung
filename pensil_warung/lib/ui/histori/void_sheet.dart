@@ -74,29 +74,29 @@ class _VoidSheetState extends State<_VoidSheet> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Batalkan transaksi ini?', style: appText(22, weight: FontWeight.w800, letterSpacing: -0.4)),
-        Text('${rupiah(tx.total)} · ${tx.items.length} barang · ${wibTime(tx.occurredAt)}', style: appText(14, color: context.colors.muted)),
+        Text(context.tr('Batalkan transaksi ini?', 'Void this transaction?'), style: appText(22, weight: FontWeight.w800, letterSpacing: -0.4)),
+        Text(context.isEn ? '${rupiah(tx.total)} · ${tx.items.length} ${tx.items.length == 1 ? 'item' : 'items'} · ${wibTime(tx.occurredAt)}' : '${rupiah(tx.total)} · ${tx.items.length} barang · ${wibTime(tx.occurredAt)}', style: appText(14, color: context.colors.muted)),
         const SizedBox(height: 16),
         Container(
           decoration: BoxDecoration(color: context.colors.paper, borderRadius: BorderRadius.circular(20)),
           child: Column(children: [
             if (_dayRevenue != null)
               _line(
-                'Jualan hari ini',
+                context.tr('Jualan hari ini', "Today's sales"),
                 before: rupiah(_dayRevenue!),
                 after: rupiah(revenueAfterVoid(_dayRevenue!, tx.total)),
                 first: true,
               ),
             for (final (i, it) in back.indexed)
-              _line('Stok ${it.name} kembali', after: '+${it.quantity}', first: i == 0 && _dayRevenue == null),
+              _line(context.tr('Stok ${it.name} kembali', '${it.name} stock restored'), after: '+${it.quantity}', first: i == 0 && _dayRevenue == null),
           ]),
         ),
         const SizedBox(height: 16),
         Text.rich(
           TextSpan(children: [
-            const TextSpan(text: 'Tetap terlihat di Histori dengan tanda '),
-            TextSpan(text: 'Dibatalkan', style: appText(13, weight: FontWeight.w800)),
-            const TextSpan(text: ', tapi tidak dihitung lagi.'),
+            TextSpan(text: context.tr('Tetap terlihat di Histori dengan tanda ', 'Stays visible in History with the label ')),
+            TextSpan(text: context.tr('Dibatalkan', 'Voided'), style: appText(13, weight: FontWeight.w800)),
+            TextSpan(text: context.tr(', tapi tidak dihitung lagi.', ', but is no longer counted.')),
           ]),
           style: appText(13, color: context.colors.label),
         ),
@@ -106,9 +106,9 @@ class _VoidSheetState extends State<_VoidSheet> {
         ],
         const SizedBox(height: 16),
         Row(children: [
-          Expanded(flex: 10, child: SecondaryButton(label: 'Kembali', onPressed: _busy ? null : () => Navigator.pop(context))),
+          Expanded(flex: 10, child: SecondaryButton(label: context.tr('Kembali', 'Back'), onPressed: _busy ? null : () => Navigator.pop(context))),
           const SizedBox(width: 12),
-          Expanded(flex: 13, child: DangerButton(label: 'Ya, batalkan', onPressed: _confirm, busy: _busy)),
+          Expanded(flex: 13, child: DangerButton(label: context.tr('Ya, batalkan', 'Yes, void'), onPressed: _confirm, busy: _busy)),
         ]),
       ],
     );

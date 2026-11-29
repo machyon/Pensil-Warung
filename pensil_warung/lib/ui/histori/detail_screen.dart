@@ -7,6 +7,7 @@ import '../../data/repositories/transaction_repository.dart';
 import '../../data/session.dart';
 import '../../domain/transaction.dart';
 import '../core/format.dart';
+import '../core/l10n.dart';
 import '../core/theme.dart';
 import '../core/widgets/app_card.dart';
 import '../core/widgets/app_header.dart';
@@ -41,7 +42,7 @@ class _Body extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            BackHeader(title: 'Transaksi'),
+            BackHeader(title: context.tr('Transaksi', 'Transaction')),
             Expanded(
               child: tx == null
                   ? vm.error != null
@@ -54,9 +55,9 @@ class _Body extends StatelessWidget {
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(color: context.colors.surface, border: Border(top: BorderSide(color: context.colors.border))),
                 child: Row(children: [
-                  Expanded(flex: 10, child: SecondaryButton(label: 'Batalkan', onPressed: () => _void(context, tx))),
+                  Expanded(flex: 10, child: SecondaryButton(label: context.tr('Batalkan', 'Void'), onPressed: () => _void(context, tx))),
                   const SizedBox(width: 12),
-                  Expanded(flex: 13, child: PrimaryButton(label: 'Ubah', onPressed: () => _edit(context, tx))),
+                  Expanded(flex: 13, child: PrimaryButton(label: context.tr('Ubah', 'Edit'), onPressed: () => _edit(context, tx))),
                 ]),
               ),
           ],
@@ -95,7 +96,7 @@ class _Content extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
           child: Row(children: [
             Expanded(child: Text('${wibDateShort(tx.occurredAt)} · ${wibTime(tx.occurredAt)}', style: appText(14, color: context.colors.muted))),
-            if (tx.voided) _Tag(replaced ? 'Diganti' : 'Dibatalkan'),
+            if (tx.voided) _Tag(replaced ? context.tr('Diganti', 'Replaced') : context.tr('Dibatalkan', 'Voided')),
           ]),
         ),
         if (tx.voided)
@@ -107,12 +108,14 @@ class _Content extends StatelessWidget {
                 Expanded(
                   child: Text(
                     replaced
-                        ? 'Transaksi ini sudah diganti dengan versi baru.'
-                        : 'Transaksi ini dibatalkan${tx.voidReason == null ? '' : ': ${tx.voidReason}'}. Tidak dihitung dalam jualan.',
+                        ? context.tr('Transaksi ini sudah diganti dengan versi baru.', 'This transaction was replaced by a new version.')
+                        : context.isEn
+                            ? 'This transaction was voided${tx.voidReason == null ? '' : ': ${tx.voidReason}'}. Not counted in sales.'
+                            : 'Transaksi ini dibatalkan${tx.voidReason == null ? '' : ': ${tx.voidReason}'}. Tidak dihitung dalam jualan.',
                     style: appText(14, color: context.colors.label),
                   ),
                 ),
-                if (replaced) Text('Lihat', style: appText(14, weight: FontWeight.w800)),
+                if (replaced) Text(context.tr('Lihat', 'View'), style: appText(14, weight: FontWeight.w800)),
               ]),
             ),
           ),
@@ -144,7 +147,7 @@ class _Content extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
               child: Row(children: [
-                Expanded(child: Text('Total', style: appText(14, weight: FontWeight.w700, color: context.colors.label))),
+                Expanded(child: Text(context.tr('Total', 'Total'), style: appText(14, weight: FontWeight.w700, color: context.colors.label))),
                 Text(rupiah(tx.total),
                     style: appText(22, weight: FontWeight.w800, letterSpacing: -0.4, color: tx.voided ? context.colors.faint : context.colors.ink)
                         .copyWith(decoration: tx.voided ? TextDecoration.lineThrough : null)),
@@ -155,7 +158,7 @@ class _Content extends StatelessWidget {
         const SizedBox(height: 12),
         AppCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('DITULIS DI CATAT', style: appText(13, weight: FontWeight.w700, color: context.colors.muted, letterSpacing: 0.4)),
+            Text(context.tr('DITULIS DI CATAT', 'WRITTEN IN LOG'), style: appText(13, weight: FontWeight.w700, color: context.colors.muted, letterSpacing: 0.4)),
             const SizedBox(height: 8),
             Container(
               width: double.infinity,
@@ -169,16 +172,21 @@ class _Content extends StatelessWidget {
         AppCard(
           padding: EdgeInsets.zero,
           child: Column(children: [
-            _InfoRow('Dicatat oleh', username ?? '-'),
+            _InfoRow(context.tr('Dicatat oleh', 'Logged by'), username ?? '-'),
             const Divider(height: 1),
-            _InfoRow('Riwayat ubahan', tx.history.isEmpty ? 'Belum pernah diubah' : '${tx.history.length} versi lama'),
+            _InfoRow(
+              context.tr('Riwayat ubahan', 'Edit history'),
+              tx.history.isEmpty
+                  ? context.tr('Belum pernah diubah', 'Never edited')
+                  : context.tr('${tx.history.length} versi lama', '${tx.history.length} older ${tx.history.length == 1 ? 'version' : 'versions'}'),
+            ),
             for (final h in tx.history) ...[
               const Divider(height: 1),
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
-                    Expanded(child: Text('Diubah ${wibRelative(h.revisedAt)}', style: appText(13, weight: FontWeight.w700, color: context.colors.muted))),
+                    Expanded(child: Text(context.tr('Diubah ${wibRelative(h.revisedAt)}', 'Edited ${wibRelative(h.revisedAt)}'), style: appText(13, weight: FontWeight.w700, color: context.colors.muted))),
                     Text(rupiah(h.total), style: appText(15, weight: FontWeight.w800)),
                   ]),
                   const SizedBox(height: 4),

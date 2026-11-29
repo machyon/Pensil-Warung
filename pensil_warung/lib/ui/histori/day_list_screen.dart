@@ -6,6 +6,7 @@ import '../../data/repositories/analytics_repository.dart';
 import '../../data/repositories/transaction_repository.dart';
 import '../../domain/transaction.dart';
 import '../core/format.dart';
+import '../core/l10n.dart';
 import '../core/theme.dart';
 import '../core/widgets/app_card.dart';
 import '../core/widgets/app_header.dart';
@@ -69,7 +70,7 @@ class _BodyState extends State<_Body> {
           children: [
             BackHeader(
               title: dayLong(widget.date),
-              trailing: IconButton(tooltip: 'Pilih tanggal', onPressed: _pick, icon: const Icon(Icons.calendar_month_outlined)),
+              trailing: IconButton(tooltip: context.tr('Pilih tanggal', 'Choose date'), onPressed: _pick, icon: const Icon(Icons.calendar_month_outlined)),
             ),
             Expanded(
               child: vm.error != null && vm.rows.isEmpty
@@ -88,16 +89,16 @@ class _BodyState extends State<_Body> {
                                   child: Row(children: [
                                     Expanded(
                                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                        Text(widget.date == HistoriViewModel.today ? 'Jualan hari ini' : 'Jualan hari itu', style: appText(14, weight: FontWeight.w600, color: context.colors.muted)),
+                                        Text(widget.date == HistoriViewModel.today ? context.tr('Jualan hari ini', "Today's sales") : context.tr('Jualan hari itu', 'Sales that day'), style: appText(14, weight: FontWeight.w600, color: context.colors.muted)),
                                         Text(rupiah(d.revenue), style: appText(26, weight: FontWeight.w800)),
                                       ]),
                                     ),
-                                    Text('${d.count} transaksi', style: appText(15, weight: FontWeight.w700, color: context.colors.label)),
+                                    Text(txCount(d.count, context.isEn), style: appText(15, weight: FontWeight.w700, color: context.colors.label)),
                                   ]),
                                 ),
                               const SizedBox(height: 12),
                               if (vm.rows.isEmpty)
-                                const SizedBox(height: 320, child: EmptyState(icon: Icons.receipt_long_outlined, title: 'Tidak ada transaksi'))
+                                SizedBox(height: 320, child: EmptyState(icon: Icons.receipt_long_outlined, title: context.tr('Tidak ada transaksi', 'No transactions')))
                               else
                                 AppCard(
                                   padding: EdgeInsets.zero,
@@ -142,7 +143,7 @@ class _Row extends StatelessWidget {
                   margin: const EdgeInsets.only(top: 4),
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(color: context.colors.errorBg, borderRadius: BorderRadius.circular(8)),
-                  child: Text('Dibatalkan', style: appText(12, weight: FontWeight.w700, color: context.colors.error)),
+                  child: Text(context.tr('Dibatalkan', 'Voided'), style: appText(12, weight: FontWeight.w700, color: context.colors.error)),
                 ),
             ]),
           ),
