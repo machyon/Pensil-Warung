@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import '../core/l10n.dart';
 
 import '../../data/repositories/product_repository.dart';
 import '../core/money_input.dart';
@@ -38,7 +39,7 @@ class _Body extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
                 child: IconButton(
-                  tooltip: 'Kembali',
+                  tooltip: context.tr('Kembali', 'Back'),
                   onPressed: () => context.pop(),
                   icon: const Icon(Icons.arrow_back_rounded),
                 ),
@@ -55,9 +56,11 @@ class _Body extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Tambah barang dagangan', style: appText(26, weight: FontWeight.w800, letterSpacing: -0.5)),
+                          Text(context.tr('Tambah barang dagangan', 'Add products to sell'), style: appText(26, weight: FontWeight.w800, letterSpacing: -0.5)),
                           const SizedBox(height: 6),
-                          Text('Isi nama, harga, dan stok. Satu barang sudah cukup untuk mulai.',
+                          Text(
+                              context.tr('Isi nama, harga, dan stok. Satu barang sudah cukup untuk mulai.',
+                                  'Fill in a name, price, and stock. One item is enough to start.'),
                               style: appText(15, color: context.colors.muted)),
                         ],
                       ),
@@ -77,9 +80,9 @@ class _Body extends StatelessWidget {
                             padding: const EdgeInsets.fromLTRB(0, 10, 0, 4),
                             child: Row(children: [
                               const SizedBox(width: 50),
-                              Expanded(child: _head(context, 'Barang')),
-                              SizedBox(width: 108, child: _head(context, 'Harga')),
-                              SizedBox(width: 56, child: _head(context, 'Stok')),
+                              Expanded(child: _head(context, context.tr('Barang', 'Item'))),
+                              SizedBox(width: 108, child: _head(context, context.tr('Harga', 'Price'))),
+                              SizedBox(width: 56, child: _head(context, context.tr('Stok', 'Stock'))),
                               const SizedBox(width: 36),
                             ]),
                           ),
@@ -93,7 +96,7 @@ class _Body extends StatelessWidget {
                                 const SizedBox(width: 2),
                                 const Icon(Icons.add_rounded),
                                 const SizedBox(width: 10),
-                                Text('Tambah barang lain', style: appText(15, weight: FontWeight.w700)),
+                                Text(context.tr('Tambah barang lain', 'Add another item'), style: appText(15, weight: FontWeight.w700)),
                               ]),
                             ),
                           ),
@@ -110,8 +113,10 @@ class _Body extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                       child: Text.rich(
                         TextSpan(style: appText(14, color: context.colors.label), children: [
-                          TextSpan(text: 'Stok', style: appText(14, weight: FontWeight.w700)),
-                          const TextSpan(text: ' = jumlah yang siap dijual. Jualan ditolak kalau stok tidak cukup.'),
+                          TextSpan(text: context.tr('Stok', 'Stock'), style: appText(14, weight: FontWeight.w700)),
+                          TextSpan(
+                              text: context.tr(' = jumlah yang siap dijual. Jualan ditolak kalau stok tidak cukup.',
+                                  ' = quantity ready to sell. A sale is rejected if stock is not enough.')),
                         ]),
                       ),
                     ),
@@ -131,15 +136,15 @@ class _Body extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Siap disimpan', style: appText(13, weight: FontWeight.w600, color: context.colors.muted)),
-                        Text('${vm.readyCount} barang', style: appText(22, weight: FontWeight.w800, letterSpacing: -0.4)),
+                        Text(context.tr('Siap disimpan', 'Ready to save'), style: appText(13, weight: FontWeight.w600, color: context.colors.muted)),
+                        Text(context.tr('${vm.readyCount} barang', '${vm.readyCount} ${vm.readyCount == 1 ? 'item' : 'items'}'), style: appText(22, weight: FontWeight.w800, letterSpacing: -0.4)),
                       ],
                     ),
                   ),
                   SizedBox(
                     width: 140,
                     child: PrimaryButton(
-                      label: 'Simpan',
+                      label: context.tr('Simpan', 'Save'),
                       busy: vm.running,
                       onPressed: vm.readyCount == 0
                           ? null
@@ -148,8 +153,9 @@ class _Body extends StatelessWidget {
                               if (!await vm.save() || !context.mounted) return;
                               context.pop();
                               if (vm.failedPhotos > 0) {
-                                messenger.showSnackBar(const SnackBar(
-                                    content: Text('Foto belum terunggah. Buka barangnya untuk coba lagi.')));
+                                messenger.showSnackBar(SnackBar(
+                                    content: Text(context.tr('Foto belum terunggah. Buka barangnya untuk coba lagi.',
+                                        'Photo not uploaded yet. Open the item to try again.'))));
                               }
                             },
                     ),
@@ -206,10 +212,12 @@ class _RowView extends StatelessWidget {
             children: [
               Semantics(
                 button: true,
-                label: row.photo == null ? 'Tambah foto ${row.name}' : 'Foto ${row.name}, ketuk untuk ganti',
+                label: row.photo == null
+                    ? context.tr('Tambah foto ${row.name}', 'Add photo for ${row.name}')
+                    : context.tr('Foto ${row.name}, ketuk untuk ganti', 'Photo of ${row.name}, tap to change'),
                 child: GestureDetector(
                   onTap: () async {
-                    final pick = await pickProductPhoto(context, name: row.name.isEmpty ? 'barang' : row.name, hasPhoto: row.photo != null);
+                    final pick = await pickProductPhoto(context, name: row.name.isEmpty ? context.tr('barang', 'item') : row.name, hasPhoto: row.photo != null);
                     if (pick != null) vm.setPhoto(row, pick.bytes);
                   },
                   child: Container(
@@ -232,7 +240,7 @@ class _RowView extends StatelessWidget {
                     textCapitalization: TextCapitalization.sentences,
                     onChanged: (_) => vm.edited(row),
                     style: appText(15),
-                    decoration: _plain(context, 'Nama barang'),
+                    decoration: _plain(context, context.tr('Nama barang', 'Item name')),
                   ),
                 ),
               ),
@@ -270,7 +278,7 @@ class _RowView extends StatelessWidget {
               SizedBox(
                 width: 36,
                 child: IconButton(
-                  tooltip: 'Hapus baris',
+                  tooltip: context.tr('Hapus baris', 'Remove row'),
                   padding: EdgeInsets.zero,
                   icon: Icon(Icons.close_rounded, color: context.colors.muted),
                   onPressed: () => vm.remove(row),

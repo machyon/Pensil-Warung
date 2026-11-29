@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
+import '../core/l10n.dart';
 
 import 'package:crop_your_image/crop_your_image.dart';
 import 'package:material_ui/material_ui.dart';
@@ -58,7 +59,7 @@ class _PhotoCropScreenState extends State<PhotoCropScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF111110),
+      backgroundColor: const Color(0xFF111110), // always dark, same in both themes (FotoPotong)
       body: SafeArea(
         child: Column(
           children: [
@@ -66,15 +67,15 @@ class _PhotoCropScreenState extends State<PhotoCropScreen> {
               padding: const EdgeInsets.fromLTRB(4, 8, 16, 8),
               child: Row(children: [
                 IconButton(
-                  tooltip: 'Kembali',
+                  tooltip: context.tr('Kembali', 'Back'),
                   color: Colors.white,
                   onPressed: () => Navigator.pop(context),
                   icon: const Icon(Icons.arrow_back_rounded),
                 ),
-                Text('Atur foto', style: appText(22, weight: FontWeight.w800, color: Colors.white)),
+                Text(context.tr('Atur foto', 'Adjust photo'), style: appText(22, weight: FontWeight.w800, color: Colors.white)),
                 const Spacer(),
                 IconButton(
-                  tooltip: 'Putar 90 derajat',
+                  tooltip: context.tr('Putar 90 derajat', 'Rotate 90 degrees'),
                   color: Colors.white,
                   onPressed: _busy ? null : _rotate,
                   icon: const Icon(Icons.rotate_90_degrees_cw_outlined),
@@ -86,7 +87,7 @@ class _PhotoCropScreenState extends State<PhotoCropScreen> {
                 image: _image,
                 controller: _controller,
                 aspectRatio: 1,
-                baseColor: const Color(0xFF111110),
+                baseColor: const Color(0xFF111110), // same in both themes
                 maskColor: Colors.black54,
                 radius: 12,
                 cornerDotBuilder: (_, _) => const SizedBox.shrink(),
@@ -102,14 +103,15 @@ class _PhotoCropScreenState extends State<PhotoCropScreen> {
                     Navigator.pop(context, r.croppedImage);
                   } else {
                     setState(() => _busy = false);
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Foto tidak bisa dipotong. Coba foto lain.')));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(context.tr('Foto tidak bisa dipotong. Coba foto lain.', 'The photo could not be cropped. Try another photo.'))));
                   }
                 },
               ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-              child: Text('Geser foto supaya barangnya di tengah',
+              child: Text(context.tr('Geser foto supaya barangnya di tengah', 'Drag the photo to center the item'),
                   style: appText(14, color: Colors.white70), textAlign: TextAlign.center),
             ),
             Padding(
@@ -121,8 +123,8 @@ class _PhotoCropScreenState extends State<PhotoCropScreen> {
                     value: _zoom,
                     min: 1,
                     max: 4,
-                    label: 'Perbesar foto',
-                    semanticFormatterCallback: (_) => 'Perbesar foto',
+                    label: context.tr('Perbesar foto', 'Zoom photo'),
+                    semanticFormatterCallback: (_) => context.tr('Perbesar foto', 'Zoom photo'),
                     activeColor: context.colors.accent,
                     onChanged: _busy ? null : _setZoom,
                   ),
@@ -133,11 +135,11 @@ class _PhotoCropScreenState extends State<PhotoCropScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               child: Row(children: [
-                Expanded(child: SecondaryButton(label: 'Ulangi', onPressed: _busy ? null : () => Navigator.pop(context, false))),
+                Expanded(child: SecondaryButton(label: context.tr('Ulangi', 'Retake'), onPressed: _busy ? null : () => Navigator.pop(context, false))),
                 const SizedBox(width: 12),
                 Expanded(
                   child: PrimaryButton(
-                    label: 'Pakai foto',
+                    label: context.tr('Pakai foto', 'Use photo'),
                     busy: _busy,
                     onPressed: () {
                       setState(() => _busy = true);

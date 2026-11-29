@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import '../core/l10n.dart';
 
 import '../../data/repositories/product_repository.dart';
 import '../../domain/product.dart';
@@ -71,11 +72,11 @@ class _BodyState extends State<_Body> {
               child: Row(
                 children: [
                   IconButton(
-                    tooltip: 'Batal ubah, kembali ke detail',
+                    tooltip: context.tr('Batal ubah, kembali ke detail', 'Cancel editing, back to details'),
                     onPressed: () => context.pop(),
                     icon: const Icon(Icons.arrow_back_rounded),
                   ),
-                  Text('Ubah produk', style: appText(26, weight: FontWeight.w800, letterSpacing: -0.5)),
+                  Text(context.tr('Ubah produk', 'Edit product'), style: appText(26, weight: FontWeight.w800, letterSpacing: -0.5)),
                 ],
               ),
             ),
@@ -91,7 +92,7 @@ class _BodyState extends State<_Body> {
                         const SizedBox(width: 14),
                         Expanded(
                           child: SecondaryButton(
-                            label: vm.photoUrl == null ? 'Tambah foto' : 'Ganti foto',
+                            label: vm.photoUrl == null ? context.tr('Tambah foto', 'Add photo') : context.tr('Ganti foto', 'Change photo'),
                             onPressed: () async {
                               if (await changeProductPhoto(context, widget.product)) vm.refreshPhoto();
                             },
@@ -100,9 +101,9 @@ class _BodyState extends State<_Body> {
                       ]),
                       const SizedBox(height: 16),
                       LabeledField(
-                        label: 'Nama barang',
+                        label: context.tr('Nama barang', 'Item name'),
                         controller: _name,
-                        helper: 'Nama ini yang dikenali saat kamu ketik di Catat.',
+                        helper: context.tr('Nama ini yang dikenali saat kamu ketik di Catat.', 'This is the name recognized when you type in Log.'),
                         error: vm.nameError,
                         textInputAction: TextInputAction.next,
                         onChanged: (v) {
@@ -112,13 +113,14 @@ class _BodyState extends State<_Body> {
                       ),
                       const SizedBox(height: 16),
                       LabeledField(
-                        label: 'Harga',
+                        label: context.tr('Harga', 'Price'),
                         controller: _price,
                         prefix: 'Rp',
                         keyboardType: TextInputType.number,
                         inputFormatters: const [RupiahInputFormatter()],
                         helper: vm.priceChanged
-                            ? 'Semula ${rupiah(widget.product.price)}. Jualan yang sudah tercatat tetap pakai harga lama.'
+                            ? context.tr('Semula ${rupiah(widget.product.price)}. Jualan yang sudah tercatat tetap pakai harga lama.',
+                                'Was ${rupiah(widget.product.price)}. Sales already logged keep the old price.')
                             : null,
                         onChanged: (v) {
                           vm.price = v;
@@ -128,11 +130,11 @@ class _BodyState extends State<_Body> {
                       ),
                       const SizedBox(height: 16),
                       LabeledField(
-                        label: 'Stok',
+                        label: context.tr('Stok', 'Stock'),
                         controller: _stock,
                         keyboardType: TextInputType.number,
                         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                        helper: 'Pakai ini kalau hitungan stok di warung beda dengan aplikasi.',
+                        helper: context.tr('Pakai ini kalau hitungan stok di warung beda dengan aplikasi.', 'Use this if the stock count at your stall differs from the app.'),
                         onChanged: (v) {
                           vm.stock = v;
                           vm.edited();
@@ -155,7 +157,7 @@ class _BodyState extends State<_Body> {
                 border: Border(top: BorderSide(color: context.colors.border)),
               ),
               child: PrimaryButton(
-                label: 'Simpan',
+                label: context.tr('Simpan', 'Save'),
                 busy: vm.running,
                 onPressed: () async {
                   if (await vm.save() && context.mounted) context.pop();

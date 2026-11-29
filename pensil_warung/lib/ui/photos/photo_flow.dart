@@ -33,7 +33,8 @@ Future<({Uint8List? bytes, bool remove})?> pickProductPhoto(
       );
     } on PlatformException {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Kamera atau galeri tidak bisa dibuka.')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(context.tr('Kamera atau galeri tidak bisa dibuka.', 'The camera or gallery could not be opened.'))));
       }
       return null;
     }

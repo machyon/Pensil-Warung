@@ -48,12 +48,12 @@ class ProductEditViewModel extends ChangeNotifier {
     final n = name.trim();
     final pr = newPrice, st = int.tryParse(stock);
     if (n.isEmpty) {
-      nameError = 'Nama barang tidak boleh kosong.';
+      nameError = appEnglish ? 'Item name cannot be empty.' : 'Nama barang tidak boleh kosong.';
       notifyListeners();
       return false;
     }
     if (pr == null || st == null) {
-      error = 'Harga dan stok harus diisi.';
+      error = appEnglish ? 'Price and stock are required.' : 'Harga dan stok harus diisi.';
       notifyListeners();
       return false;
     }

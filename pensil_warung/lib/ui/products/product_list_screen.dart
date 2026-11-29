@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import '../core/l10n.dart';
 
 import '../../data/repositories/product_repository.dart';
 import '../core/format.dart';
@@ -49,9 +50,9 @@ class _BodyState extends State<_Body> {
     if (vm.error != null) {
       body = EmptyState(
         icon: Icons.error_outline,
-        title: 'Terjadi masalah',
+        title: context.tr('Terjadi masalah', 'Something went wrong'),
         text: vm.error,
-        actionLabel: 'Coba lagi',
+        actionLabel: context.tr('Coba lagi', 'Try again'),
         onAction: vm.load,
       );
     } else if (!vm.loaded) {
@@ -59,9 +60,10 @@ class _BodyState extends State<_Body> {
     } else if (vm.total == 0) {
       body = EmptyState(
         icon: Icons.inventory_2_outlined,
-        title: 'Belum ada produk',
-        text: 'Daftarkan barang yang kamu jual. Cukup nama, harga, dan stok.',
-        actionLabel: 'Tambah barang',
+        title: context.tr('Belum ada produk', 'No products yet'),
+        text: context.tr('Daftarkan barang yang kamu jual. Cukup nama, harga, dan stok.',
+            'Register the items you sell. Just a name, price, and stock.'),
+        actionLabel: context.tr('Tambah barang', 'Add item'),
         onAction: _add,
         footer: Container(
           width: double.infinity,
@@ -74,7 +76,7 @@ class _BodyState extends State<_Body> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('ATAU KETIK DI CATAT',
+              Text(context.tr('ATAU KETIK DI CATAT', 'OR TYPE IN LOG'),
                   style: appText(12, weight: FontWeight.w700, color: context.colors.muted, letterSpacing: 0.4)),
               const SizedBox(height: 6),
               Text('buat produk kerupuk harga 2000 stok 30', style: monoText(15)),
@@ -85,9 +87,9 @@ class _BodyState extends State<_Body> {
     } else if (shown.isEmpty) {
       body = EmptyState(
         icon: Icons.search_off_rounded,
-        title: '"$q" tidak ditemukan',
-        text: 'Cek ejaannya, atau daftarkan sebagai barang baru.',
-        actionLabel: 'Tambah "$q"',
+        title: context.tr('"$q" tidak ditemukan', '"$q" not found'),
+        text: context.tr('Cek ejaannya, atau daftarkan sebagai barang baru.', 'Check the spelling, or register it as a new item.'),
+        actionLabel: context.tr('Tambah "$q"', 'Add "$q"'),
         onAction: () => _add(q),
       );
     } else {
@@ -98,7 +100,7 @@ class _BodyState extends State<_Body> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
-              child: Text('${shown.length} produk', style: appText(13, weight: FontWeight.w600, color: context.colors.muted)),
+              child: Text(context.tr('${shown.length} produk', '${shown.length} ${shown.length == 1 ? 'product' : 'products'}'), style: appText(13, weight: FontWeight.w600, color: context.colors.muted)),
             ),
             Container(
               decoration: BoxDecoration(
@@ -133,7 +135,7 @@ class _BodyState extends State<_Body> {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                               decoration: BoxDecoration(color: context.colors.chip, borderRadius: BorderRadius.circular(12)),
-                              child: Text('Stok ${shown[i].stock}',
+                              child: Text(context.tr('Stok ${shown[i].stock}', 'Stock ${shown[i].stock}'),
                                   style: appText(13, weight: FontWeight.w700, color: context.colors.label)),
                             ),
                           ],
@@ -153,7 +155,7 @@ class _BodyState extends State<_Body> {
         children: [
           Column(
             children: [
-              AppHeader(title: 'Produk', avatar: true, hasUnread: context.select<NotificationFeed, bool>((f) => f.hasUnread), onBell: () => context.push('/notifikasi')),
+              AppHeader(title: context.tr('Produk', 'Products'), avatar: true, hasUnread: context.select<NotificationFeed, bool>((f) => f.hasUnread), onBell: () => context.push('/notifikasi')),
               if (vm.loaded && (vm.total > 0))
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
@@ -171,7 +173,7 @@ class _BodyState extends State<_Body> {
                             onChanged: vm.setQuery,
                             style: appText(16),
                             decoration: InputDecoration(
-                              hintText: 'Cari produk',
+                              hintText: context.tr('Cari produk', 'Search products'),
                               hintStyle: appText(16, color: context.colors.faint),
                               border: InputBorder.none,
                             ),
@@ -179,7 +181,7 @@ class _BodyState extends State<_Body> {
                         ),
                         if (vm.query.isNotEmpty)
                           IconButton(
-                            tooltip: 'Hapus pencarian',
+                            tooltip: context.tr('Hapus pencarian', 'Clear search'),
                             icon: Icon(Icons.close_rounded, color: context.colors.label),
                             onPressed: () {
                               _search.clear();
@@ -213,7 +215,7 @@ class _BodyState extends State<_Body> {
                         children: [
                           Icon(Icons.add_rounded, color: context.colors.onAccent),
                           const SizedBox(width: 8),
-                          Text('Tambah', style: appText(16, weight: FontWeight.w700, color: context.colors.onAccent)),
+                          Text(context.tr('Tambah', 'Add'), style: appText(16, weight: FontWeight.w700, color: context.colors.onAccent)),
                         ],
                       ),
                     ),
