@@ -108,7 +108,7 @@ class AnalitikView extends StatelessWidget {
             _h2(context.tr('Per hari', 'Per day')),
             for (final d in shown) ...[DayTile(vm: vm, d: d), const SizedBox(height: 8)],
             if (!vm.showAll && vm.days.length > _firstDays)
-              TextButton(onPressed: vm.expandList, child: Text(context.tr('Lihat semua ${vm.days.length} hari', 'See all ${vm.days.length} days'), style: appText(15, weight: FontWeight.w700))),
+              TextButton(onPressed: vm.expandList, child: Text(context.tr('Lihat semua ${vm.days.length} hari', 'See all ${vm.days.length} days'), style: appText(15, weight: FontWeight.w800, color: context.colors.ink))),
           ],
         ],
       ),
