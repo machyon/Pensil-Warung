@@ -18,15 +18,15 @@ String _rebuild(Parsed p, {String? name, int? qty}) {
   ].join(' ');
 }
 
-List<Fix> notFoundFixes(int lineNo, Parsed p, String? suggestion) {
+List<Fix> notFoundFixes(int lineNo, Parsed p, String? suggestion, {bool en = false}) {
   final name = p.name;
   final prefix = 'buat produk $name harga ';
   return [
     if (suggestion != null)
-      Fix('Ganti jadi $suggestion', (t) => _replaceLine(t, lineNo, _rebuild(p, name: suggestion))),
+      Fix(pick(en, 'Ganti jadi $suggestion', 'Change to $suggestion'), (t) => _replaceLine(t, lineNo, _rebuild(p, name: suggestion))),
     if (p.kind == LineKind.sale || p.kind == LineKind.restock)
       Fix(
-        'Jadikan barang baru',
+        pick(en, 'Jadikan barang baru', 'Make it a new item'),
         (t) => _replaceLine(t, lineNo, '$prefix stok '),
         cursorAt: (t) {
           final rows = t.split('\n');
@@ -36,14 +36,14 @@ List<Fix> notFoundFixes(int lineNo, Parsed p, String? suggestion) {
   ];
 }
 
-List<Fix> stockFixes(int lineNo, Parsed p, String name, int stock, int missing) => [
-      if (stock > 0) Fix('Jual $stock saja', (t) => _replaceLine(t, lineNo, _rebuild(p, name: name, qty: stock))),
-      Fix('Tambah stok $missing dulu', (t) {
+List<Fix> stockFixes(int lineNo, Parsed p, String name, int stock, int missing, {bool en = false}) => [
+      if (stock > 0) Fix(pick(en, 'Jual $stock saja', 'Sell $stock only'), (t) => _replaceLine(t, lineNo, _rebuild(p, name: name, qty: stock))),
+      Fix(pick(en, 'Tambah stok $missing dulu', 'Add $missing to stock first'), (t) {
         final rows = t.split('\n')..insert(lineNo - 1, 'tambah stok $name $missing');
         return rows.join('\n');
       }),
     ];
 
-List<Fix> adjustFixes(int lineNo, Parsed p, int stock) => [
-      if (stock > 0) Fix('Keluarkan $stock saja', (t) => _replaceLine(t, lineNo, _rebuild(p, qty: stock))),
+List<Fix> adjustFixes(int lineNo, Parsed p, int stock, {bool en = false}) => [
+      if (stock > 0) Fix(pick(en, 'Keluarkan $stock saja', 'Take out $stock only'), (t) => _replaceLine(t, lineNo, _rebuild(p, qty: stock))),
     ];

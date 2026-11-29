@@ -59,7 +59,18 @@ class CatatViewModel extends ChangeNotifier {
 
   String? _uuid, _uuidText;
 
-  LintResult get lint => _serverLint ?? _lint;
+  bool _lintEn = appEnglish;
+
+  /// The messages are built in one language, so a language switch re-reads the box (quietly: this runs in build).
+  LintResult get lint {
+    if (_lintEn != appEnglish) {
+      _lintEn = appEnglish;
+      _serverLint = null;
+      _lint = catat.lint(controller.text, _products.items, en: appEnglish);
+    }
+    return _serverLint ?? _lint;
+  }
+
   ConfirmSummary get summary => ConfirmSummary(lint);
   Set<int> get errorLines => {for (final l in lint.lines) if (l.status == LineStatus.error) l.lineNo};
   bool get noProducts => _products.loaded && _products.items.isEmpty;
@@ -80,7 +91,8 @@ class CatatViewModel extends ChangeNotifier {
   }
 
   void _relint() {
-    _lint = catat.lint(controller.text, _products.items);
+    _lintEn = appEnglish;
+    _lint = catat.lint(controller.text, _products.items, en: appEnglish);
     controller.errorLines = errorLines;
     notifyListeners();
   }
@@ -156,7 +168,7 @@ class CatatViewModel extends ChangeNotifier {
       running = false;
       if (e.code == 'lines_invalid') {
         final lines = (e.details?['lines'] as List? ?? const []).cast<Map<String, dynamic>>();
-        _serverLint = catat.mapServerLines(_lint, lines);
+        _serverLint = catat.mapServerLines(_lint, lines, en: appEnglish);
         controller.errorLines = errorLines;
         notifyListeners();
         return SaveOutcome.linesInvalid;

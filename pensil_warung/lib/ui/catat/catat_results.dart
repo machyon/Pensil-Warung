@@ -3,13 +3,16 @@ import 'package:material_ui/material_ui.dart';
 import '../../catat/parser.dart';
 import '../../catat/result.dart';
 import '../core/format.dart';
+import '../core/l10n.dart';
 import '../core/theme.dart';
 
-String resultHeader(LintResult r) {
-  if (r.errors > 0 && r.warnings == 0) return 'Hasil baca · ${r.errors} perlu dicek';
-  if (r.errors > 0) return 'Hasil baca · ${r.errors} salah · ${r.warnings} peringatan';
-  if (r.warnings > 0) return 'Hasil baca · ${r.warnings} peringatan';
-  return 'Hasil baca';
+String _n(int n, String one, String many) => '$n ${n == 1 ? one : many}';
+
+String resultHeader(LintResult r, {bool en = false}) {
+  if (r.errors > 0 && r.warnings == 0) return en ? 'Parsed · ${r.errors} to check' : 'Hasil baca · ${r.errors} perlu dicek';
+  if (r.errors > 0) return en ? 'Parsed · ${_n(r.errors, 'error', 'errors')} · ${_n(r.warnings, 'warning', 'warnings')}' : 'Hasil baca · ${r.errors} salah · ${r.warnings} peringatan';
+  if (r.warnings > 0) return en ? 'Parsed · ${_n(r.warnings, 'warning', 'warnings')}' : 'Hasil baca · ${r.warnings} peringatan';
+  return en ? 'Parsed' : 'Hasil baca';
 }
 
 /// Errors first, then warnings, then the rest (the design's order).
@@ -45,7 +48,7 @@ class ResultsCard extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-            child: Text(resultHeader(result).toUpperCase(),
+            child: Text(resultHeader(result, en: context.isEn).toUpperCase(),
                 style: appText(13, weight: FontWeight.w700, color: context.colors.muted, letterSpacing: 0.4)),
           ),
           for (var i = 0; i < lines.length; i++)
@@ -56,12 +59,12 @@ class ResultsCard extends StatelessWidget {
               decoration: BoxDecoration(border: Border(top: BorderSide(color: context.colors.border))),
               child: Row(children: [
                 Expanded(
-                  child: Text('${result.errors} baris perlu dibetulkan',
+                  child: Text(context.tr('${result.errors} baris perlu dibetulkan', '${result.errors} ${result.errors == 1 ? 'line needs' : 'lines need'} fixing'),
                       style: appText(14, weight: FontWeight.w700, color: context.colors.error)),
                 ),
                 TextButton(
                   onPressed: () => onGoToLine(firstError.lineNo),
-                  child: Text('Ke baris ${firstError.lineNo}', style: appText(14, weight: FontWeight.w700)),
+                  child: Text(context.tr('Ke baris ${firstError.lineNo}', 'Go to line ${firstError.lineNo}'), style: appText(14, weight: FontWeight.w700)),
                 ),
               ]),
             ),
@@ -71,11 +74,11 @@ class ResultsCard extends StatelessWidget {
   }
 }
 
-String _detail(LineResult l) => switch (l.kind) {
-      LineKind.sale => l.stockAfter == null ? l.message : '${l.message} · sisa stok ${l.stockAfter}',
-      LineKind.createProduct => 'Barang baru · ${rupiah(l.unitPrice!)} · stok ${l.stockAfter}',
-      LineKind.deleteProduct => 'Hapus barang · sisa stok ${l.stockAfter}',
-      LineKind.adjustDown => 'Stok keluar ${l.quantity} · ${l.message}${l.reason == null ? '' : ' · ${l.reason}'}',
+String _detail(LineResult l, bool en) => switch (l.kind) {
+      LineKind.sale => l.stockAfter == null ? l.message : '${l.message} · ${en ? '${l.stockAfter} left in stock' : 'sisa stok ${l.stockAfter}'}',
+      LineKind.createProduct => '${en ? 'New item' : 'Barang baru'} · ${rupiah(l.unitPrice!)} · ${en ? 'stock' : 'stok'} ${l.stockAfter}',
+      LineKind.deleteProduct => en ? 'Delete item · ${l.stockAfter} left in stock' : 'Hapus barang · sisa stok ${l.stockAfter}',
+      LineKind.adjustDown => '${en ? 'Stock out' : 'Stok keluar'} ${l.quantity} · ${l.message}${l.reason == null ? '' : ' · ${l.reason}'}',
       _ => l.message,
     };
 
@@ -113,15 +116,15 @@ class _Row extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (bad) Text('Baris ${l.lineNo}', style: appText(12, weight: FontWeight.w700, color: context.colors.muted)),
+                if (bad) Text(context.tr('Baris ${l.lineNo}', 'Line ${l.lineNo}'), style: appText(12, weight: FontWeight.w700, color: context.colors.muted)),
                 Text(bad ? l.raw : l.productName ?? l.raw, style: appText(16, weight: FontWeight.w700)),
-                Text(bad ? l.message : _detail(l),
+                Text(bad ? l.message : _detail(l, context.isEn),
                     style: appText(13, weight: bad ? FontWeight.w600 : FontWeight.w500, color: bad ? color : context.colors.muted)),
                 if (l.hint != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
                     child: Text.rich(TextSpan(style: appText(13, color: context.colors.muted), children: [
-                      const TextSpan(text: 'Contoh: '),
+                      TextSpan(text: context.tr('Contoh: ', 'Example: ')),
                       TextSpan(text: l.hint, style: monoText(13)),
                     ])),
                   ),
