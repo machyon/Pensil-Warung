@@ -29,6 +29,13 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.onDanger,
     required this.onAvatar,
     required this.accentGlow,
+    required this.trendBar,
+    required this.segment1,
+    required this.segment2,
+    required this.segment3,
+    required this.segment4,
+    required this.segment5,
+    required this.segment6,
   });
 
   final Color ink;
@@ -53,6 +60,13 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color onDanger;
   final Color onAvatar;
   final Color accentGlow;
+  final Color trendBar;
+  final Color segment1;
+  final Color segment2;
+  final Color segment3;
+  final Color segment4;
+  final Color segment5;
+  final Color segment6;
 
   static const light = AppColors(
     ink: Color(0xFF1B1B19),
@@ -77,6 +91,13 @@ class AppColors extends ThemeExtension<AppColors> {
     onDanger: Color(0xFFFFFFFF),
     onAvatar: Color(0xFFFFFFFF),
     accentGlow: Color(0x59FFC727),
+    trendBar: Color(0xFFAA8417),
+    segment1: Color(0xFFFF3B30),
+    segment2: Color(0xFFFFCC00),
+    segment3: Color(0xFF007AFF),
+    segment4: Color(0xFFFF9500),
+    segment5: Color(0xFFAF52DE),
+    segment6: Color(0xFFC7C7CC),
   );
 
   static const dark = AppColors(
@@ -102,6 +123,13 @@ class AppColors extends ThemeExtension<AppColors> {
     onDanger: Color(0xFF11100F),
     onAvatar: Color(0xFFEAE9E7),
     accentGlow: Color(0x29EEC14E),
+    trendBar: Color(0xFFA0812F),
+    segment1: Color(0xFFFF453A),
+    segment2: Color(0xFFFFD60A),
+    segment3: Color(0xFF0A84FF),
+    segment4: Color(0xFFFF9F0A),
+    segment5: Color(0xFFBF5AF2),
+    segment6: Color(0xFF636366),
   );
 
   @override
@@ -128,6 +156,13 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? onDanger,
     Color? onAvatar,
     Color? accentGlow,
+    Color? trendBar,
+    Color? segment1,
+    Color? segment2,
+    Color? segment3,
+    Color? segment4,
+    Color? segment5,
+    Color? segment6,
   }) =>
       AppColors(
         ink: ink ?? this.ink,
@@ -152,6 +187,13 @@ class AppColors extends ThemeExtension<AppColors> {
         onDanger: onDanger ?? this.onDanger,
         onAvatar: onAvatar ?? this.onAvatar,
         accentGlow: accentGlow ?? this.accentGlow,
+        trendBar: trendBar ?? this.trendBar,
+        segment1: segment1 ?? this.segment1,
+        segment2: segment2 ?? this.segment2,
+        segment3: segment3 ?? this.segment3,
+        segment4: segment4 ?? this.segment4,
+        segment5: segment5 ?? this.segment5,
+        segment6: segment6 ?? this.segment6,
       );
 
   @override
@@ -180,6 +222,13 @@ class AppColors extends ThemeExtension<AppColors> {
       onDanger: Color.lerp(onDanger, other.onDanger, t)!,
       onAvatar: Color.lerp(onAvatar, other.onAvatar, t)!,
       accentGlow: Color.lerp(accentGlow, other.accentGlow, t)!,
+      trendBar: Color.lerp(trendBar, other.trendBar, t)!,
+      segment1: Color.lerp(segment1, other.segment1, t)!,
+      segment2: Color.lerp(segment2, other.segment2, t)!,
+      segment3: Color.lerp(segment3, other.segment3, t)!,
+      segment4: Color.lerp(segment4, other.segment4, t)!,
+      segment5: Color.lerp(segment5, other.segment5, t)!,
+      segment6: Color.lerp(segment6, other.segment6, t)!,
     );
   }
 }

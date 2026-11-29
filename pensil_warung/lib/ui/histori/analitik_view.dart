@@ -158,7 +158,7 @@ class _HeroCard extends StatelessWidget {
                         height: max == 0 ? 3 : 3 + 37.0 * t.revenue / max,
                         margin: const EdgeInsets.symmetric(horizontal: 2),
                         decoration: BoxDecoration(
-                          color: t.month == s.month ? context.colors.onAccent : const Color(0xFFAA8417),
+                          color: t.month == s.month ? context.colors.onAccent : context.colors.trendBar,
                           borderRadius: const BorderRadius.vertical(top: Radius.circular(6), bottom: Radius.circular(2)),
                         ),
                       ),

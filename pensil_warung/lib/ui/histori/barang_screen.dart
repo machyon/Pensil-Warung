@@ -13,7 +13,7 @@ import '../core/widgets/product_avatar.dart';
 import 'barang_view_model.dart';
 import 'histori_view_model.dart';
 
-const _segmentColors = [Color(0xFFFF3B30), Color(0xFFFFCC00), Color(0xFF007AFF), Color(0xFFFF9500), Color(0xFFAF52DE), Color(0xFFC7C7CC)];
+List<Color> _segmentColors(AppColors c) => [c.segment1, c.segment2, c.segment3, c.segment4, c.segment5, c.segment6];
 
 /// 4.0 -> `4,0`: the legend always shows one decimal.
 String _pct1(double p) => p.toStringAsFixed(1).replaceFirst('.', ',');
@@ -76,7 +76,7 @@ class _Body extends StatelessWidget {
                             Row(children: [
                               Semantics(
                                 label: 'Diagram lingkaran bagian barang terjual: ${vm.segments.map((s) => '${s.label} ${_pct1(s.pct)}%').join(', ')}',
-                                child: CustomPaint(size: const Size.square(132), painter: _PiePainter([for (final s in vm.segments) s.pct], context.colors.surface)),
+                                child: CustomPaint(size: const Size.square(132), painter: _PiePainter([for (final s in vm.segments) s.pct], _segmentColors(context.colors), context.colors.surface)),
                               ),
                               const SizedBox(width: 20),
                               Expanded(
@@ -85,7 +85,7 @@ class _Body extends StatelessWidget {
                                     Padding(
                                       padding: EdgeInsets.only(top: i == 0 ? 0 : 6),
                                       child: Row(children: [
-                                        Container(width: 12, height: 12, decoration: BoxDecoration(color: _segmentColors[i], borderRadius: BorderRadius.circular(4))),
+                                        Container(width: 12, height: 12, decoration: BoxDecoration(color: _segmentColors(context.colors)[i], borderRadius: BorderRadius.circular(4))),
                                         const SizedBox(width: 8),
                                         Expanded(child: Text(vm.segments[i].label, maxLines: 1, overflow: TextOverflow.ellipsis, style: appText(14, weight: FontWeight.w600))),
                                         Text('${_pct1(vm.segments[i].pct)}%', style: appText(14, weight: FontWeight.w800)),
@@ -165,8 +165,9 @@ class _Body extends StatelessWidget {
 
 /// Pie of [pcts] (summing to about 100) from 12 o'clock, a thin white gap between slices.
 class _PiePainter extends CustomPainter {
-  _PiePainter(this.pcts, this.gap);
+  _PiePainter(this.pcts, this.colors, this.gap);
   final List<double> pcts;
+  final List<Color> colors;
   final Color gap;
 
   @override
@@ -177,12 +178,12 @@ class _PiePainter extends CustomPainter {
     var start = -math.pi / 2;
     for (var i = 0; i < pcts.length; i++) {
       final sweep = 2 * math.pi * pcts[i] / total;
-      canvas.drawArc(rect, start, sweep, true, Paint()..color = _segmentColors[i]);
+      canvas.drawArc(rect, start, sweep, true, Paint()..color = colors[i]);
       canvas.drawArc(rect, start, sweep, true, Paint()..color = gap..style = PaintingStyle.stroke..strokeWidth = 2..strokeJoin = StrokeJoin.round);
       start += sweep;
     }
   }
 
   @override
-  bool shouldRepaint(_PiePainter old) => old.pcts != pcts;
+  bool shouldRepaint(_PiePainter old) => old.pcts != pcts || old.colors != colors || old.gap != gap;
 }
