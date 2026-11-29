@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../data/repositories/auth_repository.dart';
 import '../../data/session.dart';
+import '../core/l10n.dart';
 import '../core/theme.dart';
 import '../core/widgets/buttons.dart';
 import '../core/widgets/labeled_field.dart';
@@ -53,14 +54,14 @@ class _RegisterBodyState extends State<_RegisterBody> {
             children: [
               const AuthBackHeader(),
               const SizedBox(height: 4),
-              Text('Buat akun', style: appText(34, weight: FontWeight.w800, letterSpacing: -0.8)),
+              Text(context.tr('Buat akun', 'Create account'), style: appText(34, weight: FontWeight.w800, letterSpacing: -0.8)),
               const SizedBox(height: 8),
-              Text('Gratis dan tanpa iklan.', style: appText(16, color: context.colors.muted)),
+              Text(context.tr('Gratis dan tanpa iklan.', 'Free and ad-free.'), style: appText(16, color: context.colors.muted)),
               const SizedBox(height: 24),
               LabeledField(
-                label: 'Nama',
+                label: context.tr('Nama', 'Name'),
                 controller: _name,
-                hint: 'Nama kamu',
+                hint: context.tr('Nama kamu', 'Your name'),
                 error: vm.errors['display_name'],
                 textInputAction: TextInputAction.next,
                 onChanged: (_) => vm.edited('display_name'),
@@ -69,7 +70,7 @@ class _RegisterBodyState extends State<_RegisterBody> {
               LabeledField(
                 label: 'Email',
                 controller: _email,
-                hint: 'nama@email.com',
+                hint: context.tr('nama@email.com', 'name@email.com'),
                 keyboardType: TextInputType.emailAddress,
                 error: vm.errors['email'],
                 textInputAction: TextInputAction.next,
@@ -79,9 +80,9 @@ class _RegisterBodyState extends State<_RegisterBody> {
               LabeledField(
                 label: 'Password',
                 controller: _password,
-                hint: 'Minimal 8 karakter',
+                hint: context.tr('Minimal 8 karakter', 'At least 8 characters'),
                 password: true,
-                helper: 'Minimal 8 karakter.',
+                helper: context.tr('Minimal 8 karakter.', 'At least 8 characters.'),
                 error: vm.errors['password'],
                 onChanged: (_) => vm.edited('password'),
               ),
@@ -92,16 +93,19 @@ class _RegisterBodyState extends State<_RegisterBody> {
                 ),
               const SizedBox(height: 24),
               PrimaryButton(
-                label: 'Daftar',
+                label: context.tr('Daftar', 'Sign up'),
                 busy: vm.running,
                 onPressed: () => vm.register(_name.text, _email.text, _password.text),
               ),
               const SizedBox(height: 16),
               OrDivider(),
               const SizedBox(height: 16),
-              const GoogleButton(label: 'Daftar dengan Google'),
+              GoogleButton(label: context.tr('Daftar dengan Google', 'Sign up with Google')),
               const SizedBox(height: 24),
-              SwitchLink(text: 'Sudah punya akun?', action: 'Masuk', onTap: () => context.pushReplacement('/masuk')),
+              SwitchLink(
+                text: context.tr('Sudah punya akun?', 'Already have an account?'),
+                action: context.tr('Masuk', 'Log in'),
+                onTap: () => context.pushReplacement('/masuk')),
             ],
           ),
         ),

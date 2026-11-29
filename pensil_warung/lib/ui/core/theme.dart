@@ -28,6 +28,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.shadow,
     required this.onDanger,
     required this.onAvatar,
+    required this.accentGlow,
   });
 
   final Color ink;
@@ -51,6 +52,7 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color shadow;
   final Color onDanger;
   final Color onAvatar;
+  final Color accentGlow;
 
   static const light = AppColors(
     ink: Color(0xFF1B1B19),
@@ -74,6 +76,7 @@ class AppColors extends ThemeExtension<AppColors> {
     shadow: Color(0x1F000000),
     onDanger: Color(0xFFFFFFFF),
     onAvatar: Color(0xFFFFFFFF),
+    accentGlow: Color(0x59FFC727),
   );
 
   static const dark = AppColors(
@@ -98,6 +101,7 @@ class AppColors extends ThemeExtension<AppColors> {
     shadow: Color(0x66000000),
     onDanger: Color(0xFF11100F),
     onAvatar: Color(0xFFEAE9E7),
+    accentGlow: Color(0x29EEC14E),
   );
 
   @override
@@ -123,6 +127,7 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? shadow,
     Color? onDanger,
     Color? onAvatar,
+    Color? accentGlow,
   }) =>
       AppColors(
         ink: ink ?? this.ink,
@@ -146,6 +151,7 @@ class AppColors extends ThemeExtension<AppColors> {
         shadow: shadow ?? this.shadow,
         onDanger: onDanger ?? this.onDanger,
         onAvatar: onAvatar ?? this.onAvatar,
+        accentGlow: accentGlow ?? this.accentGlow,
       );
 
   @override
@@ -173,6 +179,7 @@ class AppColors extends ThemeExtension<AppColors> {
       shadow: Color.lerp(shadow, other.shadow, t)!,
       onDanger: Color.lerp(onDanger, other.onDanger, t)!,
       onAvatar: Color.lerp(onAvatar, other.onAvatar, t)!,
+      accentGlow: Color.lerp(accentGlow, other.accentGlow, t)!,
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/l10n.dart';
 import '../core/theme.dart';
 import '../core/widgets/buttons.dart';
 
@@ -21,14 +22,15 @@ class LandingScreen extends StatelessWidget {
             children: [
               Center(
                 child: DecoratedBox(
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: RadialGradient(colors: [Color(0x59FFC727), Color(0x00FFC727)], stops: [0.0, 0.7]),
+                    gradient: RadialGradient(
+                        colors: [context.colors.accentGlow, context.colors.accentGlow.withAlpha(0)], stops: const [0.0, 0.7]),
                   ),
                   child: Padding(
                     padding: const EdgeInsets.all(18),
                     child: SvgPicture.asset('assets/images/logo_pensil_warung.svg',
-                        width: 84, height: 84, semanticsLabel: 'Ikon Pensil Warung'),
+                        width: 84, height: 84, semanticsLabel: context.tr('Ikon Pensil Warung', 'Pensil Warung icon')),
                   ),
                 ),
               ),
@@ -36,18 +38,18 @@ class LandingScreen extends StatelessWidget {
               Text('Pensil Warung',
                   textAlign: TextAlign.center, style: appText(20, weight: FontWeight.w800, letterSpacing: -0.3)),
               const SizedBox(height: 20),
-              Text('Catat jualan semudah menulis di buku',
+              Text(context.tr('Catat jualan semudah menulis di buku', 'Log sales as easily as writing in a notebook'),
                   textAlign: TextAlign.center,
                   style: appText(31, weight: FontWeight.w800, letterSpacing: -0.8).copyWith(height: 37 / 31)),
               const SizedBox(height: 20),
               const _Example(),
               const SizedBox(height: 20),
-              Text('Gratis & Tanpa Iklan :)',
+              Text(context.tr('Gratis & Tanpa Iklan :)', 'Free & Ad-free :)'),
                   textAlign: TextAlign.center, style: appText(14, weight: FontWeight.w600, color: context.colors.label)),
               const SizedBox(height: 28),
-              PrimaryButton(label: 'Mulai sekarang', onPressed: () => context.push('/daftar')),
+              PrimaryButton(label: context.tr('Mulai sekarang', 'Get started'), onPressed: () => context.push('/daftar')),
               const SizedBox(height: 12),
-              SecondaryButton(label: 'Saya sudah punya akun', onPressed: () => context.push('/masuk')),
+              SecondaryButton(label: context.tr('Saya sudah punya akun', 'I already have an account'), onPressed: () => context.push('/masuk')),
             ],
           ),
         ),
@@ -90,7 +92,7 @@ class _Example extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'Contoh: teks jualan diubah menjadi transaksi',
+      label: context.tr('Contoh: teks jualan diubah menjadi transaksi', 'Example: sales text turned into a transaction'),
       child: ExcludeSemantics(
         child: Column(children: [
           Container(
@@ -102,9 +104,9 @@ class _Example extends StatelessWidget {
               borderRadius: BorderRadius.circular(24),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              _caps(context, 'KAMU TULIS', const EdgeInsets.fromLTRB(14, 2, 0, 2)),
-              Padding(padding: const EdgeInsets.only(left: 0), child: _line(context, 1, 'nasi goreng 2')),
-              _line(context, 2, 'es teh manis 3', cursor: true),
+              _caps(context, context.tr('KAMU TULIS', 'YOU WRITE'), const EdgeInsets.fromLTRB(14, 2, 0, 2)),
+              Padding(padding: const EdgeInsets.only(left: 0), child: _line(context, 1, context.tr('nasi goreng 2', 'fried rice 2'))),
+              _line(context, 2, context.tr('es teh manis 3', 'sweet iced tea 3'), cursor: true),
             ]),
           ),
           const SizedBox(height: 16),
@@ -116,9 +118,9 @@ class _Example extends StatelessWidget {
             ),
             padding: const EdgeInsets.symmetric(vertical: 2),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              _caps(context, 'APLIKASI CATAT', const EdgeInsets.fromLTRB(16, 10, 16, 6)),
-              _row(context, 'Nasi goreng', '2 × Rp15.000 · stok 20 → 18', 'Rp30.000'),
-              _row(context, 'Es teh manis', '3 × Rp5.000 · stok 40 → 37', 'Rp15.000'),
+              _caps(context, context.tr('APLIKASI CATAT', 'LOG APP'), const EdgeInsets.fromLTRB(16, 10, 16, 6)),
+              _row(context, context.tr('Nasi goreng', 'Fried rice'), context.tr('2 × Rp15.000 · stok 20 → 18', '2 × Rp15.000 · stock 20 → 18'), 'Rp30.000'),
+              _row(context, context.tr('Es teh manis', 'Sweet iced tea'), context.tr('3 × Rp5.000 · stok 40 → 37', '3 × Rp5.000 · stock 40 → 37'), 'Rp15.000'),
               Container(
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
                 decoration: BoxDecoration(border: Border(top: BorderSide(color: context.colors.border))),

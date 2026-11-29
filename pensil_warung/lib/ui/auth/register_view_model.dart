@@ -22,17 +22,17 @@ class RegisterViewModel extends ChangeNotifier {
   }
 
   /// The same checks as the API, so an obvious mistake never costs a request.
-  static Map<String, String> validate(String name, String email, String password) => {
-        if (name.trim().isEmpty) 'display_name': 'Nama tidak boleh kosong.',
-        if (email.trim().isEmpty) 'email': 'Email tidak boleh kosong.',
-        if (password.length < 8 || password.length > 128) 'password': 'Password harus 8 sampai 128 karakter.',
+  static Map<String, String> validate(String name, String email, String password, {bool en = false}) => {
+        if (name.trim().isEmpty) 'display_name': en ? 'Name cannot be empty.' : 'Nama tidak boleh kosong.',
+        if (email.trim().isEmpty) 'email': en ? 'Email cannot be empty.' : 'Email tidak boleh kosong.',
+        if (password.length < 8 || password.length > 128) 'password': en ? 'Password must be 8 to 128 characters.' : 'Password harus 8 sampai 128 karakter.',
       };
 
   Future<void> register(String name, String email, String password) async {
     if (running) return;
     errors
       ..clear()
-      ..addAll(validate(name, email, password));
+      ..addAll(validate(name, email, password, en: appEnglish));
     if (errors.isNotEmpty) return notifyListeners();
     running = true;
     notifyListeners();
@@ -43,8 +43,8 @@ class RegisterViewModel extends ChangeNotifier {
       final field = e.code == 'email_taken' ? 'email' : e.details?['field'];
       errors[field is String && const {'display_name', 'email', 'password'}.contains(field) ? field : 'form'] =
           errorText(e, en: appEnglish);
-    } on NetworkException {
-      errors['form'] = 'Tidak ada koneksi. Coba lagi.';
+    } on NetworkException catch (e) {
+      errors['form'] = errorText(e, en: appEnglish);
     } finally {
       running = false;
       notifyListeners();

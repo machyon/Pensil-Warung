@@ -17,6 +17,8 @@ class GoogleSignInModel extends ChangeNotifier {
   final Session _session;
 
   bool running = false;
+  static String get _failed =>
+      appEnglish ? 'Google sign-in failed. Try again.' : 'Gagal masuk dengan Google. Coba lagi.';
   String? error;
   static Future<void>? _init;
 
@@ -39,15 +41,15 @@ class GoogleSignInModel extends ChangeNotifier {
       if (e.code != GoogleSignInExceptionCode.canceled &&
           e.code != GoogleSignInExceptionCode.interrupted) {
         dev.log('google sign-in failed: ${e.code.name}', name: 'auth');
-        error = 'Gagal masuk dengan Google. Coba lagi.';
+        error = _failed;
       }
     } on ApiException catch (e) {
-      error = e.code == 'email_registered' ? errorText(e, en: appEnglish) : 'Gagal masuk dengan Google. Coba lagi.';
-    } on NetworkException {
-      error = 'Tidak ada koneksi. Coba lagi.';
+      error = e.code == 'email_registered' ? errorText(e, en: appEnglish) : _failed;
+    } on NetworkException catch (e) {
+      error = errorText(e, en: appEnglish);
     } catch (e) {
       dev.log('google sign-in failed: ${e.runtimeType}', name: 'auth');
-      error = 'Gagal masuk dengan Google. Coba lagi.';
+      error = _failed;
     } finally {
       running = false;
       notifyListeners();

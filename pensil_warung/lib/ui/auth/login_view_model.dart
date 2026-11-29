@@ -39,8 +39,8 @@ class LoginViewModel extends ChangeNotifier {
       } else {
         error = errorText(e, en: appEnglish);
       }
-    } on NetworkException {
-      error = 'Tidak ada koneksi. Coba lagi.';
+    } on NetworkException catch (e) {
+      error = errorText(e, en: appEnglish);
     } finally {
       running = false;
       notifyListeners();
