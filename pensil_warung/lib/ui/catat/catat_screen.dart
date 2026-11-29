@@ -78,6 +78,7 @@ class _CatatScreenState extends State<CatatScreen> {
       messenger.showSnackBar(SnackBar(
         content: Text('${context.tr('Tersimpan', 'Saved')} · ${rupiah(s.tx.total)}'),
         duration: const Duration(seconds: 8),
+        persist: false, // action snackbars otherwise stay until dismissed
         action: SnackBarAction(
           label: context.tr('Urungkan', 'Undo'),
           onPressed: () async {

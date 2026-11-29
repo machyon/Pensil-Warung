@@ -114,7 +114,8 @@ class EditViewModel extends ChangeNotifier {
     } on ApiException catch (e) {
       if (e.code == 'lines_invalid') {
         for (final l in (e.details?['lines'] as List? ?? const []).cast<Map<String, dynamic>>()) {
-          rowErrors[(l['line_no'] as int) - 1] = l['message'] as String;
+          rowErrors[(l['line_no'] as int) - 1] =
+              appEnglish ? errorCodeText(l['code'] as String?, l['message'] as String) : l['message'] as String;
         }
       }
       error = e.code == 'lines_invalid' ? (appEnglish ? 'Check the marked items.' : 'Periksa barang yang bertanda.') : errorText(e, en: appEnglish);

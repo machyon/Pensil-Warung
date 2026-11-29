@@ -12,6 +12,7 @@ import 'package:pensil_warung/data/repositories/transaction_repository.dart';
 import 'package:pensil_warung/data/session.dart';
 import 'package:pensil_warung/domain/product.dart';
 import 'package:pensil_warung/domain/transaction.dart';
+import 'package:pensil_warung/ui/core/l10n.dart';
 import 'package:pensil_warung/ui/histori/detail_screen.dart';
 import 'package:pensil_warung/ui/histori/edit_view_model.dart';
 import 'package:pensil_warung/ui/histori/histori_screen.dart';
@@ -107,6 +108,24 @@ void main() {
       final uuids = [for (final r in sent) (jsonDecode(r.body) as Map)['client_uuid']];
       expect(uuids.length, 2);
       expect(uuids[0], uuids[1]);
+    });
+
+    test('lines_invalid row errors are English by code in English mode', () async {
+      appEnglish = true;
+      addTearDown(() => appEnglish = false);
+      final vm = EditViewModel(txRepo, products, Transaction.fromJson(_tx()));
+      vm.setQty(1, 99);
+      reply = (_) => _json(422, {
+            'error': {
+              'code': 'lines_invalid',
+              'message': 'x',
+              'details': {
+                'lines': [{'line_no': 2, 'code': 'stock_insufficient', 'message': 'Stok kurang.'}],
+              },
+            },
+          });
+      await vm.save();
+      expect(vm.rowErrors, {1: 'Not enough stock.'});
     });
 
     test('the last line cannot be removed', () {

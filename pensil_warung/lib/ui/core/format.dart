@@ -40,10 +40,10 @@ DateTime wib(DateTime t) => t.toUtc().add(const Duration(hours: 7));
 
 String two(int n) => n.toString().padLeft(2, '0');
 
-/// `08.05`
+/// `08.05`, English `08:05`
 String wibTime(DateTime t) {
   final w = wib(t);
-  return '${two(w.hour)}.${two(w.minute)}';
+  return '${two(w.hour)}${appEnglish ? ':' : '.'}${two(w.minute)}';
 }
 
 /// `Kamis, 26 November 2026`

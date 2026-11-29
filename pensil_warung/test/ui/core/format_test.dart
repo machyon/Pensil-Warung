@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pensil_warung/ui/core/format.dart';
+import 'package:pensil_warung/ui/core/l10n.dart';
 
 void main() {
   test('rupiah groups with dots', () {
@@ -23,6 +24,9 @@ void main() {
     expect(wibTime(t), '03.05');
     expect(wibDate(t), 'Jumat, 27 November 2026');
     expect(wibIsoDate(t), '2026-11-27');
+    appEnglish = true;
+    addTearDown(() => appEnglish = false);
+    expect(wibTime(t), '03:05');
   });
 
   test('names and month label', () {

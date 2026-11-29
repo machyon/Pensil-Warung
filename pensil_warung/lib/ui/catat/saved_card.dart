@@ -35,7 +35,7 @@ class SavedCardView extends StatelessWidget {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(context.tr('Baru saja disimpan', 'Just saved'), style: appText(16, weight: FontWeight.w800)),
-                    Text('${wibTime(tx.occurredAt)} · ${tx.items.length} ${context.tr('barang', 'items')}',
+                    Text('${wibTime(tx.occurredAt)} · ${tx.items.length} ${context.tr('barang', tx.items.length == 1 ? 'item' : 'items')}',
                         style: appText(13, color: context.colors.muted)),
                   ]),
                 ),

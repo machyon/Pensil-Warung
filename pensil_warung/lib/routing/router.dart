@@ -135,11 +135,11 @@ GoRouter buildRouter(Session session, {String initialLocation = '/'}) {
           GoRoute(
               path: 'syarat',
               parentNavigatorKey: rootKey,
-              builder: (_, _) => const LegalScreen(title: 'Syarat & Ketentuan', sections: termsSections)),
+              builder: (_, _) => const LegalScreen(privacy: false, sections: termsSections)),
           GoRoute(
               path: 'privasi',
               parentNavigatorKey: rootKey,
-              builder: (_, _) => const LegalScreen(title: 'Kebijakan Privasi', sections: privacySections)),
+              builder: (_, _) => const LegalScreen(privacy: true, sections: privacySections)),
         ],
       ),
       GoRoute(path: '/hari/:date', parentNavigatorKey: rootKey, builder: (_, s) => DayListScreen(date: s.pathParameters['date']!)),
