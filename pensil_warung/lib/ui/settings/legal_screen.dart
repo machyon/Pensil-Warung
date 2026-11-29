@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/l10n.dart';
 import '../core/theme.dart';
 import '../core/widgets/app_card.dart';
 import 'legal_text.dart';
@@ -16,18 +17,19 @@ class LegalScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final keys = [for (final _ in sections) GlobalKey()];
     return SettingsPage(
-      title: title,
+      // The router passes the Indonesian title; the English one is picked here.
+      title: context.isEn ? (title == 'Kebijakan Privasi' ? 'Privacy Policy' : 'Terms & Conditions') : title,
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: Text('Berlaku sejak $legalEffectiveDate', style: appText(14, color: context.colors.muted)),
+          child: Text(context.tr('Berlaku sejak $legalEffectiveDate', 'Effective since $legalEffectiveDate'), style: appText(14, color: context.colors.muted)),
         ),
         AppCard(
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-              child: Text('ISI', style: appText(13, weight: FontWeight.w700, color: context.colors.muted, letterSpacing: 0.4)),
+              child: Text(context.tr('ISI', 'CONTENTS'), style: appText(13, weight: FontWeight.w700, color: context.colors.muted, letterSpacing: 0.4)),
             ),
             for (var i = 0; i < sections.length; i++)
               InkWell(

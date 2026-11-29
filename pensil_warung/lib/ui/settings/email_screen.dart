@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../data/repositories/account_repository.dart';
 import '../../data/session.dart';
+import '../core/l10n.dart';
 import '../core/theme.dart';
 import '../core/widgets/buttons.dart';
 import '../core/widgets/labeled_field.dart';
@@ -50,9 +51,9 @@ class _BodyState extends State<_Body> {
     }
 
     return SettingsPage(
-      title: 'Ubah email',
+      title: context.tr('Ubah email', 'Change email'),
       bottom: PrimaryButton(
-        label: 'Simpan',
+        label: context.tr('Simpan', 'Save'),
         busy: vm.running,
         onPressed: ok
             ? () async {
@@ -63,12 +64,12 @@ class _BodyState extends State<_Body> {
       children: [
         FormCard(children: [
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Email sekarang', style: appText(13, weight: FontWeight.w600, color: context.colors.muted)),
+            Text(context.tr('Email sekarang', 'Current email'), style: appText(13, weight: FontWeight.w600, color: context.colors.muted)),
             Text(current, style: appText(16, weight: FontWeight.w700)),
           ]),
           Divider(height: 1, color: context.colors.border),
           LabeledField(
-            label: 'Email baru',
+            label: context.tr('Email baru', 'New email'),
             controller: _email,
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.next,
@@ -76,10 +77,10 @@ class _BodyState extends State<_Body> {
             onChanged: edited,
           ),
           LabeledField(
-            label: 'Kata sandi',
+            label: context.tr('Kata sandi', 'Password'),
             controller: _password,
             password: true,
-            helper: 'Untuk memastikan ini kamu',
+            helper: context.tr('Untuk memastikan ini kamu', 'To make sure it is you'),
             error: vm.passwordError ?? vm.error,
             onChanged: edited,
           ),

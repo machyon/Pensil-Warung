@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../core/format.dart';
+import '../core/l10n.dart';
 import '../core/theme.dart';
 import '../core/widgets/app_card.dart';
 import '../core/widgets/buttons.dart';
@@ -11,7 +12,7 @@ import 'broadcast_draft.dart';
 import 'broadcast_widgets.dart';
 import 'siaran_view_model.dart';
 
-const _categories = [('update', 'Pembaruan'), ('berita', 'Berita'), ('info', 'Info'), ('tips', 'Tips')];
+const _categories = ['update', 'berita', 'info', 'tips'];
 
 /// [18] Tulis, step 1: category, title, summary and the optional full text.
 class TulisScreen extends StatelessWidget {
@@ -27,8 +28,8 @@ class TulisScreen extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (editing)
           SiaranHeader(
-            title: 'Ubah siaran',
-            subtitle: 'Langkah 1 dari 2 · Ubah pesan',
+            title: context.tr('Ubah siaran', 'Edit broadcast'),
+            subtitle: context.tr('Langkah 1 dari 2 · Ubah pesan', 'Step 1 of 2 · Edit message'),
             onBack: () {
               draft.reset();
               context.go('/siaran');
@@ -38,15 +39,15 @@ class TulisScreen extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 12, 20, 8),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Siaran baru', style: appText(30, weight: FontWeight.w800, letterSpacing: -0.5)),
-              Text('Langkah 1 dari 2 · Tulis pesan', style: appText(14, color: context.colors.muted)),
+              Text(context.tr('Siaran baru', 'New broadcast'), style: appText(30, weight: FontWeight.w800, letterSpacing: -0.5)),
+              Text(context.tr('Langkah 1 dari 2 · Tulis pesan', 'Step 1 of 2 · Write message'), style: appText(14, color: context.colors.muted)),
             ]),
           ),
         Expanded(
           child: _Form(
             key: ValueKey(draft.revision),
             draft: draft,
-            recipients: count == null ? '…' : '${groupedDigits(count)} akun',
+            recipients: count == null ? '…' : context.tr('${groupedDigits(count)} akun', '${groupedDigits(count)} accounts'),
           ),
         ),
         Container(
@@ -54,11 +55,11 @@ class TulisScreen extends StatelessWidget {
           decoration: BoxDecoration(color: context.colors.surface, border: Border(top: BorderSide(color: context.colors.border))),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             if (!ready) ...[
-              Text('Isi judul dan ringkasan dulu',
+              Text(context.tr('Isi judul dan ringkasan dulu', 'Fill in a title and summary first'),
                   textAlign: TextAlign.center, style: appText(13, weight: FontWeight.w600, color: context.colors.muted)),
               const SizedBox(height: 8),
             ],
-            PrimaryButton(label: 'Lanjut Jadwalkan', onPressed: ready ? () => context.push('/tulis/kirim') : null),
+            PrimaryButton(label: context.tr('Lanjut Jadwalkan', 'Continue to Schedule'), onPressed: ready ? () => context.push('/tulis/kirim') : null),
           ]),
         ),
       ]),
@@ -107,8 +108,8 @@ class _FormState extends State<_Form> {
             const SizedBox(width: 14),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Dikirim ke', style: appText(13, weight: FontWeight.w600, color: context.colors.muted)),
-                Text('Semua pengguna · ${widget.recipients}', style: appText(16, weight: FontWeight.w700)),
+                Text(context.tr('Dikirim ke', 'Sending to'), style: appText(13, weight: FontWeight.w600, color: context.colors.muted)),
+                Text('${context.tr('Semua pengguna', 'All users')} · ${widget.recipients}', style: appText(16, weight: FontWeight.w700)),
               ]),
             ),
           ]),
@@ -116,7 +117,7 @@ class _FormState extends State<_Form> {
         const SizedBox(height: 20),
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
-          child: Text('Kategori', style: appText(15, weight: FontWeight.w700)),
+          child: Text(context.tr('Kategori', 'Category'), style: appText(15, weight: FontWeight.w700)),
         ),
         GridView.count(
           crossAxisCount: 2,
@@ -125,26 +126,27 @@ class _FormState extends State<_Form> {
           mainAxisSpacing: 8,
           crossAxisSpacing: 8,
           childAspectRatio: 3.4,
-          children: [for (final (id, label) in _categories) _CategoryButton(id, label, on: d.category == id, onTap: () => d.update(category: id))],
+          children: [for (final id in _categories) _CategoryButton(id, categoryText(context, id), on: d.category == id, onTap: () => d.update(category: id))],
         ),
         const SizedBox(height: 20),
-        _Field(label: 'Judul', controller: _title, max: 60, lines: 1, onChanged: (v) => d.update(title: v)),
+        _Field(label: context.tr('Judul', 'Title'), controller: _title, max: 60, lines: 1, onChanged: (v) => d.update(title: v)),
         const SizedBox(height: 20),
         _Field(
-          label: 'Ringkasan',
+          label: context.tr('Ringkasan', 'Summary'),
           controller: _summary,
           max: 120,
           lines: 3,
-          help: 'Tampil di daftar notifikasi, di bawah judul.',
+          help: context.tr('Tampil di daftar notifikasi, di bawah judul.', 'Shown in the notification list, under the title.'),
           onChanged: (v) => d.update(summary: v),
         ),
         const SizedBox(height: 20),
         _Field(
-          label: 'Isi lengkap',
+          label: context.tr('Isi lengkap', 'Full text'),
           optional: true,
           controller: _body,
           lines: 5,
-          help: 'Tampil saat pengguna membuka notifikasinya. Kosongkan jika ringkasan sudah cukup.',
+          help: context.tr('Tampil saat pengguna membuka notifikasinya. Kosongkan jika ringkasan sudah cukup.',
+              'Shown when users open the notification. Leave it empty if the summary is enough.'),
           onChanged: (v) => d.update(body: v),
         ),
       ],
@@ -213,7 +215,7 @@ class _Field extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 4),
         child: Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
           Text(label, style: appText(15, weight: FontWeight.w700)),
-          if (optional) Text(' (opsional)', style: appText(15, color: context.colors.muted)),
+          if (optional) Text(context.tr(' (opsional)', ' (optional)'), style: appText(15, color: context.colors.muted)),
           const Spacer(),
           if (max != null)
             ValueListenableBuilder<TextEditingValue>(

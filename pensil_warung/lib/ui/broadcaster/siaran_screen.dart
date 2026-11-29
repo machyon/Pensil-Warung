@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../../domain/broadcast.dart';
 import '../core/format.dart';
+import '../core/l10n.dart';
 import '../core/theme.dart';
 import '../core/widgets/app_card.dart';
 import '../core/widgets/app_header.dart';
@@ -56,8 +57,10 @@ class _SiaranScreenState extends State<SiaranScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AppHeader(
-            title: 'Siaran',
-            subtitle: vm.loaded ? 'Ke semua pengguna · ${groupedDigits(vm.recipientCount)} akun' : null,
+            title: context.tr('Siaran', 'Broadcasts'),
+            subtitle: vm.loaded
+                ? context.tr('Ke semua pengguna · ${groupedDigits(vm.recipientCount)} akun', 'To all users · ${groupedDigits(vm.recipientCount)} accounts')
+                : null,
             avatar: true,
           ),
           Expanded(child: _body(vm)),
@@ -73,9 +76,9 @@ class _SiaranScreenState extends State<SiaranScreen> {
     if (vm.scheduled.isEmpty && vm.sent.isEmpty) {
       return EmptyState(
         icon: Icons.campaign_outlined,
-        title: 'Belum ada siaran',
-        text: 'Tulis pesan pertamamu untuk semua pengguna.',
-        actionLabel: 'Tulis siaran',
+        title: context.tr('Belum ada siaran', 'No broadcasts yet'),
+        text: context.tr('Tulis pesan pertamamu untuk semua pengguna.', 'Write your first message to all users.'),
+        actionLabel: context.tr('Tulis siaran', 'Write a broadcast'),
         onAction: () => context.go('/tulis'),
       );
     }
@@ -85,17 +88,17 @@ class _SiaranScreenState extends State<SiaranScreen> {
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         children: [
           if (vm.scheduled.isNotEmpty) ...[
-            const _Label('Terjadwal'),
+            _Label(context.tr('Terjadwal', 'Scheduled')),
             _List(vm.scheduled, countdown: true),
             const SizedBox(height: 8),
           ],
           if (vm.sent.isNotEmpty) ...[
-            const _Label('Terkirim'),
+            _Label(context.tr('Terkirim', 'Sent')),
             _List(vm.sent),
             if (vm.nextCursor != null)
               Padding(
                 padding: const EdgeInsets.only(top: 12),
-                child: SecondaryButton(label: 'Muat lebih banyak', busy: vm.loadingMore, onPressed: vm.loadMore),
+                child: SecondaryButton(label: context.tr('Muat lebih banyak', 'Load more'), busy: vm.loadingMore, onPressed: vm.loadMore),
               ),
           ],
         ],

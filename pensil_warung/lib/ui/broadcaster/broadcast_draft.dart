@@ -4,10 +4,13 @@ import '../../data/api_exception.dart';
 import '../../data/repositories/broadcaster_repository.dart';
 import '../../domain/broadcast.dart';
 import '../core/format.dart';
+import '../core/l10n.dart';
 import 'siaran_view_model.dart';
 
 const pastTimeText = 'Waktunya sudah lewat. Pilih waktu setelah sekarang.';
 const badTimeText = 'Tulis jam dalam format 24 jam, misalnya 18:00.';
+const pastTimeTextEn = 'That time has already passed. Pick a time after now.';
+const badTimeTextEn = 'Write the time in 24-hour format, for example 18:00.';
 
 /// The message being written ([18]) and when to send it ([20]). Shared by both screens;
 /// [editing] is set when it came from "Ubah" on a scheduled broadcast.
@@ -104,8 +107,8 @@ class BroadcastDraft extends ChangeNotifier {
   String? get whenError {
     if (sendNow) return null;
     final t = at;
-    if (t == null) return badTimeText;
-    if (!t.isAfter(_clock()) || (error is ApiException && (error as ApiException).code == 'time_passed')) return pastTimeText;
+    if (t == null) return appEnglish ? badTimeTextEn : badTimeText;
+    if (!t.isAfter(_clock()) || (error is ApiException && (error as ApiException).code == 'time_passed')) return appEnglish ? pastTimeTextEn : pastTimeText;
     return null;
   }
 

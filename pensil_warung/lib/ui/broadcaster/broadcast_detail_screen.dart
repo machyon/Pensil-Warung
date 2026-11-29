@@ -42,10 +42,12 @@ class _Page extends StatelessWidget {
       body: SafeArea(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           SiaranHeader(
-            title: 'Detail siaran',
+            title: context.tr('Detail siaran', 'Broadcast details'),
             subtitle: b == null
                 ? ' '
-                : '${b.status == 'sent' ? 'Dikirim' : 'Dibuat'} oleh ${b.createdByName ?? 'penyiar'} · ${wibRelative(b.status == 'sent' ? b.shownAt : _created(b))}',
+                : context.tr(
+                    '${b.status == 'sent' ? 'Dikirim' : 'Dibuat'} oleh ${b.createdByName ?? 'penyiar'} · ${wibRelative(b.status == 'sent' ? b.shownAt : _created(b))}',
+                    '${b.status == 'sent' ? 'Sent' : 'Created'} by ${b.createdByName ?? 'broadcaster'} · ${wibRelative(b.status == 'sent' ? b.shownAt : _created(b))}'),
             onBack: () => context.pop(),
           ),
           Expanded(
@@ -86,20 +88,26 @@ class _Body extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           _Pill(
             icon: scheduled ? Icons.schedule_rounded : cancelled ? Icons.cancel_outlined : Icons.check_rounded,
-            label: scheduled ? 'Terjadwal' : cancelled ? 'Dibatalkan' : 'Terkirim',
+            label: scheduled
+                ? context.tr('Terjadwal', 'Scheduled')
+                : cancelled
+                    ? context.tr('Dibatalkan', 'Cancelled')
+                    : context.tr('Terkirim', 'Sent'),
             fg: scheduled ? context.colors.onAccent : cancelled ? context.colors.error : context.colors.ink,
             bg: scheduled ? context.colors.accent : cancelled ? context.colors.errorBg : context.colors.chip,
           ),
           const SizedBox(height: 12),
-          Text(cancelled ? 'Tidak akan dikirim' : '${wibRelative(b.shownAt)} WIB',
+          Text(cancelled ? context.tr('Tidak akan dikirim', 'Will not be sent') : '${wibRelative(b.shownAt)} WIB',
               style: appText(26, weight: FontWeight.w800, letterSpacing: -0.4).copyWith(height: 32 / 26)),
           const SizedBox(height: 4),
           Text(
             scheduled
-                ? 'Terkirim ${untilText(b.shownAt, long: true)}'
+                ? context.tr('Terkirim ${untilText(b.shownAt, long: true)}', 'Sends in ${untilText(b.shownAt, long: true)}')
                 : cancelled
-                    ? 'Dibatalkan oleh ${b.cancelledByName ?? 'penyiar'}, ${b.cancelledAt == null ? '' : wibRelative(b.cancelledAt!).toLowerCase()}'
-                    : 'Sudah dikirim ke semua pengguna',
+                    ? context.tr(
+                        'Dibatalkan oleh ${b.cancelledByName ?? 'penyiar'}, ${b.cancelledAt == null ? '' : wibRelative(b.cancelledAt!).toLowerCase()}',
+                        'Cancelled by ${b.cancelledByName ?? 'broadcaster'}, ${b.cancelledAt == null ? '' : wibRelative(b.cancelledAt!).toLowerCase()}')
+                    : context.tr('Sudah dikirim ke semua pengguna', 'Already sent to all users'),
             style: appText(15, weight: FontWeight.w600, color: context.colors.label),
           ),
           const SizedBox(height: 12),
@@ -115,16 +123,16 @@ class _Body extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Semua pengguna', style: appText(15, weight: FontWeight.w700)),
-                Text('${groupedDigits(count)} akun', style: appText(14, color: context.colors.label)),
+                Text(context.tr('Semua pengguna', 'All users'), style: appText(15, weight: FontWeight.w700)),
+                Text(context.tr('${groupedDigits(count)} akun', '${groupedDigits(count)} accounts'), style: appText(14, color: context.colors.label)),
               ]),
             ),
           ]),
         ]),
       ),
-      const Padding(
-        padding: EdgeInsets.fromLTRB(4, 16, 4, 8),
-        child: _Muted('Pesan'),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
+        child: _Muted(context.tr('Pesan', 'Message')),
       ),
       AppCard(
         padding: const EdgeInsets.all(20),
@@ -135,7 +143,7 @@ class _Body extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(color: context.colors.chip, borderRadius: BorderRadius.circular(12)),
-              child: Text(b.categoryLabel, style: appText(13, weight: FontWeight.w700, color: context.colors.label)),
+              child: Text(categoryText(context, b.category), style: appText(13, weight: FontWeight.w700, color: context.colors.label)),
             ),
           ]),
           const SizedBox(height: 12),
@@ -155,7 +163,8 @@ class _Body extends StatelessWidget {
             Icon(Icons.lock_outline_rounded, size: 18, color: context.colors.muted),
             const SizedBox(width: 8),
             Expanded(
-              child: Text('Siaran yang sudah terkirim tidak bisa diubah atau ditarik. Untuk meralat, kirim siaran baru.',
+              child: Text(context.tr('Siaran yang sudah terkirim tidak bisa diubah atau ditarik. Untuk meralat, kirim siaran baru.',
+                  'A broadcast that has been sent cannot be edited or recalled. To correct it, send a new broadcast.'),
                   style: appText(13, weight: FontWeight.w600, color: context.colors.muted).copyWith(height: 18 / 13)),
             ),
           ]),
@@ -219,16 +228,16 @@ class _Actions extends StatelessWidget {
                   onTap: vm.running ? null : () => _cancel(context),
                   child: SizedBox(
                     height: 56,
-                    child: Center(child: Text('Batalkan', style: appText(17, weight: FontWeight.w700, color: context.colors.error))),
+                    child: Center(child: Text(context.tr('Batalkan', 'Cancel'), style: appText(17, weight: FontWeight.w700, color: context.colors.error))),
                   ),
                 ),
               ),
             ),
           ),
           const SizedBox(width: 12),
-          Expanded(child: PrimaryButton(label: 'Ubah', onPressed: () => _edit(context))),
+          Expanded(child: PrimaryButton(label: context.tr('Ubah', 'Edit'), onPressed: () => _edit(context))),
         ] else
-          Expanded(child: PrimaryButton(label: 'Buat siaran baru', onPressed: () => _new(context))),
+          Expanded(child: PrimaryButton(label: context.tr('Buat siaran baru', 'Create new broadcast'), onPressed: () => _new(context))),
       ]),
     );
   }
@@ -248,15 +257,16 @@ class _Actions extends StatelessWidget {
     final ok = await showAppSheet<bool>(
       context,
       builder: (context) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('Batalkan siaran ini?', style: appText(22, weight: FontWeight.w800, letterSpacing: -0.3)),
+        Text(context.tr('Batalkan siaran ini?', 'Cancel this broadcast?'), style: appText(22, weight: FontWeight.w800, letterSpacing: -0.3)),
         const SizedBox(height: 12),
-        Text('Siaran tidak akan dikirim ke ${groupedDigits(count)} pengguna. Kalau ingin mengirimnya nanti, kamu perlu membuatnya lagi.',
+        Text(context.tr('Siaran tidak akan dikirim ke ${groupedDigits(count)} pengguna. Kalau ingin mengirimnya nanti, kamu perlu membuatnya lagi.',
+            'The broadcast will not be sent to ${groupedDigits(count)} users. To send it later, you will need to create it again.'),
             style: appText(15, color: context.colors.label).copyWith(height: 22 / 15)),
         const SizedBox(height: 18),
         Row(children: [
-          SizedBox(width: 120, child: SecondaryButton(label: 'Kembali', onPressed: () => Navigator.pop(context, false))),
+          SizedBox(width: 120, child: SecondaryButton(label: context.tr('Kembali', 'Back'), onPressed: () => Navigator.pop(context, false))),
           const SizedBox(width: 12),
-          Expanded(child: DangerButton(label: 'Ya, batalkan', onPressed: () => Navigator.pop(context, true))),
+          Expanded(child: DangerButton(label: context.tr('Ya, batalkan', 'Yes, cancel'), onPressed: () => Navigator.pop(context, true))),
         ]),
       ]),
     );

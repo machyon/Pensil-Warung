@@ -29,7 +29,7 @@ abstract class FormModel extends ChangeNotifier {
     } on ApiException catch (e) {
       if (!onApi(e)) error = errorText(e, en: appEnglish);
     } on NetworkException {
-      error = 'Tidak ada koneksi. Coba lagi.';
+      error = appEnglish ? 'No connection. Try again.' : 'Tidak ada koneksi. Coba lagi.';
     } finally {
       running = false;
       notifyListeners();
@@ -74,7 +74,7 @@ class UsernameViewModel extends FormModel {
   @override
   bool onApi(ApiException e) {
     if (e.code == 'username_taken') {
-      usernameError = 'Username sudah dipakai';
+      usernameError = appEnglish ? 'Username is already taken' : 'Username sudah dipakai';
     } else if (e.code == 'invalid_value') {
       usernameError = errorText(e, en: appEnglish);
     } else {
@@ -112,7 +112,7 @@ class EmailViewModel extends FormModel {
   bool onApi(ApiException e) {
     switch (e.code) {
       case 'invalid_credentials':
-        passwordError = 'Kata sandi salah';
+        passwordError = appEnglish ? 'Wrong password' : 'Kata sandi salah';
       case 'email_taken' || 'invalid_value':
         emailError = errorText(e, en: appEnglish);
       default:
@@ -147,7 +147,7 @@ class PasswordViewModel extends FormModel {
   bool onApi(ApiException e) {
     switch (e.code) {
       case 'invalid_credentials':
-        currentError = 'Kata sandi salah';
+        currentError = appEnglish ? 'Wrong password' : 'Kata sandi salah';
       case 'invalid_value':
         newError = errorText(e, en: appEnglish);
       default:
@@ -192,7 +192,7 @@ class DeleteViewModel extends FormModel {
     try {
       _idToken = await _google.idToken();
     } catch (_) {
-      error = 'Gagal masuk dengan Google. Coba lagi.';
+      error = appEnglish ? 'Google sign-in failed. Try again.' : 'Gagal masuk dengan Google. Coba lagi.';
     } finally {
       running = false;
       notifyListeners();
@@ -209,10 +209,10 @@ class DeleteViewModel extends FormModel {
   @override
   bool onApi(ApiException e) {
     if (e.code == 'invalid_credentials') {
-      passwordError = 'Kata sandi salah';
+      passwordError = appEnglish ? 'Wrong password' : 'Kata sandi salah';
     } else if (e.code == 'reauth_required') {
       _idToken = null;
-      error = 'Masuk ulang dengan Google dulu.';
+      error = appEnglish ? 'Sign in with Google again first.' : 'Masuk ulang dengan Google dulu.';
     } else {
       return false;
     }
