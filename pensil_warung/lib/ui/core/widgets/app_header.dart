@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../data/session.dart';
+import '../l10n.dart';
 import '../theme.dart';
 
 /// Big title, optional subtitle, bell (unread dot) and avatar letter.
@@ -48,7 +49,7 @@ class AppHeader extends StatelessWidget {
           ),
           if (onBell != null)
             IconButton(
-              tooltip: 'Notifikasi',
+              tooltip: context.tr('Notifikasi', 'Notifications'),
               onPressed: onBell,
               icon: Stack(
                 clipBehavior: Clip.none,
@@ -87,7 +88,7 @@ class AvatarButton extends StatelessWidget {
     final name = context.select<Session, String>((s) => s.user?.username ?? '');
     return Semantics(
       button: true,
-      label: 'Pengaturan',
+      label: context.tr('Pengaturan', 'Settings'),
       child: GestureDetector(
         onTap: () => context.push('/pengaturan'),
         child: Container(
@@ -119,7 +120,7 @@ class BackHeader extends StatelessWidget {
       child: Row(
         children: [
           IconButton(
-            tooltip: 'Kembali',
+            tooltip: context.tr('Kembali', 'Back'),
             onPressed: onBack ?? () => Navigator.maybePop(context),
             icon: const Icon(Icons.arrow_back_rounded),
           ),

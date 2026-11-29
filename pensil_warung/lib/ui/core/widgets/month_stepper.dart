@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../format.dart';
+import '../l10n.dart';
 import '../theme.dart';
 
 /// "Bulan November 2026" with prev/next; tapping the label opens PilihBulan.
@@ -24,18 +25,18 @@ class MonthStepper extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        IconButton(tooltip: 'Bulan sebelumnya', onPressed: onPrev, icon: const Icon(Icons.chevron_left)),
+        IconButton(tooltip: context.tr('Bulan sebelumnya', 'Previous month'), onPressed: onPrev, icon: const Icon(Icons.chevron_left)),
         Expanded(
           child: InkWell(
             onTap: onPick,
             child: Container(
               height: 44,
               alignment: Alignment.center,
-              child: Text('Bulan ${monthYear(year, month)}', style: appText(16, weight: FontWeight.w800)),
+              child: Text('${context.tr('Bulan', 'Month')} ${monthYear(year, month)}', style: appText(16, weight: FontWeight.w800)),
             ),
           ),
         ),
-        IconButton(tooltip: 'Bulan berikutnya', onPressed: onNext, icon: const Icon(Icons.chevron_right)),
+        IconButton(tooltip: context.tr('Bulan berikutnya', 'Next month'), onPressed: onNext, icon: const Icon(Icons.chevron_right)),
       ],
     );
   }

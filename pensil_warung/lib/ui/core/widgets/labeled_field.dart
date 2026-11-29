@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n.dart';
 import '../theme.dart';
 
 class LabeledField extends StatefulWidget {
@@ -86,7 +87,7 @@ class _LabeledFieldState extends State<LabeledField> {
               focusedBorder: _border(hasError ? context.colors.error : context.colors.ink, 2),
               suffixIcon: widget.password
                   ? IconButton(
-                      tooltip: _hidden ? 'Tampilkan kata sandi' : 'Sembunyikan kata sandi',
+                      tooltip: _hidden ? context.tr('Tampilkan kata sandi', 'Show password') : context.tr('Sembunyikan kata sandi', 'Hide password'),
                       icon: Icon(_hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined,
                           color: context.colors.muted),
                       onPressed: () => setState(() => _hidden = !_hidden),

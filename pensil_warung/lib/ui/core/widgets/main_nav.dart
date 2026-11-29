@@ -2,11 +2,13 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../l10n.dart';
 import '../theme.dart';
 
 class NavItem {
-  const NavItem(this.label, this.icon, {this.svg});
+  const NavItem(this.label, this.labelEn, this.icon, {this.svg});
   final String label;
+  final String labelEn;
   final IconData icon;
 
   /// Design icon (24x24 viewBox, `currentColor` strokes); used instead of [icon] when set.
@@ -22,15 +24,15 @@ final _pencil = _icon('<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/
 final _clock = _icon('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>');
 
 final userNavItems = [
-  NavItem('Produk', Icons.inventory_2_outlined, svg: _box),
-  NavItem('Catat', Icons.edit_outlined, svg: _pencil),
-  NavItem('Histori', Icons.history_rounded, svg: _clock),
+  NavItem('Produk', 'Products', Icons.inventory_2_outlined, svg: _box),
+  NavItem('Catat', 'Log', Icons.edit_outlined, svg: _pencil),
+  NavItem('Histori', 'History', Icons.history_rounded, svg: _clock),
 ];
 
 const broadcasterNavItems = [
-  NavItem('Siaran', Icons.campaign_outlined),
-  NavItem('Tulis', Icons.edit_outlined),
-  NavItem('Akun', Icons.person_outline_rounded),
+  NavItem('Siaran', 'Broadcasts', Icons.campaign_outlined),
+  NavItem('Tulis', 'Write', Icons.edit_outlined),
+  NavItem('Akun', 'Account', Icons.person_outline_rounded),
 ];
 
 Widget _icon20(BuildContext context, NavItem item, bool on) {
@@ -66,7 +68,7 @@ class MainNav extends StatelessWidget {
                   child: Semantics(
                     button: true,
                     selected: i == selected,
-                    label: items[i].label,
+                    label: context.tr(items[i].label, items[i].labelEn),
                     child: InkWell(
                       onTap: () => onTap(i),
                       child: Center(
@@ -83,7 +85,7 @@ class MainNav extends StatelessWidget {
                               _icon20(context, items[i], i == selected),
                               const SizedBox(width: 6),
                               Text(
-                                items[i].label,
+                                context.tr(items[i].label, items[i].labelEn),
                                 style: appText(13,
                                     weight: i == selected ? FontWeight.w800 : FontWeight.w600,
                                     color: i == selected ? context.colors.onAccent : context.colors.muted),
