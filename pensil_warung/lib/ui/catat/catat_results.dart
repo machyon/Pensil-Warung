@@ -6,10 +6,12 @@ import '../core/format.dart';
 import '../core/l10n.dart';
 import '../core/theme.dart';
 
+String _n(int n, String one, String many) => '$n ${n == 1 ? one : many}';
+
 String resultHeader(LintResult r, {bool en = false}) {
   if (r.errors > 0 && r.warnings == 0) return en ? 'Parsed · ${r.errors} to check' : 'Hasil baca · ${r.errors} perlu dicek';
-  if (r.errors > 0) return en ? 'Parsed · ${r.errors} errors · ${r.warnings} warnings' : 'Hasil baca · ${r.errors} salah · ${r.warnings} peringatan';
-  if (r.warnings > 0) return en ? 'Parsed · ${r.warnings} warnings' : 'Hasil baca · ${r.warnings} peringatan';
+  if (r.errors > 0) return en ? 'Parsed · ${_n(r.errors, 'error', 'errors')} · ${_n(r.warnings, 'warning', 'warnings')}' : 'Hasil baca · ${r.errors} salah · ${r.warnings} peringatan';
+  if (r.warnings > 0) return en ? 'Parsed · ${_n(r.warnings, 'warning', 'warnings')}' : 'Hasil baca · ${r.warnings} peringatan';
   return en ? 'Parsed' : 'Hasil baca';
 }
 

@@ -65,7 +65,7 @@ class SavedCardView extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(8, 12, 8, 0),
             child: Text(
                 context.tr('Hari ini: ${today.count} transaksi · ${rupiah(today.revenue)}',
-                    'Today: ${today.count} transactions · ${rupiah(today.revenue)}'),
+                    'Today: ${today.count} ${today.count == 1 ? 'transaction' : 'transactions'} ·${rupiah(today.revenue)}'),
                 style: appText(14, weight: FontWeight.w600, color: context.colors.muted)),
           ),
       ],
