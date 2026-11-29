@@ -1,13 +1,14 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/api_exception.dart';
 import '../../data/repositories/product_repository.dart';
 import '../../domain/product.dart';
 import '../core/theme.dart';
 import '../core/widgets/app_sheet.dart';
 import '../core/widgets/buttons.dart';
 import 'package:provider/provider.dart';
+import '../../data/api_error_text.dart';
+import '../core/l10n.dart';
 
 /// [20] ProdukHapus. Pops to the list once the product is deleted.
 Future<void> confirmDeleteProduct(BuildContext context, Product p, {int? sold}) async {
@@ -68,6 +69,6 @@ Future<void> confirmDeleteProduct(BuildContext context, Product p, {int? sold}) 
     await repo.delete(p.id);
     router.pop();
   } catch (e) {
-    messenger.showSnackBar(SnackBar(content: Text(messageOf(e))));
+    messenger.showSnackBar(SnackBar(content: Text(errorText(e, en: appEnglish))));
   }
 }

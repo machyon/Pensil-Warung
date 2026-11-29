@@ -1,8 +1,9 @@
 import 'package:flutter/foundation.dart';
 
-import '../../data/api_exception.dart';
 import '../../data/repositories/product_repository.dart';
 import '../../domain/product.dart';
+import '../../data/api_error_text.dart';
+import '../core/l10n.dart';
 
 class ProductListViewModel extends ChangeNotifier {
   ProductListViewModel(this._repo) {
@@ -35,7 +36,7 @@ class ProductListViewModel extends ChangeNotifier {
       await _repo.load();
     } catch (e) {
       // Keep a cached list on screen; only show the error when there is none.
-      if (!_repo.loaded) error = messageOf(e);
+      if (!_repo.loaded) error = errorText(e, en: appEnglish);
     } finally {
       loading = false;
       notifyListeners();

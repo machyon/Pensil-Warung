@@ -5,6 +5,8 @@ import 'package:flutter/widgets.dart';
 import '../../data/api_exception.dart';
 import '../../data/repositories/product_repository.dart';
 import '../core/money_input.dart';
+import '../../data/api_error_text.dart';
+import '../core/l10n.dart';
 
 class BulkRow {
   BulkRow([String name = '']) : nameCtrl = TextEditingController(text: name);
@@ -96,13 +98,13 @@ class BulkAddViewModel extends ChangeNotifier {
     } on ApiException catch (e) {
       final i = e.details?['index'];
       if (e.code == 'name_taken' && i is int && i >= 0 && i < sent.length) {
-        sent[i].nameError = e.message;
+        sent[i].nameError = errorText(e, en: appEnglish);
       } else {
-        error = e.message;
+        error = errorText(e, en: appEnglish);
       }
       return false;
     } on NetworkException {
-      error = messageOf(const NetworkException());
+      error = errorText(const NetworkException(), en: appEnglish);
       return false;
     } finally {
       running = false;

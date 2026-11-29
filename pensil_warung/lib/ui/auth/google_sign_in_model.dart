@@ -7,6 +7,8 @@ import '../../config.dart';
 import '../../data/api_exception.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../data/session.dart';
+import '../../data/api_error_text.dart';
+import '../core/l10n.dart';
 
 class GoogleSignInModel extends ChangeNotifier {
   GoogleSignInModel(this._auth, this._session);
@@ -40,7 +42,7 @@ class GoogleSignInModel extends ChangeNotifier {
         error = 'Gagal masuk dengan Google. Coba lagi.';
       }
     } on ApiException catch (e) {
-      error = e.code == 'email_registered' ? e.message : 'Gagal masuk dengan Google. Coba lagi.';
+      error = e.code == 'email_registered' ? errorText(e, en: appEnglish) : 'Gagal masuk dengan Google. Coba lagi.';
     } on NetworkException {
       error = 'Tidak ada koneksi. Coba lagi.';
     } catch (e) {

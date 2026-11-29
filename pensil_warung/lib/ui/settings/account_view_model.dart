@@ -4,6 +4,8 @@ import '../../data/api_exception.dart';
 import '../../data/repositories/account_repository.dart';
 import '../../data/session.dart';
 import 'google_reauth.dart';
+import '../../data/api_error_text.dart';
+import '../core/l10n.dart';
 
 /// Shared state of the account forms: one request at a time, errors mapped for the screen.
 abstract class FormModel extends ChangeNotifier {
@@ -25,7 +27,7 @@ abstract class FormModel extends ChangeNotifier {
       await body();
       return true;
     } on ApiException catch (e) {
-      if (!onApi(e)) error = e.message;
+      if (!onApi(e)) error = errorText(e, en: appEnglish);
     } on NetworkException {
       error = 'Tidak ada koneksi. Coba lagi.';
     } finally {
@@ -74,7 +76,7 @@ class UsernameViewModel extends FormModel {
     if (e.code == 'username_taken') {
       usernameError = 'Username sudah dipakai';
     } else if (e.code == 'invalid_value') {
-      usernameError = e.message;
+      usernameError = errorText(e, en: appEnglish);
     } else {
       return false;
     }
@@ -112,7 +114,7 @@ class EmailViewModel extends FormModel {
       case 'invalid_credentials':
         passwordError = 'Kata sandi salah';
       case 'email_taken' || 'invalid_value':
-        emailError = e.message;
+        emailError = errorText(e, en: appEnglish);
       default:
         return false;
     }
@@ -147,7 +149,7 @@ class PasswordViewModel extends FormModel {
       case 'invalid_credentials':
         currentError = 'Kata sandi salah';
       case 'invalid_value':
-        newError = e.message;
+        newError = errorText(e, en: appEnglish);
       default:
         return false;
     }

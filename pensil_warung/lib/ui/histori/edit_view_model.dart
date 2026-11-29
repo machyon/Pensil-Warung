@@ -6,6 +6,8 @@ import '../../data/repositories/product_repository.dart';
 import '../../data/repositories/transaction_repository.dart';
 import '../../domain/product.dart';
 import '../../domain/transaction.dart';
+import '../../data/api_error_text.dart';
+import '../core/l10n.dart';
 
 /// A line of the sale being edited. [itemId] is null for a line added in this edit.
 class EditLine {
@@ -113,9 +115,9 @@ class EditViewModel extends ChangeNotifier {
           rowErrors[(l['line_no'] as int) - 1] = l['message'] as String;
         }
       }
-      error = e.code == 'lines_invalid' ? 'Periksa barang yang bertanda.' : e.message;
+      error = e.code == 'lines_invalid' ? 'Periksa barang yang bertanda.' : errorText(e, en: appEnglish);
     } on NetworkException catch (e) {
-      error = messageOf(e);
+      error = errorText(e, en: appEnglish);
     }
     running = false;
     notifyListeners();

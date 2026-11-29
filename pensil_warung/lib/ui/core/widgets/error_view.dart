@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/api_exception.dart';
 import 'empty_state.dart';
+import '../../../data/api_error_text.dart';
+import '../l10n.dart';
 
 /// Network error ([30] layout) or the server's Indonesian message, with "Coba lagi".
 class ErrorView extends StatelessWidget {
@@ -17,7 +19,7 @@ class ErrorView extends StatelessWidget {
       return EmptyState(
         icon: Icons.error_outline,
         title: 'Terjadi masalah',
-        text: e.message,
+        text: errorText(e, en: context.isEn),
         actionLabel: 'Coba lagi',
         onAction: onRetry,
       );

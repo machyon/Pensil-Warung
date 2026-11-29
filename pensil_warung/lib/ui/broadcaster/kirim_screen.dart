@@ -13,6 +13,8 @@ import '../core/widgets/category_icon.dart';
 import 'broadcast_draft.dart';
 import 'broadcast_widgets.dart';
 import 'siaran_view_model.dart';
+import '../../data/api_error_text.dart';
+import '../core/l10n.dart';
 
 /// [20] Kirim, step 2: now or later, summary, confirm.
 class KirimScreen extends StatefulWidget {
@@ -100,12 +102,12 @@ class _KirimScreenState extends State<KirimScreen> {
     final e = d.error;
     if (e is ApiException && e.code == 'not_editable' && editing != null) {
       // Already sent, cancelled or just due: show where it stands now.
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorText(e, en: appEnglish))));
       d.reset();
       context.go('/siaran');
       context.push('/siaran/${editing.id}');
     } else if (e != null && !(e is ApiException && e.code == 'time_passed')) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(messageOf(e))));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorText(e, en: appEnglish))));
     }
   }
 

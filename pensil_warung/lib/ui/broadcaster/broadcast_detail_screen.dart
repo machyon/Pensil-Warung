@@ -2,7 +2,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../../data/api_exception.dart';
 import '../../data/repositories/broadcaster_repository.dart';
 import '../../domain/broadcast.dart';
 import '../core/format.dart';
@@ -16,6 +15,8 @@ import 'broadcast_detail_view_model.dart';
 import 'broadcast_draft.dart';
 import 'broadcast_widgets.dart';
 import 'siaran_view_model.dart';
+import '../../data/api_error_text.dart';
+import '../core/l10n.dart';
 
 /// [21] Terjadwal (also Dibatalkan) and [22] Terkirim: one page, chosen by `effective_status`.
 class BroadcastDetailScreen extends StatelessWidget {
@@ -76,7 +77,7 @@ class _Body extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(color: context.colors.errorBg, borderRadius: BorderRadius.circular(16)),
-          child: Text(messageOf(notEditable!), style: appText(14, weight: FontWeight.w700, color: context.colors.error)),
+          child: Text(errorText(notEditable!, en: appEnglish), style: appText(14, weight: FontWeight.w700, color: context.colors.error)),
         ),
         const SizedBox(height: 12),
       ],

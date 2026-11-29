@@ -7,6 +7,8 @@ import '../core/format.dart';
 import '../core/theme.dart';
 import '../core/widgets/app_sheet.dart';
 import '../core/widgets/buttons.dart';
+import '../../data/api_error_text.dart';
+import '../core/l10n.dart';
 
 enum VoidResult { voided, alreadyVoided }
 
@@ -52,13 +54,13 @@ class _VoidSheetState extends State<_VoidSheet> {
       if (e.code == 'already_voided') return Navigator.pop(context, VoidResult.alreadyVoided);
       setState(() {
         _busy = false;
-        _error = e.message;
+        _error = errorText(e, en: appEnglish);
       });
     } on NetworkException catch (e) {
       if (mounted) {
         setState(() {
           _busy = false;
-          _error = messageOf(e);
+          _error = errorText(e, en: appEnglish);
         });
       }
     }
