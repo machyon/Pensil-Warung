@@ -154,7 +154,7 @@ class _HeroCard extends StatelessWidget {
                         height: 14,
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: Text(t.revenue == 0 ? '' : rupiahCompact(t.revenue), style: appText(11, weight: t.month == s.month ? FontWeight.w800 : FontWeight.w600, color: context.colors.onAccent)),
+                          child: Text(t.revenue == 0 || t.month != s.month ? '' : rupiahCompact(t.revenue), style: appText(11, weight: t.month == s.month ? FontWeight.w800 : FontWeight.w600, color: context.colors.onAccent)),
                         ),
                       ),
                       const SizedBox(height: 4),
