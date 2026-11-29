@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import '../core/l10n.dart';
 
 import '../../data/repositories/product_repository.dart';
 import '../../domain/product.dart';
@@ -74,7 +75,9 @@ class _BodyState extends State<_Body> {
                             children: [
                               Semantics(
                                 button: true,
-                                label: p.photoUrl == null ? 'Tambah foto ${p.name}' : 'Ganti foto ${p.name}',
+                                label: p.photoUrl == null
+                                    ? context.tr('Tambah foto ${p.name}', 'Add photo for ${p.name}')
+                                    : context.tr('Ganti foto ${p.name}', 'Change photo for ${p.name}'),
                                 child: GestureDetector(
                                   onTap: () async {
                                     if (await changeProductPhoto(context, p)) vm.refreshProduct();
@@ -99,7 +102,8 @@ class _BodyState extends State<_Body> {
                                             shape: BoxShape.circle,
                                             border: Border.all(color: context.colors.paper, width: 2),
                                           ),
-                                          child: Icon(Icons.photo_camera_outlined, size: 18, color: context.colors.onAccent),
+                                          child: Icon(Icons.photo_camera_outlined,
+                                              size: 18, color: context.colors.onAccent),
                                         ),
                                       ),
                                     ],
@@ -124,34 +128,44 @@ class _BodyState extends State<_Body> {
                             padding: const EdgeInsets.only(bottom: 10),
                             child: Container(
                               padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
-                              decoration: BoxDecoration(color: context.colors.errorBg, borderRadius: BorderRadius.circular(16)),
+                              decoration:
+                                  BoxDecoration(color: context.colors.errorBg, borderRadius: BorderRadius.circular(16)),
                               child: Row(children: [
-                                Expanded(child: Text('Foto belum terunggah', style: appText(14, weight: FontWeight.w700, color: context.colors.error))),
+                                Expanded(
+                                    child: Text(context.tr('Foto belum terunggah', 'Photo not uploaded yet'),
+                                        style: appText(14, weight: FontWeight.w700, color: context.colors.error))),
                                 TextButton(
                                   onPressed: vm.retrying ? null : vm.retryPhoto,
-                                  child: Text(vm.retrying ? 'Mengunggah...' : 'Coba lagi',
+                                  child: Text(
+                                      vm.retrying
+                                          ? context.tr('Mengunggah...', 'Uploading...')
+                                          : context.tr('Coba lagi', 'Try again'),
                                       style: appText(14, weight: FontWeight.w800, color: context.colors.error)),
                                 ),
                               ]),
                             ),
                           ),
                         Row(children: [
-                          Expanded(child: _Stat('Stok sekarang', '${p.stock}')),
+                          Expanded(child: _Stat(context.tr('Stok sekarang', 'Current stock'), '${p.stock}')),
                           const SizedBox(width: 10),
-                          Expanded(child: _Stat('Terjual bulan ini', vm.sold?.toString() ?? '–')),
+                          Expanded(
+                              child: _Stat(
+                                  context.tr('Terjual bulan ini', 'Sold this month'), vm.sold?.toString() ?? '–')),
                         ]),
                         const SizedBox(height: 10),
                         _Stat(
-                          'Pendapatan bulan ini',
+                          context.tr('Pendapatan bulan ini', 'Revenue this month'),
                           vm.revenue == null ? '–' : rupiah(vm.revenue!),
                           size: 22,
-                          trailing: vm.rank == null ? null : 'Terlaris ke-${vm.rank}',
+                          trailing:
+                              vm.rank == null ? null : context.tr('Terlaris ke-${vm.rank}', '#${vm.rank} top seller'),
                         ),
                         const SizedBox(height: 16),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 8),
-                          child: Text('RIWAYAT STOK',
-                              style: appText(13, weight: FontWeight.w700, color: context.colors.muted, letterSpacing: 0.4)),
+                          child: Text(context.tr('RIWAYAT STOK', 'STOCK HISTORY'),
+                              style: appText(13,
+                                  weight: FontWeight.w700, color: context.colors.muted, letterSpacing: 0.4)),
                         ),
                         const SizedBox(height: 8),
                         Container(
@@ -162,7 +176,8 @@ class _BodyState extends State<_Body> {
                           ),
                           child: Column(
                             children: [
-                              for (var i = 0; i < vm.movements.length; i++) _MovementRow(vm.movements[i], first: i == 0),
+                              for (var i = 0; i < vm.movements.length; i++)
+                                _MovementRow(vm.movements[i], first: i == 0),
                               if (vm.loadingMore)
                                 const Padding(padding: EdgeInsets.all(12), child: CircularProgressIndicator()),
                             ],
@@ -183,7 +198,7 @@ class _BodyState extends State<_Body> {
                     Expanded(
                       flex: 10,
                       child: _BarButton(
-                        label: 'Hapus',
+                        label: context.tr('Hapus', 'Delete'),
                         fg: context.colors.danger,
                         bg: context.colors.surface,
                         bordered: true,
@@ -194,7 +209,7 @@ class _BodyState extends State<_Body> {
                     Expanded(
                       flex: 13,
                       child: _BarButton(
-                        label: 'Ubah',
+                        label: context.tr('Ubah', 'Edit'),
                         fg: context.colors.onAccent,
                         bg: context.colors.accent,
                         icon: Icons.edit_outlined,
@@ -276,7 +291,7 @@ class _MovementRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(m.label, style: appText(15, weight: FontWeight.w700)),
+                  Text(_movementLabel(context, m), style: appText(15, weight: FontWeight.w700)),
                   Text(wibRelative(m.createdAt), style: appText(13, color: context.colors.muted)),
                 ],
               ),
@@ -285,6 +300,19 @@ class _MovementRow extends StatelessWidget {
           ],
         ),
       );
+}
+
+String _movementLabel(BuildContext context, StockMovement m) {
+  final base = switch (m.reason) {
+    'initial' => context.tr('Stok awal', 'Initial stock'),
+    'restock' => context.tr('Stok masuk', 'Stock in'),
+    'adjustment' => context.tr('Stok keluar', 'Stock out'),
+    'sale' => context.tr('Terjual', 'Sold'),
+    'void_sale' => context.tr('Batal jual', 'Sale voided'),
+    _ => m.reason,
+  };
+  final n = m.note?.trim();
+  return m.reason == 'adjustment' && n != null && n.isNotEmpty ? '$base · $n' : base;
 }
 
 class _BarButton extends StatelessWidget {
