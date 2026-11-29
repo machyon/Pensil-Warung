@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -40,6 +41,7 @@ Future<void> main() async {
     ));
     return;
   }
+  await Future.wait([initializeDateFormatting('id'), initializeDateFormatting('en')]);
   final prefs = Prefs(await SharedPreferences.getInstance());
   final session = Session();
   final api = ApiClient(token: () => session.token, onUnauthorized: session.signOut);
@@ -81,6 +83,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       if (!_siaran.loaded) _siaran.load();
     }
   }
+
+  @override
+  void didChangeLocales(List<Locale>? locales) => _display.refresh(); // Ikuti HP
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -135,6 +140,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           theme: buildTheme(Brightness.light),
           darkTheme: buildTheme(Brightness.dark),
           themeMode: _display.themeMode,
+          locale: _display.locale,
+          supportedLocales: const [Locale('id'), Locale('en')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
           routerConfig: _router,
           builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
             value: (Theme.of(context).brightness == Brightness.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)

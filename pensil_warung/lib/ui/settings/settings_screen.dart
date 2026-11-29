@@ -10,6 +10,7 @@ import '../core/widgets/buttons.dart';
 import '../core/widgets/segmented_tabs.dart';
 import '../catat/catat_view_model.dart';
 import 'google_reauth.dart';
+import '../core/l10n.dart';
 import 'display_settings.dart';
 import 'settings_widgets.dart';
 
@@ -104,14 +105,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
         SettingsSection(title: 'Tampilan', children: [
           _Choice(
               icon: Icons.contrast_rounded,
-              label: 'Tema',
-              labels: DisplaySettings.temaLabels,
+              label: context.tr('Tema', 'Theme'),
+              labels: context.isEn ? const ['Light', 'Dark', 'Match phone'] : DisplaySettings.temaLabels,
               selected: display.tema,
               onChanged: display.setTema),
           _Choice(
+              icon: Icons.translate_rounded,
+              label: context.tr('Bahasa', 'Language'),
+              labels: context.isEn ? DisplaySettings.languageLabelsEn : DisplaySettings.languageLabels,
+              selected: display.language,
+              onChanged: display.setLanguage),
+          _Choice(
               icon: Icons.text_fields_rounded,
-              label: 'Ukuran tulisan',
-              labels: DisplaySettings.textSizeLabels,
+              label: context.tr('Ukuran tulisan', 'Text size'),
+              labels: context.isEn ? const ['Small', 'Medium', 'Large'] : DisplaySettings.textSizeLabels,
               selected: display.textSize,
               onChanged: display.setTextSize),
         ]),
