@@ -21,9 +21,10 @@ class LandingScreen extends StatelessWidget {
             children: [
               Center(
                 child: DecoratedBox(
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: RadialGradient(colors: [Color(0x59FFC727), Color(0x00FFC727)], stops: [0.0, 0.7]),
+                    gradient: RadialGradient(
+                        colors: [context.colors.accentGlow, context.colors.accentGlow.withAlpha(0)], stops: const [0.0, 0.7]),
                   ),
                   child: Padding(
                     padding: const EdgeInsets.all(18),
