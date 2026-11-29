@@ -11,6 +11,8 @@ import 'package:pensil_warung/data/repositories/account_repository.dart';
 import 'package:pensil_warung/data/repositories/product_repository.dart';
 import 'package:pensil_warung/data/session.dart';
 import 'package:pensil_warung/domain/user.dart';
+import 'package:pensil_warung/ui/core/l10n.dart';
+import 'package:pensil_warung/ui/core/theme.dart';
 import 'package:pensil_warung/ui/settings/account_view_model.dart';
 import 'package:pensil_warung/ui/settings/delete_account_screen.dart';
 import 'package:pensil_warung/ui/settings/display_settings.dart';
@@ -71,7 +73,7 @@ _Env _env(Future<http.Response> Function(http.Request) reply, {bool hasPassword 
 http.Response _json(int status, Object? body) =>
     http.Response(jsonEncode(body), status, headers: {'content-type': 'application/json'});
 
-Future<void> _pump(WidgetTester tester, _Env env, Widget home, {ProductRepository? products, Prefs? prefs}) async {
+Future<void> _pump(WidgetTester tester, _Env env, Widget home, {ProductRepository? products, Prefs? prefs, ThemeData? theme}) async {
   tester.view.physicalSize = const Size(412, 1400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -90,7 +92,7 @@ Future<void> _pump(WidgetTester tester, _Env env, Widget home, {ProductRepositor
       ChangeNotifierProvider.value(value: catat),
       ChangeNotifierProvider(create: (_) => DisplaySettings(p)),
     ],
-    child: MaterialApp(home: home),
+    child: MaterialApp(theme: theme, home: home),
   ));
   await tester.pumpAndSettle();
 }
@@ -223,5 +225,20 @@ void main() {
     await tester.tap(find.text('Hapus permanen'));
     await tester.pumpAndSettle();
     expect(env.session.user, isNull);
+  });
+
+  testWidgets('dark + English: Settings shows its English title and the log-out sheet', (tester) async {
+    addTearDown(() => appEnglish = false);
+    final env = _env((r) async => _json(200, _user()));
+    await _pump(tester, env, const SettingsScreen(), theme: buildTheme(Brightness.dark));
+    appEnglish = true; // DisplaySettings reset it from the (Indonesian) prefs
+    rebuildAll();
+    await tester.pumpAndSettle();
+    expect(find.text('Settings'), findsOneWidget);
+    expect(find.text('APPEARANCE'), findsOneWidget);
+    await tester.tap(find.text('Log out'));
+    await tester.pumpAndSettle();
+    expect(find.text('Log out of your account?'), findsOneWidget);
+    expect(find.text('Cancel'), findsOneWidget);
   });
 }
