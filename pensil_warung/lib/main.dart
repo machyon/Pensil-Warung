@@ -21,6 +21,7 @@ import 'data/repositories/product_repository.dart';
 import 'data/repositories/transaction_repository.dart';
 import 'data/session.dart';
 import 'routing/router.dart';
+import 'ui/core/l10n.dart';
 import 'ui/core/theme.dart';
 import 'ui/notifications/notification_feed.dart';
 import 'ui/settings/display_settings.dart';
@@ -61,6 +62,14 @@ class MyApp extends StatefulWidget {
 
 class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   late final _display = DisplaySettings(widget.prefs);
+  late bool _wasEnglish = appEnglish;
+
+  void _onDisplay() {
+    if (appEnglish == _wasEnglish) return;
+    _wasEnglish = appEnglish;
+    rebuildAll();
+  }
+
   late final _router = buildRouter(widget.session);
   late final _products = ProductRepository(widget.api);
   late final _transactions = TransactionRepository(widget.api, _products);
@@ -96,6 +105,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     widget.session.addListener(_onSession);
+    _display.addListener(_onDisplay);
     WidgetsBinding.instance.addObserver(this);
     if (widget.session.signedIn) _feed.load();
   }
@@ -107,6 +117,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     _feed.dispose();
     _siaran.dispose();
     _draft.dispose();
+    _display.removeListener(_onDisplay);
     _display.dispose();
     _catat.dispose();
     _router.dispose();

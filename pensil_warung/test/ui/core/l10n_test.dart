@@ -91,4 +91,20 @@ void main() {
     expect(find.text('Products'), findsOneWidget);
     expect(find.text('Log'), findsOneWidget);
   });
+
+  testWidgets('rebuildAll refreshes a const widget that only calls a format helper', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: _DayName()));
+    expect(find.text('Senin'), findsOneWidget);
+    appEnglish = true;
+    rebuildAll();
+    await tester.pump();
+    expect(find.text('Monday'), findsOneWidget);
+  });
+}
+
+class _DayName extends StatelessWidget {
+  const _DayName();
+
+  @override
+  Widget build(BuildContext context) => Text(dayNames[0]);
 }
