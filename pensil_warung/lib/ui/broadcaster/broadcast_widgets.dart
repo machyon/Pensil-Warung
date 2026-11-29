@@ -2,8 +2,17 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../domain/broadcast.dart';
 import '../core/format.dart';
+import '../core/l10n.dart';
 import '../core/theme.dart';
 import '../core/widgets/category_icon.dart';
+
+/// Tag text of a broadcast category, in the app language.
+String categoryText(BuildContext context, String category) => switch (category) {
+      'update' => context.tr('Pembaruan', 'Update'),
+      'berita' => context.tr('Berita', 'News'),
+      'tips' => context.tr('Tips', 'Tips'),
+      _ => 'Info',
+    };
 
 /// Header of the pushed broadcaster pages: bordered back button, title and a subtitle.
 class SiaranHeader extends StatelessWidget {
@@ -19,7 +28,7 @@ class SiaranHeader extends StatelessWidget {
         child: Row(children: [
           Semantics(
             button: true,
-            label: 'Kembali',
+            label: context.tr('Kembali', 'Back'),
             child: GestureDetector(
               onTap: onBack,
               child: Container(
@@ -65,7 +74,7 @@ class BroadcastRow extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(b.title, style: appText(16, weight: FontWeight.w700).copyWith(height: 22 / 16)),
                 const SizedBox(height: 4),
-                Text('${b.categoryLabel} · ${wibRelative(b.shownAt)}', style: appText(13, weight: FontWeight.w600, color: context.colors.muted)),
+                Text('${categoryText(context, b.category)} · ${wibRelative(b.shownAt)}', style: appText(13, weight: FontWeight.w600, color: context.colors.muted)),
               ]),
             ),
             if (countdown)

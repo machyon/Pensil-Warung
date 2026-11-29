@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../data/repositories/account_repository.dart';
 import '../../data/session.dart';
+import '../core/l10n.dart';
 import '../core/theme.dart';
 import '../core/widgets/buttons.dart';
 import '../core/widgets/labeled_field.dart';
@@ -43,9 +44,9 @@ class _BodyState extends State<_Body> {
     final value = _name.text.trim();
     final ok = UsernameViewModel.valid.hasMatch(value) && value != current;
     return SettingsPage(
-      title: 'Ubah username',
+      title: context.tr('Ubah username', 'Change username'),
       bottom: PrimaryButton(
-        label: 'Simpan',
+        label: context.tr('Simpan', 'Save'),
         busy: vm.running,
         onPressed: ok
             ? () async {
@@ -66,13 +67,13 @@ class _BodyState extends State<_Body> {
             ),
             const SizedBox(width: 12),
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Sekarang', style: appText(13, weight: FontWeight.w600, color: context.colors.muted)),
+              Text(context.tr('Sekarang', 'Current'), style: appText(13, weight: FontWeight.w600, color: context.colors.muted)),
               Text(current, style: appText(16, weight: FontWeight.w700)),
             ]),
           ]),
           Divider(height: 1, color: context.colors.border),
           LabeledField(
-            label: 'Username baru',
+            label: context.tr('Username baru', 'New username'),
             controller: _name,
             autofocus: true,
             error: vm.usernameError ?? vm.error,
@@ -82,7 +83,8 @@ class _BodyState extends State<_Body> {
             },
           ),
         ]),
-        const InfoNote('3 sampai 30 karakter. Huruf kecil, angka, dan garis bawah. Tanpa spasi.'),
+        InfoNote(context.tr('3 sampai 30 karakter. Huruf kecil, angka, dan garis bawah. Tanpa spasi.',
+            '3 to 30 characters. Lowercase letters, numbers, and underscores. No spaces.')),
       ],
     );
   }

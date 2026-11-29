@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../data/repositories/account_repository.dart';
 import '../../data/session.dart';
+import '../core/l10n.dart';
 import '../core/theme.dart';
 import '../core/widgets/buttons.dart';
 import '../core/widgets/labeled_field.dart';
@@ -52,9 +53,9 @@ class _BodyState extends State<_Body> {
     }
 
     return SettingsPage(
-      title: 'Ubah kata sandi',
+      title: context.tr('Ubah kata sandi', 'Change password'),
       bottom: PrimaryButton(
-        label: 'Simpan kata sandi',
+        label: context.tr('Simpan kata sandi', 'Save password'),
         busy: vm.running,
         onPressed: ok
             ? () async {
@@ -65,21 +66,22 @@ class _BodyState extends State<_Body> {
       children: [
         FormCard(children: [
           LabeledField(
-              label: 'Kata sandi sekarang', controller: _current, password: true, error: vm.currentError, onChanged: edited),
+              label: context.tr('Kata sandi sekarang', 'Current password'), controller: _current, password: true, error: vm.currentError, onChanged: edited),
           Divider(height: 1, color: context.colors.border),
-          LabeledField(label: 'Kata sandi baru', controller: _new, password: true, error: vm.newError ?? vm.error, onChanged: edited),
+          LabeledField(label: context.tr('Kata sandi baru', 'New password'), controller: _new, password: true, error: vm.newError ?? vm.error, onChanged: edited),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(color: context.colors.paper, borderRadius: BorderRadius.circular(16)),
             child: Column(children: [
-              _Check('Minimal 8 karakter', longEnough),
+              _Check(context.tr('Minimal 8 karakter', 'At least 8 characters'), longEnough),
               const SizedBox(height: 8),
-              _Check('Sama dengan kata sandi baru', same),
+              _Check(context.tr('Sama dengan kata sandi baru', 'Matches the new password'), same),
             ]),
           ),
-          LabeledField(label: 'Ulangi kata sandi baru', controller: _repeat, password: true, onChanged: edited),
+          LabeledField(label: context.tr('Ulangi kata sandi baru', 'Repeat new password'), controller: _repeat, password: true, onChanged: edited),
         ]),
-        const InfoNote('Setelah diganti, HP lain yang masuk dengan akun ini akan keluar otomatis.'),
+        InfoNote(context.tr('Setelah diganti, HP lain yang masuk dengan akun ini akan keluar otomatis.',
+            'After the change, other phones signed in to this account will be logged out automatically.')),
       ],
     );
   }

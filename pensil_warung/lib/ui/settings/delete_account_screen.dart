@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../data/repositories/account_repository.dart';
 import '../../data/repositories/product_repository.dart';
 import '../../data/session.dart';
+import '../core/l10n.dart';
 import '../core/theme.dart';
 import '../core/widgets/app_card.dart';
 import '../core/widgets/app_sheet.dart';
@@ -59,9 +60,9 @@ class _BodyState extends State<_Body> {
             const SizedBox(width: 14),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Hapus akun $username?', style: appText(22, weight: FontWeight.w800, letterSpacing: -0.4).copyWith(height: 28 / 22)),
+                Text(context.tr('Hapus akun $username?', 'Delete account $username?'), style: appText(22, weight: FontWeight.w800, letterSpacing: -0.4).copyWith(height: 28 / 22)),
                 const SizedBox(height: 4),
-                Text('Produk, histori jualan, dan laporan hilang permanen.',
+                Text(context.tr('Produk, histori jualan, dan laporan hilang permanen.', 'Products, sales history, and reports are lost permanently.'),
                     style: appText(14, color: context.colors.label).copyWith(height: 20 / 14)),
               ]),
             ),
@@ -74,16 +75,16 @@ class _BodyState extends State<_Body> {
               Icon(Icons.warning_amber_rounded, size: 20, color: context.colors.error),
               const SizedBox(width: 10),
               Expanded(
-                child: Text('Akun akan dihapus permanen, apakah anda yakin untuk menghapus?',
+                child: Text(context.tr('Akun akan dihapus permanen, apakah anda yakin untuk menghapus?', 'The account will be permanently deleted. Are you sure you want to delete it?'),
                     style: appText(13, weight: FontWeight.w600, color: context.colors.error).copyWith(height: 19 / 13)),
               ),
             ]),
           ),
           const SizedBox(height: 16),
           Row(children: [
-            Expanded(flex: 10, child: SecondaryButton(label: 'Batal', onPressed: () => Navigator.pop(context, false))),
+            Expanded(flex: 10, child: SecondaryButton(label: context.tr('Batal', 'Cancel'), onPressed: () => Navigator.pop(context, false))),
             const SizedBox(width: 12),
-            Expanded(flex: 13, child: DangerButton(label: 'Hapus permanen', onPressed: () => Navigator.pop(context, true))),
+            Expanded(flex: 13, child: DangerButton(label: context.tr('Hapus permanen', 'Delete permanently'), onPressed: () => Navigator.pop(context, true))),
           ]),
         ],
       ),
@@ -99,9 +100,9 @@ class _BodyState extends State<_Body> {
     final products = context.watch<ProductRepository>();
     final ready = vm.understood && (vm.hasPassword ? _password.text.isNotEmpty : vm.signedInAgain);
     return SettingsPage(
-      title: 'Hapus akun',
+      title: context.tr('Hapus akun', 'Delete account'),
       bottom: DangerButton(
-        label: 'Hapus akun',
+        label: context.tr('Hapus akun', 'Delete account'),
         busy: vm.running,
         onPressed: ready ? () => _confirm(vm, user.username) : null,
       ),
@@ -110,9 +111,9 @@ class _BodyState extends State<_Body> {
           padding: const EdgeInsets.symmetric(horizontal: 8),
           child: Text.rich(
             TextSpan(style: appText(15, color: context.colors.label).copyWith(height: 22 / 15), children: [
-              const TextSpan(text: 'Akun '),
+              TextSpan(text: context.tr('Akun ', 'Account ')),
               TextSpan(text: user.username, style: appText(15, weight: FontWeight.w700)),
-              const TextSpan(text: ' dan semua isinya akan dihapus permanen. Ini tidak bisa dibatalkan.'),
+              TextSpan(text: context.tr(' dan semua isinya akan dihapus permanen. Ini tidak bisa dibatalkan.', ' and everything in it will be permanently deleted. This cannot be undone.')),
             ]),
           ),
         ),
@@ -121,18 +122,22 @@ class _BodyState extends State<_Body> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-              child: Text('YANG IKUT TERHAPUS', style: appText(13, weight: FontWeight.w700, color: context.colors.muted, letterSpacing: 0.4)),
+              child: Text(context.tr('YANG IKUT TERHAPUS', 'ALSO DELETED'), style: appText(13, weight: FontWeight.w700, color: context.colors.muted, letterSpacing: 0.4)),
             ),
-            _Lost(Icons.inventory_2_outlined, 'Produk dan stok', products.loaded ? '${products.items.length} barang' : null),
-            _Lost(Icons.receipt_long_outlined, 'Histori jualan', 'Semua transaksi sejak akun dibuat'),
-            _Lost(Icons.bar_chart_rounded, 'Laporan analitik', 'Ringkasan bulanan dan terlaris'),
-            _Lost(Icons.person_outline_rounded, 'Username dan email', '${user.email} bisa dipakai daftar lagi'),
+            _Lost(Icons.inventory_2_outlined, context.tr('Produk dan stok', 'Products and stock'),
+                products.loaded ? context.tr('${products.items.length} barang', products.items.length == 1 ? '1 item' : '${products.items.length} items') : null),
+            _Lost(Icons.receipt_long_outlined, context.tr('Histori jualan', 'Sales history'),
+                context.tr('Semua transaksi sejak akun dibuat', 'All transactions since the account was created')),
+            _Lost(Icons.bar_chart_rounded, context.tr('Laporan analitik', 'Analytics reports'),
+                context.tr('Ringkasan bulanan dan terlaris', 'Monthly summaries and top sellers')),
+            _Lost(Icons.person_outline_rounded, context.tr('Username dan email', 'Username and email'),
+                context.tr('${user.email} bisa dipakai daftar lagi', '${user.email} can be used to sign up again')),
           ]),
         ),
         FormCard(children: [
           if (vm.hasPassword)
             LabeledField(
-              label: 'Kata sandi',
+              label: context.tr('Kata sandi', 'Password'),
               controller: _password,
               password: true,
               error: vm.passwordError ?? vm.error,
@@ -143,7 +148,9 @@ class _BodyState extends State<_Body> {
             )
           else ...[
             SecondaryButton(
-              label: vm.signedInAgain ? 'Sudah masuk ulang dengan Google' : 'Masuk ulang dengan Google',
+              label: vm.signedInAgain
+                  ? context.tr('Sudah masuk ulang dengan Google', 'Signed in with Google again')
+                  : context.tr('Masuk ulang dengan Google', 'Sign in with Google again'),
               busy: vm.running,
               onPressed: vm.reauth,
             ),
@@ -160,7 +167,7 @@ class _BodyState extends State<_Body> {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: Text('Saya mengerti semua data di atas hilang dan tidak bisa dikembalikan.',
+                child: Text(context.tr('Saya mengerti semua data di atas hilang dan tidak bisa dikembalikan.', 'I understand that all the data above will be lost and cannot be restored.'),
                     style: appText(14, weight: FontWeight.w600).copyWith(height: 20 / 14)),
               ),
             ]),

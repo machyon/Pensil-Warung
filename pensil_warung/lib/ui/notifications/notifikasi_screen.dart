@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../domain/broadcast.dart';
+import '../broadcaster/broadcast_widgets.dart' show categoryText;
 import '../core/format.dart';
+import '../core/l10n.dart';
 import '../core/theme.dart';
 import '../core/widgets/app_card.dart';
 import '../core/widgets/app_header.dart';
@@ -38,7 +40,12 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _Header(subtitle: feed.unreadCount > 0 ? '${feed.unreadCount} belum dibaca' : feed.items.isEmpty ? 'Belum ada' : 'Semua sudah dibaca'),
+            _Header(
+                subtitle: feed.unreadCount > 0
+                    ? context.tr('${feed.unreadCount} belum dibaca', '${feed.unreadCount} unread')
+                    : feed.items.isEmpty
+                        ? context.tr('Belum ada', 'None yet')
+                        : context.tr('Semua sudah dibaca', 'All read')),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
               child: _Filter(selectedUnread: _onlyUnread, onChanged: (v) => setState(() => _onlyUnread = v)),
@@ -54,13 +61,14 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
     if (feed.error != null && !feed.loaded) return ErrorView(error: feed.error!, onRetry: feed.load);
     if (!feed.loaded) return const Center(child: CircularProgressIndicator());
     if (feed.items.isEmpty) {
-      return const EmptyState(
+      return EmptyState(
         icon: Icons.notifications_none_rounded,
-        title: 'Belum ada notifikasi',
-        text: 'Pembaruan aplikasi, berita, dan tips dari Pensil Warung akan muncul di sini.',
+        title: context.tr('Belum ada notifikasi', 'No notifications yet'),
+        text: context.tr('Pembaruan aplikasi, berita, dan tips dari Pensil Warung akan muncul di sini.',
+            'App updates, news, and tips from Pensil Warung will appear here.'),
       );
     }
-    if (shown.isEmpty) return const EmptyState(icon: Icons.done_all_rounded, title: 'Semua sudah dibaca');
+    if (shown.isEmpty) return EmptyState(icon: Icons.done_all_rounded, title: context.tr('Semua sudah dibaca', 'All read'));
     return RefreshIndicator(
       onRefresh: feed.load,
       child: ListView.separated(
@@ -89,12 +97,12 @@ class _Header extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(4, 12, 20, 12),
         child: Row(
           children: [
-            IconButton(tooltip: 'Kembali', onPressed: () => Navigator.maybePop(context), icon: const Icon(Icons.arrow_back_rounded)),
+            IconButton(tooltip: context.tr('Kembali', 'Back'), onPressed: () => Navigator.maybePop(context), icon: const Icon(Icons.arrow_back_rounded)),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Notifikasi', style: appText(30, weight: FontWeight.w800, letterSpacing: -0.5)),
+                  Text(context.tr('Notifikasi', 'Notifications'), style: appText(30, weight: FontWeight.w800, letterSpacing: -0.5)),
                   Text(subtitle, style: appText(14, color: context.colors.muted)),
                 ],
               ),
@@ -119,7 +127,7 @@ class _Filter extends StatelessWidget {
         decoration: BoxDecoration(color: context.colors.disabled, borderRadius: BorderRadius.circular(26)),
         child: Row(
           children: [
-            for (final (label, unread) in [('Semua', false), ('Belum dibaca', true)])
+            for (final (label, unread) in [(context.tr('Semua', 'All'), false), (context.tr('Belum dibaca', 'Unread'), true)])
               Expanded(
                 child: Semantics(
                   button: true,
@@ -170,12 +178,12 @@ class _Row extends StatelessWidget {
                     Row(
                       children: [
                         Expanded(
-                          child: Text('${b.categoryLabel} · ${timeAgo(b.shownAt)}',
+                          child: Text('${categoryText(context, b.category)} · ${timeAgo(b.shownAt)}',
                               style: appText(13, weight: FontWeight.w700, color: context.colors.muted)),
                         ),
                         if (unread)
                           Semantics(
-                            label: 'Belum dibaca',
+                            label: context.tr('Belum dibaca', 'Unread'),
                             child: Container(width: 10, height: 10, decoration: BoxDecoration(color: context.colors.error, shape: BoxShape.circle)),
                           ),
                       ],
@@ -203,7 +211,7 @@ class _DetailBody extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('${b.categoryLabel} · ${timeAgo(b.shownAt)}', style: appText(13, weight: FontWeight.w700, color: context.colors.muted)),
+          Text('${categoryText(context, b.category)} · ${timeAgo(b.shownAt)}', style: appText(13, weight: FontWeight.w700, color: context.colors.muted)),
           const SizedBox(height: 4),
           Text(b.title, style: appText(20, weight: FontWeight.w800)),
           const SizedBox(height: 8),
@@ -215,7 +223,7 @@ class _DetailBody extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 12),
                 child: snap.connectionState != ConnectionState.done
                     ? const Center(child: CircularProgressIndicator())
-                    : Text(snap.hasError ? 'Isi lengkap belum bisa dimuat. Coba lagi nanti.' : snap.data ?? '',
+                    : Text(snap.hasError ? context.tr('Isi lengkap belum bisa dimuat. Coba lagi nanti.', 'The full text could not be loaded. Try again later.') : snap.data ?? '',
                         style: appText(15, color: snap.hasError ? context.colors.error : context.colors.ink).copyWith(height: 22 / 15)),
               ),
             ),
