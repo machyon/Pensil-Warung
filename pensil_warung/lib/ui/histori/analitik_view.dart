@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../data/repositories/product_repository.dart';
 import '../../domain/analytics.dart';
 import '../core/format.dart';
+import '../core/l10n.dart';
 import '../core/theme.dart';
 import '../core/widgets/product_avatar.dart';
 import 'day_tile.dart';
@@ -23,13 +24,13 @@ const topItemsDays = 7;
 
 
 /// "▲ 8% dari 1–17 Okt · 641 transaksi"; null change_pct hides the arrow part.
-String comparisonLine(MonthSummary s) {
+String comparisonLine(MonthSummary s, {bool en = false}) {
   final pct = s.previous.changePct;
   final upTo = s.throughDay.clamp(1, daysInMonth(s.previous.month));
-  final part = '${s.count} transaksi';
+  final part = txCount(s.count, en);
   if (pct == null) return part;
   final arrow = pct < 0 ? '▼' : '▲';
-  return '$arrow ${percent(pct.abs())}% dari 1–$upTo ${monthShort(s.previous.month)} · $part';
+  return '$arrow ${percent(pct.abs())}% ${en ? 'vs' : 'dari'} 1–$upTo ${monthShort(s.previous.month)} · $part';
 }
 
 /// Hari paling ramai: the best and the quietest weekday of [avg] (Monday first, 7 values).
@@ -58,16 +59,19 @@ weekdayStats(List<int> avg) {
 }
 
 /// "Top-revenue menyumbang P% penjualan, walau top-qty paling banyak terjual.", or "Name paling laris bulan ini." when they are the same item.
-String topItemsSentence(List<TopItem> top, int monthRevenue) {
+String topItemsSentence(List<TopItem> top, int monthRevenue, {bool en = false}) {
   var byRev = top.first;
   for (final i in top) {
     if (i.revenue > byRev.revenue) byRev = i;
   }
   final byQty = top.first; // the API ranks by quantity first
   if (identical(byRev, byQty) || monthRevenue == 0) {
-    return '${byQty.name} paling laris bulan ini.';
+    return en ? '${byQty.name} is the best seller this month.' : '${byQty.name} paling laris bulan ini.';
   }
-  return '${byRev.name} menyumbang ${(byRev.revenue * 100 / monthRevenue).round()}% penjualan, walau ${byQty.name} paling banyak terjual.';
+  final p = (byRev.revenue * 100 / monthRevenue).round();
+  return en
+      ? '${byRev.name} brings in $p% of sales, even though ${byQty.name} sells the most units.'
+      : '${byRev.name} menyumbang $p% penjualan, walau ${byQty.name} paling banyak terjual.';
 }
 
 /// The Analitik segment of the Histori tab. Reads the month, summary and days from [vm].
@@ -93,18 +97,18 @@ class AnalitikView extends StatelessWidget {
         children: [
           if (full) _HeroCard(vm: vm, s: s) else _PlainSummary(s: s, days: vm.days.length),
           if (!full) ...[const SizedBox(height: 12), _ProgressCard(days: vm.days.length)],
-          if (g.weekday) ...[_h2('Hari paling ramai'), _WeekdayCard(s: s, avg: s.weekdayAvg!)],
-          if (g.top) ...[_h2('Barang terlaris'), _TopItemsCard(s: s)],
+          if (g.weekday) ...[_h2(context.tr('Hari paling ramai', 'Busiest day')), _WeekdayCard(s: s, avg: s.weekdayAvg!)],
+          if (g.top) ...[_h2(context.tr('Barang terlaris', 'Top sellers')), _TopItemsCard(s: s)],
           if (!g.weekday || !g.top || !g.comparison) ...[
             const SizedBox(height: 16),
-            Padding(padding: const EdgeInsets.fromLTRB(8, 0, 8, 8), child: Text('Akan muncul nanti', style: appText(13, weight: FontWeight.w600, color: context.colors.muted))),
+            Padding(padding: const EdgeInsets.fromLTRB(8, 0, 8, 8), child: Text(context.tr('Akan muncul nanti', 'Coming later'), style: appText(13, weight: FontWeight.w600, color: context.colors.muted))),
             _LaterList(s: s, g: g),
           ],
           if (full) ...[
-            _h2('Per hari'),
+            _h2(context.tr('Per hari', 'Per day')),
             for (final d in shown) ...[DayTile(vm: vm, d: d), const SizedBox(height: 8)],
             if (!vm.showAll && vm.days.length > _firstDays)
-              TextButton(onPressed: vm.expandList, child: Text('Lihat semua ${vm.days.length} hari', style: appText(15, weight: FontWeight.w700))),
+              TextButton(onPressed: vm.expandList, child: Text(context.tr('Lihat semua ${vm.days.length} hari', 'See all ${vm.days.length} days'), style: appText(15, weight: FontWeight.w700))),
           ],
         ],
       ),
@@ -132,7 +136,7 @@ class _HeroCard extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(monthYear(int.parse(s.month.substring(0, 4)), int.parse(s.month.substring(5, 7))), style: appText(14, weight: FontWeight.w700, color: context.colors.onAccent)),
         Text(rupiah(s.revenue), style: appText(40, weight: FontWeight.w800, letterSpacing: -1, color: context.colors.onAccent)),
-        Text(comparisonLine(s), style: appText(14, weight: FontWeight.w600, color: context.colors.onAccent)),
+        Text(comparisonLine(s, en: context.isEn), style: appText(14, weight: FontWeight.w600, color: context.colors.onAccent)),
         const SizedBox(height: 14),
         SizedBox(
           height: 84,
@@ -201,7 +205,7 @@ class _PlainSummary extends StatelessWidget {
         const SizedBox(height: 2),
         Text(rupiah(s.revenue), style: appText(30, weight: FontWeight.w800, letterSpacing: -0.6)),
         const SizedBox(height: 2),
-        Text('${s.count} transaksi · $days hari tercatat', style: appText(13, color: context.colors.muted)),
+        Text(context.tr('${s.count} transaksi · $days hari tercatat', '${txCount(s.count, true)} · $days ${days == 1 ? 'day' : 'days'} logged'), style: appText(13, color: context.colors.muted)),
       ]),
     );
   }
@@ -221,9 +225,9 @@ class _WeekdayCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: _card(context),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('${st.best} biasanya paling laris', style: appText(16, weight: FontWeight.w800)),
+        Text(context.tr('${st.best} biasanya paling laris', '${st.best}s are usually the busiest'), style: appText(16, weight: FontWeight.w800)),
         const SizedBox(height: 4),
-        Text('Rata-rata ${rupiah(st.mean)}. Paling sepi hari ${st.worst}, ${rupiah(st.worstValue)}.', style: appText(14, color: context.colors.label).copyWith(height: 20 / 14)),
+        Text(context.tr('Rata-rata ${rupiah(st.mean)}. Paling sepi hari ${st.worst}, ${rupiah(st.worstValue)}.', 'Average ${rupiah(st.mean)}. Quietest on ${st.worst}s, ${rupiah(st.worstValue)}.'), style: appText(14, color: context.colors.label).copyWith(height: 20 / 14)),
         const SizedBox(height: 12),
         SizedBox(
           height: 118,
@@ -249,7 +253,7 @@ class _WeekdayCard extends StatelessWidget {
           ]),
         ),
         const SizedBox(height: 12),
-        Text('Rata-rata dari ${s.throughDay} hari di $mon. Hari dihitung dalam WIB.', style: appText(13, color: context.colors.muted)),
+        Text(context.tr('Rata-rata dari ${s.throughDay} hari di $mon. Hari dihitung dalam WIB.', 'Average over ${s.throughDay} ${s.throughDay == 1 ? 'day' : 'days'} in $mon. Days are counted in WIB.'), style: appText(13, color: context.colors.muted)),
       ]),
     );
   }
@@ -263,7 +267,7 @@ class _StokPill extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(color: context.colors.chip, borderRadius: BorderRadius.circular(12)),
-        child: Text('Stok $stock', style: appText(13, weight: FontWeight.w700, color: context.colors.label)),
+        child: Text(context.tr('Stok $stock', 'Stock $stock'), style: appText(13, weight: FontWeight.w700, color: context.colors.label)),
       );
 }
 
@@ -284,7 +288,7 @@ class _TopItemsCard extends StatelessWidget {
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Padding(padding: EdgeInsets.only(top: 1), child: Icon(Icons.info_outline_rounded, size: 18, color: context.colors.label)),
             const SizedBox(width: 8),
-            Expanded(child: Text(topItemsSentence(s.topItems, s.revenue), style: appText(14, color: context.colors.label).copyWith(height: 20 / 14))),
+            Expanded(child: Text(topItemsSentence(s.topItems, s.revenue, en: context.isEn), style: appText(14, color: context.colors.label).copyWith(height: 20 / 14))),
           ]),
         ),
         for (final i in top)
@@ -297,7 +301,7 @@ class _TopItemsCard extends StatelessWidget {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(i.name, style: appText(15, weight: FontWeight.w700)),
-                  Text('${i.qty} terjual · ${rupiah(i.revenue)}', style: appText(13, color: context.colors.muted)),
+                  Text(context.tr('${i.qty} terjual · ${rupiah(i.revenue)}', '${i.qty} sold · ${rupiah(i.revenue)}'), style: appText(13, color: context.colors.muted)),
                 ]),
               ),
               if (i.stock != null) _StokPill(i.stock!),
@@ -310,7 +314,7 @@ class _TopItemsCard extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 0, 12, 0),
             decoration: BoxDecoration(border: Border(top: BorderSide(color: context.colors.border))),
             child: Row(children: [
-              Expanded(child: Text('Lihat semua barang', style: appText(15, weight: FontWeight.w700))),
+              Expanded(child: Text(context.tr('Lihat semua barang', 'See all items'), style: appText(15, weight: FontWeight.w700))),
               Icon(Icons.chevron_right_rounded, size: 20, color: context.colors.muted),
             ]),
           ),
@@ -341,9 +345,9 @@ class _ProgressCard extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Laporan lengkap sedang disiapkan', style: appText(17, weight: FontWeight.w800)),
+              Text(context.tr('Laporan lengkap sedang disiapkan', 'The full report is being prepared'), style: appText(17, weight: FontWeight.w800)),
               const SizedBox(height: 2),
-              Text('Butuh $fullReportDays hari jualan supaya polanya akurat', style: appText(13, color: context.colors.muted)),
+              Text(context.tr('Butuh $fullReportDays hari jualan supaya polanya akurat', 'Needs $fullReportDays days of sales for accurate patterns'), style: appText(13, color: context.colors.muted)),
             ]),
           ),
         ]),
@@ -353,7 +357,7 @@ class _ProgressCard extends StatelessWidget {
           child: LinearProgressIndicator(value: (days / fullReportDays).clamp(0, 1), minHeight: 10, backgroundColor: context.colors.chip, color: context.colors.accent),
         ),
         const SizedBox(height: 6),
-        Text('$days dari $fullReportDays hari · ${fullReportDays - days} hari lagi', style: appText(13, weight: FontWeight.w700)),
+        Text(context.tr('$days dari $fullReportDays hari · ${fullReportDays - days} hari lagi', '$days of $fullReportDays days · ${fullReportDays - days} ${fullReportDays - days == 1 ? 'day' : 'days'} to go'), style: appText(13, weight: FontWeight.w700)),
       ]),
     );
   }
@@ -369,9 +373,9 @@ class _LaterList extends StatelessWidget {
   Widget build(BuildContext context) {
     final next = monthNames[int.parse(s.month.substring(5, 7)) % 12];
     final rows = <(Widget, String, String)>[
-      if (!g.weekday) (const _MiniBars(), 'Hari paling ramai', 'Setelah $fullReportDays hari'),
-      if (!g.comparison) (Icon(Icons.trending_up_rounded, size: 24, color: context.colors.faint), 'Dibanding bulan lalu', 'Mulai $next'),
-      if (!g.top) (Icon(Icons.star_outline_rounded, size: 24, color: context.colors.faint), 'Barang terlaris', 'Setelah $topItemsDays hari'),
+      if (!g.weekday) (const _MiniBars(), context.tr('Hari paling ramai', 'Busiest day'), context.tr('Setelah $fullReportDays hari', 'After $fullReportDays days')),
+      if (!g.comparison) (Icon(Icons.trending_up_rounded, size: 24, color: context.colors.faint), context.tr('Dibanding bulan lalu', 'Compared with last month'), context.tr('Mulai $next', 'Starts in $next')),
+      if (!g.top) (Icon(Icons.star_outline_rounded, size: 24, color: context.colors.faint), context.tr('Barang terlaris', 'Top sellers'), context.tr('Setelah $topItemsDays hari', 'After $topItemsDays days')),
     ];
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 4),

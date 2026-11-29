@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../domain/analytics.dart';
 import '../core/format.dart';
+import '../core/l10n.dart';
 import '../core/theme.dart';
 import '../core/widgets/day_card.dart';
 import '../core/widgets/error_view.dart';
@@ -18,8 +19,8 @@ class DayTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final items = vm.dayItems[d.day];
     return DayCard(
-      title: d.day == HistoriViewModel.today ? 'Hari ini' : dayShort(d.day),
-      subtitle: '${d.count} transaksi',
+      title: d.day == HistoriViewModel.today ? context.tr('Hari ini', 'Today') : dayShort(d.day),
+      subtitle: txCount(d.count, context.isEn),
       trailing: rupiah(d.revenue),
       expanded: vm.expanded == d.day,
       onToggle: () => vm.toggle(d.day),
@@ -29,18 +30,18 @@ class DayTile extends StatelessWidget {
         else if (items == null)
           const Padding(padding: EdgeInsets.all(8), child: Center(child: CircularProgressIndicator()))
         else ...[
-          Align(alignment: Alignment.centerLeft, child: Text('Barang terjual', style: appText(13, weight: FontWeight.w700, color: context.colors.muted))),
-          for (final i in items.items) _row(context, i.name, '${i.qty} terjual', rupiah(i.revenue)),
-          if (items.other > 0) _row(context, 'Barang lain', null, rupiah(items.other)),
+          Align(alignment: Alignment.centerLeft, child: Text(context.tr('Barang terjual', 'Items sold'), style: appText(13, weight: FontWeight.w700, color: context.colors.muted))),
+          for (final i in items.items) _row(context, i.name, context.tr('${i.qty} terjual', '${i.qty} sold'), rupiah(i.revenue)),
+          if (items.other > 0) _row(context, context.tr('Barang lain', 'Other items'), null, rupiah(items.other)),
           const Divider(height: 24),
           Row(children: [
-            Expanded(child: Text('Total', style: appText(15, weight: FontWeight.w800))),
+            Expanded(child: Text(context.tr('Total', 'Total'), style: appText(15, weight: FontWeight.w800))),
             Text(rupiah(items.total), style: appText(16, weight: FontWeight.w800)),
           ]),
           const SizedBox(height: 8),
           TextButton(
             onPressed: () => context.push('/hari/${d.day}'),
-            child: Text('Lihat ${d.count} transaksi', style: appText(15, weight: FontWeight.w700)),
+            child: Text(context.tr('Lihat ${d.count} transaksi', 'View ${txCount(d.count, true)}'), style: appText(15, weight: FontWeight.w700)),
           ),
         ],
       ],

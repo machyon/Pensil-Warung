@@ -9,6 +9,9 @@ import '../core/format.dart';
 int monthIndex(String m) => int.parse(m.substring(0, 4)) * 12 + int.parse(m.substring(5, 7)) - 1;
 String monthKey(int i) => '${i ~/ 12}-${two(i % 12 + 1)}';
 
+/// `38 transaksi` / `38 transactions` (`1 transaction`).
+String txCount(int n, bool en) => en ? '$n ${n == 1 ? 'transaction' : 'transactions'}' : '$n transaksi';
+
 class HistoriViewModel extends ChangeNotifier {
   HistoriViewModel(this._repo, this._tx) {
     _tx.addListener(load);

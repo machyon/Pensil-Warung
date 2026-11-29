@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../data/repositories/analytics_repository.dart';
 import '../../data/repositories/product_repository.dart';
 import '../core/format.dart';
+import '../core/l10n.dart';
 import '../core/theme.dart';
 import '../core/widgets/app_header.dart';
 import '../core/widgets/error_view.dart';
@@ -16,7 +17,7 @@ import 'histori_view_model.dart';
 List<Color> _segmentColors(AppColors c) => [c.segment1, c.segment2, c.segment3, c.segment4, c.segment5, c.segment6];
 
 /// 4.0 -> `4,0`: the legend always shows one decimal.
-String _pct1(double p) => p.toStringAsFixed(1).replaceFirst('.', ',');
+String _pct1(double p) => p.toStringAsFixed(1).replaceFirst('.', appEnglish ? '.' : ',');
 
 /// [09] "Barang terjual" for [month] (`YYYY-MM`).
 class BarangScreen extends StatelessWidget {
@@ -59,7 +60,7 @@ class _Body extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text('Barang terjual', style: appText(30, weight: FontWeight.w800, letterSpacing: -0.5)),
+                          Text(context.tr('Barang terjual', 'Items sold'), style: appText(30, weight: FontWeight.w800, letterSpacing: -0.5)),
                           Text('${monthYear(int.parse(month.substring(0, 4)), int.parse(month.substring(5, 7)))} · 1–$upTo ${mon.substring(0, 3)}', style: appText(14, color: context.colors.muted)),
                         ]),
                       ),
@@ -68,14 +69,14 @@ class _Body extends StatelessWidget {
                         padding: const EdgeInsets.all(16),
                         decoration: _card(context),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text('Terjual', style: appText(13, weight: FontWeight.w600, color: context.colors.muted)),
+                          Text(context.tr('Terjual', 'Sold'), style: appText(13, weight: FontWeight.w600, color: context.colors.muted)),
                           Text(groupedDigits(d.totalQty), style: appText(26, weight: FontWeight.w800, letterSpacing: -0.5)),
-                          Text('Pendapatan ${rupiah(d.revenue)}', style: appText(13, color: context.colors.muted)),
+                          Text(context.tr('Pendapatan ${rupiah(d.revenue)}', 'Revenue ${rupiah(d.revenue)}'), style: appText(13, color: context.colors.muted)),
                           if (vm.segments.isNotEmpty) ...[
                             const SizedBox(height: 16),
                             Row(children: [
                               Semantics(
-                                label: 'Diagram lingkaran bagian barang terjual: ${vm.segments.map((s) => '${s.label} ${_pct1(s.pct)}%').join(', ')}',
+                                label: '${context.tr('Diagram lingkaran bagian barang terjual', 'Pie chart of items sold')}: ${vm.segments.map((s) => '${s.label} ${_pct1(s.pct)}%').join(', ')}',
                                 child: CustomPaint(size: const Size.square(132), painter: _PiePainter([for (final s in vm.segments) s.pct], _segmentColors(context.colors), context.colors.surface)),
                               ),
                               const SizedBox(width: 20),
@@ -110,22 +111,22 @@ class _Body extends StatelessWidget {
                               onChanged: vm.search,
                               textInputAction: TextInputAction.search,
                               style: appText(16),
-                              decoration: InputDecoration(border: InputBorder.none, isCollapsed: true, hintText: 'Cari barang', hintStyle: appText(16, color: context.colors.faint)),
+                              decoration: InputDecoration(border: InputBorder.none, isCollapsed: true, hintText: context.tr('Cari barang', 'Search items'), hintStyle: appText(16, color: context.colors.faint)),
                             ),
                           ),
                         ]),
                       ),
                       Padding(
                         padding: const EdgeInsets.fromLTRB(8, 16, 8, 12),
-                        child: Text('${d.items.length} barang terjual · % dari ${groupedDigits(d.totalQty)} terjual', style: appText(13, weight: FontWeight.w600, color: context.colors.muted)),
+                        child: Text(context.tr('${d.items.length} barang terjual · % dari ${groupedDigits(d.totalQty)} terjual', '${d.items.length} ${d.items.length == 1 ? 'item' : 'items'} sold · % of ${groupedDigits(d.totalQty)} sold'), style: appText(13, weight: FontWeight.w600, color: context.colors.muted)),
                       ),
                       if (d.items.isEmpty && d.unsold.isEmpty)
-                        Padding(padding: const EdgeInsets.all(24), child: Center(child: Text('Tidak ada barang yang cocok.', style: appText(15, color: context.colors.muted)))),
+                        Padding(padding: const EdgeInsets.all(24), child: Center(child: Text(context.tr('Tidak ada barang yang cocok.', 'No matching items.'), style: appText(15, color: context.colors.muted)))),
                       if (d.items.isNotEmpty)
-                        _list(context, [for (final i in d.items) _row(context, i.item.name, photo(i.item.productId), '${_pct1(i.sharePct)}% · ${rupiah(i.item.revenue)}', '${i.item.qty} terjual', i.item.stock)]),
+                        _list(context, [for (final i in d.items) _row(context, i.item.name, photo(i.item.productId), '${_pct1(i.sharePct)}% · ${rupiah(i.item.revenue)}', context.tr('${i.item.qty} terjual', '${i.item.qty} sold'), i.item.stock)]),
                       if (d.unsold.isNotEmpty) ...[
-                        Padding(padding: const EdgeInsets.fromLTRB(8, 24, 8, 12), child: Text('Belum terjual bulan ini', style: appText(17, weight: FontWeight.w800))),
-                        _list(context, [for (final u in d.unsold) _row(context, u.name, photo(u.id), '0,0% · Rp0', '0 terjual', u.stock)]),
+                        Padding(padding: const EdgeInsets.fromLTRB(8, 24, 8, 12), child: Text(context.tr('Belum terjual bulan ini', 'Not sold this month'), style: appText(17, weight: FontWeight.w800))),
+                        _list(context, [for (final u in d.unsold) _row(context, u.name, photo(u.id), '${_pct1(0)}% · Rp0', context.tr('0 terjual', '0 sold'), u.stock)]),
                       ],
                     ],
                   ),
@@ -157,7 +158,7 @@ class _Body extends StatelessWidget {
           ),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text(qty, style: appText(16, weight: FontWeight.w800)),
-            if (stock != null) Text('Stok $stock', style: appText(12, weight: FontWeight.w600, color: context.colors.muted)),
+            if (stock != null) Text(context.tr('Stok $stock', 'Stock $stock'), style: appText(12, weight: FontWeight.w600, color: context.colors.muted)),
           ]),
         ]),
       );
