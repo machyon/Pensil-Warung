@@ -2,6 +2,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/l10n.dart';
 import '../core/theme.dart';
 
 /// Back arrow (to Landing) on the auth screens, optionally with logo + wordmark.
@@ -16,7 +17,7 @@ class AuthBackHeader extends StatelessWidget {
       height: 64,
       child: Row(children: [
         IconButton(
-          tooltip: 'Kembali',
+          tooltip: context.tr('Kembali', 'Back'),
           icon: const Icon(Icons.arrow_back_rounded, size: 26),
           onPressed: () => context.canPop() ? context.pop() : context.go('/welcome'),
         ),
@@ -41,7 +42,7 @@ class OrDivider extends StatelessWidget {
       line,
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: Text('atau', style: appText(14, weight: FontWeight.w600, color: context.colors.muted)),
+        child: Text(context.tr('atau', 'or'), style: appText(14, weight: FontWeight.w600, color: context.colors.muted)),
       ),
       line,
     ]);

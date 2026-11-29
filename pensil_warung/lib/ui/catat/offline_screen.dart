@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/l10n.dart';
 import '../core/theme.dart';
 import '../core/widgets/buttons.dart';
 import 'catat_view_model.dart';
@@ -31,7 +32,11 @@ class _OfflineScreenState extends State<OfflineScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const tips = ['Nyalakan data seluler atau Wi-Fi', 'Matikan mode pesawat', 'Pindah ke tempat dengan sinyal lebih kuat'];
+    final tips = [
+      context.tr('Nyalakan data seluler atau Wi-Fi', 'Turn on mobile data or Wi-Fi'),
+      context.tr('Matikan mode pesawat', 'Turn off airplane mode'),
+      context.tr('Pindah ke tempat dengan sinyal lebih kuat', 'Move somewhere with a stronger signal'),
+    ];
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -42,7 +47,7 @@ class _OfflineScreenState extends State<OfflineScreen> {
               Align(
                 alignment: Alignment.centerLeft,
                 child: IconButton(
-                  tooltip: 'Kembali',
+                  tooltip: context.tr('Kembali', 'Back'),
                   onPressed: () => Navigator.pop(context),
                   icon: const Icon(Icons.arrow_back_rounded),
                 ),
@@ -57,9 +62,9 @@ class _OfflineScreenState extends State<OfflineScreen> {
                 ),
               ),
               const SizedBox(height: 20),
-              Text('Tidak ada internet', textAlign: TextAlign.center, style: appText(26, weight: FontWeight.w800, letterSpacing: -0.5)),
+              Text(context.tr('Tidak ada internet', 'No internet'), textAlign: TextAlign.center, style: appText(26, weight: FontWeight.w800, letterSpacing: -0.5)),
               const SizedBox(height: 8),
-              Text('Tulisanmu di Catat masih ada. Sambungkan internet lalu coba lagi.',
+              Text(context.tr('Tulisanmu di Catat masih ada. Sambungkan internet lalu coba lagi.', 'Your text in Log is still there. Connect to the internet and try again.'),
                   textAlign: TextAlign.center, style: appText(16, color: context.colors.muted)),
               const SizedBox(height: 24),
               for (var i = 0; i < tips.length; i++)
@@ -78,7 +83,7 @@ class _OfflineScreenState extends State<OfflineScreen> {
                   ]),
                 ),
               const Spacer(),
-              PrimaryButton(label: 'Coba lagi', busy: _busy, onPressed: _retry),
+              PrimaryButton(label: context.tr('Coba lagi', 'Try again'), busy: _busy, onPressed: _retry),
             ],
           ),
         ),

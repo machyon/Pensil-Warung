@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'ui/core/l10n.dart';
 import 'ui/core/theme.dart';
 
 /// Splash "00c" from the Design canvas. Pure look; `SplashGate` decides when to leave.
@@ -81,7 +82,7 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
     return Scaffold(
       backgroundColor: context.colors.paper,
       body: Semantics(
-        label: 'Pensil Warung sedang dimuat',
+        label: context.tr('Pensil Warung sedang dimuat', 'Pensil Warung is loading'),
         liveRegion: true,
         child: Center(
           child: Column(
