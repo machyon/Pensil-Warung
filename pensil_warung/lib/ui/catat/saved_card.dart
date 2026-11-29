@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/format.dart';
+import '../core/l10n.dart';
 import '../core/theme.dart';
 import '../core/widgets/app_card.dart';
 import 'catat_view_model.dart';
@@ -33,8 +34,8 @@ class SavedCardView extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('Baru saja disimpan', style: appText(16, weight: FontWeight.w800)),
-                    Text('${wibTime(tx.occurredAt)} · ${tx.items.length} barang',
+                    Text(context.tr('Baru saja disimpan', 'Just saved'), style: appText(16, weight: FontWeight.w800)),
+                    Text('${wibTime(tx.occurredAt)} · ${tx.items.length} ${context.tr('barang', 'items')}',
                         style: appText(13, color: context.colors.muted)),
                   ]),
                 ),
@@ -52,7 +53,7 @@ class SavedCardView extends StatelessWidget {
                   width: double.infinity,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Text('Lihat atau ubah', style: appText(14, weight: FontWeight.w700)),
+                    child: Text(context.tr('Lihat atau ubah', 'View or edit'), style: appText(14, weight: FontWeight.w700)),
                   ),
                 ),
               ),
@@ -62,7 +63,9 @@ class SavedCardView extends StatelessWidget {
         if (today != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(8, 12, 8, 0),
-            child: Text('Hari ini: ${today.count} transaksi · ${rupiah(today.revenue)}',
+            child: Text(
+                context.tr('Hari ini: ${today.count} transaksi · ${rupiah(today.revenue)}',
+                    'Today: ${today.count} transactions · ${rupiah(today.revenue)}'),
                 style: appText(14, weight: FontWeight.w600, color: context.colors.muted)),
           ),
       ],

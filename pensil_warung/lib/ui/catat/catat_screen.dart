@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../../data/repositories/product_repository.dart';
 import '../core/format.dart';
+import '../core/l10n.dart';
 import '../core/theme.dart';
 import '../core/widgets/app_header.dart';
 import '../core/widgets/app_card.dart';
@@ -59,7 +60,7 @@ class _CatatScreenState extends State<CatatScreen> {
       case SaveOutcome.saved:
         _afterSave(messenger, vm);
       case SaveOutcome.linesInvalid:
-        messenger.showSnackBar(const SnackBar(content: Text('Ada baris yang perlu dibetulkan.')));
+        messenger.showSnackBar(SnackBar(content: Text(context.tr('Ada baris yang perlu dibetulkan.', 'Some lines need fixing.'))));
       case SaveOutcome.offline:
         break; // the user backed out of the offline screen; the text stays
       case SaveOutcome.failed:
@@ -72,13 +73,13 @@ class _CatatScreenState extends State<CatatScreen> {
     messenger.hideCurrentSnackBar();
     final s = vm.saved;
     if (s == null) {
-      messenger.showSnackBar(const SnackBar(content: Text('Tersimpan')));
+      messenger.showSnackBar(SnackBar(content: Text(context.tr('Tersimpan', 'Saved'))));
     } else if (s.undoable) {
       messenger.showSnackBar(SnackBar(
-        content: Text('Tersimpan · ${rupiah(s.tx.total)}'),
+        content: Text('${context.tr('Tersimpan', 'Saved')} · ${rupiah(s.tx.total)}'),
         duration: const Duration(seconds: 8),
         action: SnackBarAction(
-          label: 'Urungkan',
+          label: context.tr('Urungkan', 'Undo'),
           onPressed: () async {
             final err = await vm.undo();
             if (err != null) messenger.showSnackBar(SnackBar(content: Text(err)));
@@ -86,11 +87,12 @@ class _CatatScreenState extends State<CatatScreen> {
         ),
       ));
     } else {
-      messenger.showSnackBar(const SnackBar(content: Text('Tersimpan')));
+      messenger.showSnackBar(SnackBar(content: Text(context.tr('Tersimpan', 'Saved'))));
     }
     if (vm.failedPhotos > 0) {
       messenger.showSnackBar(SnackBar(
-          content: Text('${vm.failedPhotos} foto belum terunggah. Coba lagi dari halaman barangnya.')));
+          content: Text(context.tr('${vm.failedPhotos} foto belum terunggah. Coba lagi dari halaman barangnya.',
+              '${vm.failedPhotos} photos were not uploaded. Try again from the item page.'))));
     }
   }
 
@@ -108,7 +110,7 @@ class _CatatScreenState extends State<CatatScreen> {
     return SafeArea(
       child: Column(
         children: [
-          AppHeader(title: 'Catat', subtitle: wibDateShort(DateTime.now()), avatar: true, hasUnread: context.select<NotificationFeed, bool>((f) => f.hasUnread), onBell: () => context.push('/notifikasi')),
+          AppHeader(title: context.tr('Catat', 'Log'), subtitle: wibDateShort(DateTime.now()), avatar: true, hasUnread: context.select<NotificationFeed, bool>((f) => f.hasUnread), onBell: () => context.push('/notifikasi')),
           Expanded(
             child: ListView(
               controller: null,
@@ -121,8 +123,10 @@ class _CatatScreenState extends State<CatatScreen> {
                   scroll: vm.scroll,
                   enabled: vm.boxEnabled,
                   hint: vm.noProducts
-                      ? vm.commandMode ? 'buat produk nama harga 2000 stok 30' : 'Tambah barang dulu supaya bisa dicatat'
-                      : 'Tulis jualan di sini',
+                      ? vm.commandMode
+                          ? 'buat produk nama harga 2000 stok 30'
+                          : context.tr('Tambah barang dulu supaya bisa dicatat', 'Add an item first so you can log sales')
+                      : context.tr('Tulis jualan di sini', 'Write your sales here'),
                 ),
                 if (vm.noProducts && !vm.commandMode) ...[
                   const SizedBox(height: 40),
@@ -133,7 +137,7 @@ class _CatatScreenState extends State<CatatScreen> {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     child: Text.rich(TextSpan(style: appText(14, color: context.colors.label), children: [
-                      const TextSpan(text: 'Satu barang per baris: '),
+                      TextSpan(text: context.tr('Satu barang per baris: ', 'One item per line: ')),
                       TextSpan(text: 'buat produk nama harga 2000 stok 30', style: monoText(13)),
                     ])),
                   ),
@@ -172,7 +176,11 @@ class _Bar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final newOnly = vm.lint.saleCount == 0 && vm.summary.newProducts.isNotEmpty;
-    final label = newOnly ? 'Barang baru' : vm.hasText ? 'Total jualan' : 'Total';
+    final label = newOnly
+        ? context.tr('Barang baru', 'New items')
+        : vm.hasText
+            ? context.tr('Total jualan', 'Sales total')
+            : 'Total';
     final value = newOnly ? '${vm.summary.newProducts.length}' : rupiah(vm.lint.total);
     return Container(
       padding: const EdgeInsets.fromLTRB(24, 14, 16, 14),
@@ -184,7 +192,7 @@ class _Bar extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (vm.lint.errors > 0)
-                  Text('Betulkan ${vm.lint.errors} baris dulu', style: appText(16, weight: FontWeight.w800, color: context.colors.error))
+                  Text(context.tr('Betulkan ${vm.lint.errors} baris dulu', 'Fix ${vm.lint.errors} ${vm.lint.errors == 1 ? 'line' : 'lines'} first'), style: appText(16, weight: FontWeight.w800, color: context.colors.error))
                 else ...[
                   Text(label, style: appText(13, weight: FontWeight.w600, color: context.colors.muted)),
                   Text(value, style: appText(26, weight: FontWeight.w800, letterSpacing: -0.5)),
@@ -192,7 +200,7 @@ class _Bar extends StatelessWidget {
               ],
             ),
           ),
-          SizedBox(width: 140, child: PrimaryButton(label: 'Simpan', onPressed: vm.lint.canSave ? onSave : null, busy: vm.running)),
+          SizedBox(width: 140, child: PrimaryButton(label: context.tr('Simpan', 'Save'), onPressed: vm.lint.canSave ? onSave : null, busy: vm.running)),
         ],
       ),
     );
@@ -208,14 +216,16 @@ class _NoProducts extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('Belum ada barang', style: appText(20, weight: FontWeight.w800)),
+        Text(context.tr('Belum ada barang', 'No items yet'), style: appText(20, weight: FontWeight.w800)),
         const SizedBox(height: 6),
-        Text('Catat hanya mengenali barang yang sudah terdaftar. Cukup isi nama, harga, dan stok. Satu barang sudah bisa.',
+        Text(
+            context.tr('Catat hanya mengenali barang yang sudah terdaftar. Cukup isi nama, harga, dan stok. Satu barang sudah bisa.',
+                'Log only recognizes items that are already registered. Just fill in a name, price, and stock. One item is enough.'),
             style: appText(15, color: context.colors.muted)),
         const SizedBox(height: 16),
-        PrimaryButton(label: 'Tambah barang', onPressed: onAdd),
+        PrimaryButton(label: context.tr('Tambah barang', 'Add item'), onPressed: onAdd),
         const SizedBox(height: 10),
-        SecondaryButton(label: 'Ketik perintah', onPressed: onCommand),
+        SecondaryButton(label: context.tr('Ketik perintah', 'Type a command'), onPressed: onCommand),
       ]),
     );
   }
@@ -232,7 +242,7 @@ class _PhotoButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return IconButton(
-      tooltip: 'Foto $name',
+      tooltip: context.tr('Foto $name', 'Photo $name'),
       onPressed: () async {
         final pick = await pickProductPhoto(context, name: name, hasPhoto: bytes != null);
         if (pick != null) vm.setPhoto(name, pick.remove ? null : pick.bytes);

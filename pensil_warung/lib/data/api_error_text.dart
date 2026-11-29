@@ -36,6 +36,9 @@ const _en = {
   'internal': 'Something went wrong on our side. Try again.',
 };
 
+/// English text for an error [code], or [fallback] (the server's message) when the code is unmapped.
+String errorCodeText(String? code, String fallback) => _en[code] ?? fallback;
+
 /// The text to show for a failed call. Indonesian is the server's own message; English is
 /// mapped by `code`. A network failure has no code, so it has a line in both languages.
 String errorText(Object e, {required bool en}) {
@@ -44,7 +47,7 @@ String errorText(Object e, {required bool en}) {
     // Two codes carry a second message (see docs/api.md), told apart by the Indonesian text.
     if (e.code == 'invalid_credentials' && e.message.contains('saat ini')) return 'Current password is wrong.';
     if (e.code == 'unauthorized' && e.message.contains('Google')) return 'Invalid Google token.';
-    return _en[e.code] ?? e.message;
+    return errorCodeText(e.code, e.message);
   }
   return en ? 'No connection. Try again.' : 'Tidak ada koneksi. Coba lagi.';
 }

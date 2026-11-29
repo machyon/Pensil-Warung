@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/l10n.dart';
 import '../core/theme.dart';
 
 const editorMin = 168.0, editorMax = 480.0, lineHeight = 32.0;
@@ -48,7 +49,7 @@ class CatatEditor extends StatefulWidget {
     required this.errorLines,
     required this.scroll,
     this.enabled = true,
-    this.hint = 'Tulis jualan di sini',
+    this.hint = '',
     this.focusNode,
   });
 
@@ -144,7 +145,7 @@ class CatatEditorState extends State<CatatEditor> {
                             decoration: InputDecoration(
                               isCollapsed: true,
                               border: InputBorder.none,
-                              hintText: widget.hint,
+                              hintText: widget.hint.isEmpty ? context.tr('Tulis jualan di sini', 'Write your sales here') : widget.hint,
                               hintMaxLines: 3,
                               hintStyle: monoText(17, color: context.colors.faint),
                             ),
@@ -164,7 +165,7 @@ class CatatEditorState extends State<CatatEditor> {
           bottom: -22,
           child: Center(
             child: Semantics(
-              label: 'Ubah tinggi kotak catatan',
+              label: context.tr('Ubah tinggi kotak catatan', 'Resize the notes box'),
               child: Focus(
                onKeyEvent: (_, e) {
                  if (e is! KeyUpEvent && (e.logicalKey == LogicalKeyboardKey.arrowDown || e.logicalKey == LogicalKeyboardKey.arrowUp)) {
