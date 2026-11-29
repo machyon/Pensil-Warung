@@ -9,7 +9,7 @@
 | Backend faults | Log every failed request with its `x-request-id`. A backend fault goes into `docs/app_plan/backend_issues.md`, and the user is told. App branches never edit `backend/` |
 | Google sign-in | In v1, and it's **tested first** (branch 02, commit 1) so the user can sort out OAuth setup early. Client id comes from `pensil_warung/.env` |
 | Offline | No offline queue (the backend has no support). [30] `TanpaInternet` is built with only "Coba lagi" and new copy. [31] `CatatOffline` is dropped. Catat text stays in the box (in memory) when a save fails |
-| Theme | Text size (Kecil/Sedang/Besar) works through a `TextScaler`. The Tema row stays and saves the choice on the phone, but the app stays light until a dark design exists |
+| Theme | Text size (Kecil/Sedang/Besar) works through a `TextScaler`. Tema works since branch 13 (see "Dark mode and English") |
 | Day list | A new screen, not in the design: one day's transactions (GET `/transactions?date=`), opened from "Lihat N transaksi" and from [13] `PilihTanggal`. A row opens [15] `TransaksiDetail` |
 | Confirm sheet | [12] `CatatKonfirmasi` appears only when the batch has a command line (create, set price, restock, adjust down, delete). A sales-only Simpan saves straight away and shows [14] `CatatTersimpan` |
 | Command grammar | The API grammar (`docs/api.md`, "Command grammar"). The design's `baru …`, `harga …` and `buang …` are placeholders: their hint and example text is rewritten to `buat produk kerupuk harga 2000 stok 30`, `ubah harga …` and `hapus stok … alasan …` |
@@ -39,6 +39,25 @@ These fill gaps the design leaves open. They were not asked about one by one.
 | App id | `com.machyons.pensil_warung`, already set in `android/app/build.gradle.kts`. Don't change it |
 | Launcher icon | The design's logo, `assets/images/logo_pensil_warung.svg` (branch 12) |
 | Production API URL | Not decided. The app must work with any https base URL given through `API_BASE_URL`: no hard-coded host, cleartext only in debug, and every URL (including photo URLs) taken from the API or the base URL |
+
+## Dark mode and English (agreed 2026-11-29)
+Designs: dark https://claude.ai/artifact/H4TRzDsf6y5dKrcCKXmzrc, English (the dark screens with English copy) https://claude.ai/artifact/NvHfgzspGLCZmVHmgrKait. Branches 13 and 14a–14e.
+
+| Topic | Decision |
+|---|---|
+| Tema | Terang / Gelap / Ikuti HP → `ThemeMode.light/dark/system`. Dark palette "Hi-Fi Dark A" (bg `#11100F`, card `#1C1C1A`, text `#EAE9E7`, yellow `#EEC14E`). Layout is identical to light |
+| Language switch | A new "Bahasa" row in Tampilan, under Tema: Indonesia / English / Ikuti HP. Default Indonesia. Saved in prefs |
+| Catat grammar | Indonesian command words in both languages. English hints explain them in English with the Indonesian command (`buat produk kerupuk harga 2000 stok 30`). The English canvas's `new` / `price` / `discard` are placeholders |
+| API errors | English is mapped on the client per error `code`. Unknown codes show the server's Indonesian message. No backend change |
+| Money | `Rp30.000` grouping in both languages (as the English design shows). Compact money is English-style in English (`887k`, `1.2M`) |
+| Split | Branch 13 (foundation) first, then 14a–14e in parallel worktrees, one per feature area, each doing both dark and English |
+
+### Planner's calls
+| Topic | Call |
+|---|---|
+| Strings | No ARB / gen-l10n: `context.tr('Indonesian', 'English')` inline. With only two languages and five parallel branches, one shared ARB file would conflict on every merge |
+| `flutter_localizations` | Added (SDK, no pub package), so Material's own widgets (date picker, license page) follow the language |
+| Dropped screens | `Gelap_VerifikasiEmail` and `Gelap_CatatOffline` stay dropped, as in light |
 
 ## Open questions
 - Production API URL (Render), needed only at release.

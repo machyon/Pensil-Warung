@@ -58,6 +58,11 @@ Colours: ink `#1B1B19`, paper `#F3F2F1`, surface `#FFFFFF`, border `#E3E3E1`, fi
 Type: Plus Jakarta Sans (400–800) for UI, Roboto Mono for the Catat box, via `google_fonts` (already in use by `splash_screen.dart`). Titles 30/800/-0.5, money hero 26–30/800.
 Sizes: the design is 412 × 915. Touch targets ≥ 44 px.
 
+## Theme and language (branch 13 onward)
+- Colours only from `context.colors.<token>` (`AppColors` is a `ThemeExtension` with `light` and `dark`). Never a `Color(0x…)` literal in a screen. A new colour becomes a token with both values.
+- Every visible string goes through `context.tr('Indonesian', 'English')` (`ui/core/l10n.dart`). Code without a context takes `bool en`. Server errors are shown with `errorText(e, en:)`, never `e.message`.
+- Tests default to light + Indonesian. Use `ThemeMode.dark` + `Locale('en')` for the English/dark cases.
+
 ## Rules
 - **Screens are thin.** A screen reads its view model with `context.watch`, and calls its methods. No HTTP or parsing in widgets.
 - **View models** hold one screen's state (`loading`, `error`, data) and call repositories. Use a `Command`-style `bool running` to disable buttons during a request, so a double tap never sends twice.
