@@ -15,8 +15,7 @@ import 'package:provider/provider.dart';
 
 import '../../support/feed.dart';
 
-http.Response _json(Object body) =>
-    http.Response(jsonEncode(body), 200, headers: {'content-type': 'application/json'});
+http.Response _json(Object body) => http.Response(jsonEncode(body), 200, headers: {'content-type': 'application/json'});
 
 void main() {
   setUp(() => appEnglish = true);

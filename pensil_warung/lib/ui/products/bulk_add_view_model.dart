@@ -29,7 +29,9 @@ class BulkRow {
   /// The reason a filled-in row is skipped, else null.
   String? get skipNote {
     if (blank || ready) return null;
-    if (appEnglish) return name.isEmpty ? 'No name yet, so it is not saved yet.' : 'No price yet, so it is not saved yet.';
+    if (appEnglish) {
+      return name.isEmpty ? 'No name yet, so it is not saved yet.' : 'No price yet, so it is not saved yet.';
+    }
     return name.isEmpty ? 'Belum ada nama, jadi belum ikut disimpan.' : 'Belum ada harga, jadi belum ikut disimpan.';
   }
 

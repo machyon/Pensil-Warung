@@ -76,7 +76,8 @@ class _BodyState extends State<_Body> {
                     onPressed: () => context.pop(),
                     icon: const Icon(Icons.arrow_back_rounded),
                   ),
-                  Text(context.tr('Ubah produk', 'Edit product'), style: appText(26, weight: FontWeight.w800, letterSpacing: -0.5)),
+                  Text(context.tr('Ubah produk', 'Edit product'),
+                      style: appText(26, weight: FontWeight.w800, letterSpacing: -0.5)),
                 ],
               ),
             ),
@@ -92,7 +93,9 @@ class _BodyState extends State<_Body> {
                         const SizedBox(width: 14),
                         Expanded(
                           child: SecondaryButton(
-                            label: vm.photoUrl == null ? context.tr('Tambah foto', 'Add photo') : context.tr('Ganti foto', 'Change photo'),
+                            label: vm.photoUrl == null
+                                ? context.tr('Tambah foto', 'Add photo')
+                                : context.tr('Ganti foto', 'Change photo'),
                             onPressed: () async {
                               if (await changeProductPhoto(context, widget.product)) vm.refreshPhoto();
                             },
@@ -103,7 +106,8 @@ class _BodyState extends State<_Body> {
                       LabeledField(
                         label: context.tr('Nama barang', 'Item name'),
                         controller: _name,
-                        helper: context.tr('Nama ini yang dikenali saat kamu ketik di Catat.', 'This is the name recognized when you type in Log.'),
+                        helper: context.tr('Nama ini yang dikenali saat kamu ketik di Catat.',
+                            'This is the name recognized when you type in Log.'),
                         error: vm.nameError,
                         textInputAction: TextInputAction.next,
                         onChanged: (v) {
@@ -119,7 +123,8 @@ class _BodyState extends State<_Body> {
                         keyboardType: TextInputType.number,
                         inputFormatters: const [RupiahInputFormatter()],
                         helper: vm.priceChanged
-                            ? context.tr('Semula ${rupiah(widget.product.price)}. Jualan yang sudah tercatat tetap pakai harga lama.',
+                            ? context.tr(
+                                'Semula ${rupiah(widget.product.price)}. Jualan yang sudah tercatat tetap pakai harga lama.',
                                 'Was ${rupiah(widget.product.price)}. Sales already logged keep the old price.')
                             : null,
                         onChanged: (v) {
@@ -134,7 +139,8 @@ class _BodyState extends State<_Body> {
                         controller: _stock,
                         keyboardType: TextInputType.number,
                         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                        helper: context.tr('Pakai ini kalau hitungan stok di warung beda dengan aplikasi.', 'Use this if the stock count at your stall differs from the app.'),
+                        helper: context.tr('Pakai ini kalau hitungan stok di warung beda dengan aplikasi.',
+                            'Use this if the stock count at your stall differs from the app.'),
                         onChanged: (v) {
                           vm.stock = v;
                           vm.edited();
@@ -143,7 +149,8 @@ class _BodyState extends State<_Body> {
                       if (vm.error != null)
                         Padding(
                           padding: const EdgeInsets.only(top: 12),
-                          child: Text(vm.error!, style: appText(14, weight: FontWeight.w700, color: context.colors.error)),
+                          child:
+                              Text(vm.error!, style: appText(14, weight: FontWeight.w700, color: context.colors.error)),
                         ),
                     ],
                   ),

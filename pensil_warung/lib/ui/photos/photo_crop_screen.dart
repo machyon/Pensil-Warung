@@ -72,7 +72,8 @@ class _PhotoCropScreenState extends State<PhotoCropScreen> {
                   onPressed: () => Navigator.pop(context),
                   icon: const Icon(Icons.arrow_back_rounded),
                 ),
-                Text(context.tr('Atur foto', 'Adjust photo'), style: appText(22, weight: FontWeight.w800, color: Colors.white)),
+                Text(context.tr('Atur foto', 'Adjust photo'),
+                    style: appText(22, weight: FontWeight.w800, color: Colors.white)),
                 const Spacer(),
                 IconButton(
                   tooltip: context.tr('Putar 90 derajat', 'Rotate 90 degrees'),
@@ -103,8 +104,9 @@ class _PhotoCropScreenState extends State<PhotoCropScreen> {
                     Navigator.pop(context, r.croppedImage);
                   } else {
                     setState(() => _busy = false);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(context.tr('Foto tidak bisa dipotong. Coba foto lain.', 'The photo could not be cropped. Try another photo.'))));
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                        content: Text(context.tr('Foto tidak bisa dipotong. Coba foto lain.',
+                            'The photo could not be cropped. Try another photo.'))));
                   }
                 },
               ),
@@ -135,7 +137,10 @@ class _PhotoCropScreenState extends State<PhotoCropScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               child: Row(children: [
-                Expanded(child: SecondaryButton(label: context.tr('Ulangi', 'Retake'), onPressed: _busy ? null : () => Navigator.pop(context, false))),
+                Expanded(
+                    child: SecondaryButton(
+                        label: context.tr('Ulangi', 'Retake'),
+                        onPressed: _busy ? null : () => Navigator.pop(context, false))),
                 const SizedBox(width: 12),
                 Expanded(
                   child: PrimaryButton(

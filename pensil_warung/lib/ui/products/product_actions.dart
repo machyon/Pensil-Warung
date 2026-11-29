@@ -35,7 +35,8 @@ Future<void> confirmDeleteProduct(BuildContext context, Product p, {int? sold}) 
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(context.tr('Hapus ${p.name}?', 'Delete ${p.name}?'), style: appText(22, weight: FontWeight.w800, letterSpacing: -0.4)),
+                  Text(context.tr('Hapus ${p.name}?', 'Delete ${p.name}?'),
+                      style: appText(22, weight: FontWeight.w800, letterSpacing: -0.4)),
                   const SizedBox(height: 4),
                   Text(
                       context.tr('Tidak bisa dicatat lagi di Catat. Sisa stok ${p.stock} ikut terhapus.',
@@ -60,9 +61,15 @@ Future<void> confirmDeleteProduct(BuildContext context, Product p, {int? sold}) 
         const SizedBox(height: 20),
         Row(
           children: [
-            Expanded(flex: 10, child: SecondaryButton(label: context.tr('Batal', 'Cancel'), onPressed: () => Navigator.pop(context, false))),
+            Expanded(
+                flex: 10,
+                child: SecondaryButton(
+                    label: context.tr('Batal', 'Cancel'), onPressed: () => Navigator.pop(context, false))),
             const SizedBox(width: 12),
-            Expanded(flex: 13, child: DangerButton(label: context.tr('Ya, hapus', 'Yes, delete'), onPressed: () => Navigator.pop(context, true))),
+            Expanded(
+                flex: 13,
+                child: DangerButton(
+                    label: context.tr('Ya, hapus', 'Yes, delete'), onPressed: () => Navigator.pop(context, true))),
           ],
         ),
       ],

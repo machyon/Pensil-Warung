@@ -102,7 +102,8 @@ class _BodyState extends State<_Body> {
                                             shape: BoxShape.circle,
                                             border: Border.all(color: context.colors.paper, width: 2),
                                           ),
-                                          child: Icon(Icons.photo_camera_outlined, size: 18, color: context.colors.onAccent),
+                                          child: Icon(Icons.photo_camera_outlined,
+                                              size: 18, color: context.colors.onAccent),
                                         ),
                                       ),
                                     ],
@@ -127,12 +128,18 @@ class _BodyState extends State<_Body> {
                             padding: const EdgeInsets.only(bottom: 10),
                             child: Container(
                               padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
-                              decoration: BoxDecoration(color: context.colors.errorBg, borderRadius: BorderRadius.circular(16)),
+                              decoration:
+                                  BoxDecoration(color: context.colors.errorBg, borderRadius: BorderRadius.circular(16)),
                               child: Row(children: [
-                                Expanded(child: Text(context.tr('Foto belum terunggah', 'Photo not uploaded yet'), style: appText(14, weight: FontWeight.w700, color: context.colors.error))),
+                                Expanded(
+                                    child: Text(context.tr('Foto belum terunggah', 'Photo not uploaded yet'),
+                                        style: appText(14, weight: FontWeight.w700, color: context.colors.error))),
                                 TextButton(
                                   onPressed: vm.retrying ? null : vm.retryPhoto,
-                                  child: Text(vm.retrying ? context.tr('Mengunggah...', 'Uploading...') : context.tr('Coba lagi', 'Try again'),
+                                  child: Text(
+                                      vm.retrying
+                                          ? context.tr('Mengunggah...', 'Uploading...')
+                                          : context.tr('Coba lagi', 'Try again'),
                                       style: appText(14, weight: FontWeight.w800, color: context.colors.error)),
                                 ),
                               ]),
@@ -141,20 +148,24 @@ class _BodyState extends State<_Body> {
                         Row(children: [
                           Expanded(child: _Stat(context.tr('Stok sekarang', 'Current stock'), '${p.stock}')),
                           const SizedBox(width: 10),
-                          Expanded(child: _Stat(context.tr('Terjual bulan ini', 'Sold this month'), vm.sold?.toString() ?? '–')),
+                          Expanded(
+                              child: _Stat(
+                                  context.tr('Terjual bulan ini', 'Sold this month'), vm.sold?.toString() ?? '–')),
                         ]),
                         const SizedBox(height: 10),
                         _Stat(
                           context.tr('Pendapatan bulan ini', 'Revenue this month'),
                           vm.revenue == null ? '–' : rupiah(vm.revenue!),
                           size: 22,
-                          trailing: vm.rank == null ? null : context.tr('Terlaris ke-${vm.rank}', '#${vm.rank} top seller'),
+                          trailing:
+                              vm.rank == null ? null : context.tr('Terlaris ke-${vm.rank}', '#${vm.rank} top seller'),
                         ),
                         const SizedBox(height: 16),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 8),
                           child: Text(context.tr('RIWAYAT STOK', 'STOCK HISTORY'),
-                              style: appText(13, weight: FontWeight.w700, color: context.colors.muted, letterSpacing: 0.4)),
+                              style: appText(13,
+                                  weight: FontWeight.w700, color: context.colors.muted, letterSpacing: 0.4)),
                         ),
                         const SizedBox(height: 8),
                         Container(
@@ -165,7 +176,8 @@ class _BodyState extends State<_Body> {
                           ),
                           child: Column(
                             children: [
-                              for (var i = 0; i < vm.movements.length; i++) _MovementRow(vm.movements[i], first: i == 0),
+                              for (var i = 0; i < vm.movements.length; i++)
+                                _MovementRow(vm.movements[i], first: i == 0),
                               if (vm.loadingMore)
                                 const Padding(padding: EdgeInsets.all(12), child: CircularProgressIndicator()),
                             ],

@@ -88,7 +88,8 @@ class _BodyState extends State<_Body> {
       body = EmptyState(
         icon: Icons.search_off_rounded,
         title: context.tr('"$q" tidak ditemukan', '"$q" not found'),
-        text: context.tr('Cek ejaannya, atau daftarkan sebagai barang baru.', 'Check the spelling, or register it as a new item.'),
+        text: context.tr(
+            'Cek ejaannya, atau daftarkan sebagai barang baru.', 'Check the spelling, or register it as a new item.'),
         actionLabel: context.tr('Tambah "$q"', 'Add "$q"'),
         onAction: () => _add(q),
       );
@@ -100,7 +101,9 @@ class _BodyState extends State<_Body> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
-              child: Text(context.tr('${shown.length} produk', '${shown.length} ${shown.length == 1 ? 'product' : 'products'}'), style: appText(13, weight: FontWeight.w600, color: context.colors.muted)),
+              child: Text(
+                  context.tr('${shown.length} produk', '${shown.length} ${shown.length == 1 ? 'product' : 'products'}'),
+                  style: appText(13, weight: FontWeight.w600, color: context.colors.muted)),
             ),
             Container(
               decoration: BoxDecoration(
@@ -121,7 +124,11 @@ class _BodyState extends State<_Body> {
                         ),
                         child: Row(
                           children: [
-                            ProductAvatar(name: shown[i].name, photoUrl: shown[i].photoUrl, size: 56, onPhotoError: () => context.read<ProductRepository>().photoFailed(shown[i].id)),
+                            ProductAvatar(
+                                name: shown[i].name,
+                                photoUrl: shown[i].photoUrl,
+                                size: 56,
+                                onPhotoError: () => context.read<ProductRepository>().photoFailed(shown[i].id)),
                             const SizedBox(width: 14),
                             Expanded(
                               child: Column(
@@ -134,7 +141,8 @@ class _BodyState extends State<_Body> {
                             ),
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                              decoration: BoxDecoration(color: context.colors.chip, borderRadius: BorderRadius.circular(12)),
+                              decoration:
+                                  BoxDecoration(color: context.colors.chip, borderRadius: BorderRadius.circular(12)),
                               child: Text(context.tr('Stok ${shown[i].stock}', 'Stock ${shown[i].stock}'),
                                   style: appText(13, weight: FontWeight.w700, color: context.colors.label)),
                             ),
@@ -155,7 +163,11 @@ class _BodyState extends State<_Body> {
         children: [
           Column(
             children: [
-              AppHeader(title: context.tr('Produk', 'Products'), avatar: true, hasUnread: context.select<NotificationFeed, bool>((f) => f.hasUnread), onBell: () => context.push('/notifikasi')),
+              AppHeader(
+                  title: context.tr('Produk', 'Products'),
+                  avatar: true,
+                  hasUnread: context.select<NotificationFeed, bool>((f) => f.hasUnread),
+                  onBell: () => context.push('/notifikasi')),
               if (vm.loaded && (vm.total > 0))
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
@@ -215,7 +227,8 @@ class _BodyState extends State<_Body> {
                         children: [
                           Icon(Icons.add_rounded, color: context.colors.onAccent),
                           const SizedBox(width: 8),
-                          Text(context.tr('Tambah', 'Add'), style: appText(16, weight: FontWeight.w700, color: context.colors.onAccent)),
+                          Text(context.tr('Tambah', 'Add'),
+                              style: appText(16, weight: FontWeight.w700, color: context.colors.onAccent)),
                         ],
                       ),
                     ),

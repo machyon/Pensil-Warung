@@ -56,7 +56,8 @@ class _Body extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(context.tr('Tambah barang dagangan', 'Add products to sell'), style: appText(26, weight: FontWeight.w800, letterSpacing: -0.5)),
+                          Text(context.tr('Tambah barang dagangan', 'Add products to sell'),
+                              style: appText(26, weight: FontWeight.w800, letterSpacing: -0.5)),
                           const SizedBox(height: 6),
                           Text(
                               context.tr('Isi nama, harga, dan stok. Satu barang sudah cukup untuk mulai.',
@@ -96,7 +97,8 @@ class _Body extends StatelessWidget {
                                 const SizedBox(width: 2),
                                 const Icon(Icons.add_rounded),
                                 const SizedBox(width: 10),
-                                Text(context.tr('Tambah barang lain', 'Add another item'), style: appText(15, weight: FontWeight.w700)),
+                                Text(context.tr('Tambah barang lain', 'Add another item'),
+                                    style: appText(15, weight: FontWeight.w700)),
                               ]),
                             ),
                           ),
@@ -106,7 +108,8 @@ class _Body extends StatelessWidget {
                     if (vm.error != null)
                       Padding(
                         padding: const EdgeInsets.fromLTRB(8, 12, 8, 0),
-                        child: Text(vm.error!, style: appText(14, weight: FontWeight.w700, color: context.colors.error)),
+                        child:
+                            Text(vm.error!, style: appText(14, weight: FontWeight.w700, color: context.colors.error)),
                       ),
                     const SizedBox(height: 16),
                     Padding(
@@ -136,8 +139,12 @@ class _Body extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(context.tr('Siap disimpan', 'Ready to save'), style: appText(13, weight: FontWeight.w600, color: context.colors.muted)),
-                        Text(context.tr('${vm.readyCount} barang', '${vm.readyCount} ${vm.readyCount == 1 ? 'item' : 'items'}'), style: appText(22, weight: FontWeight.w800, letterSpacing: -0.4)),
+                        Text(context.tr('Siap disimpan', 'Ready to save'),
+                            style: appText(13, weight: FontWeight.w600, color: context.colors.muted)),
+                        Text(
+                            context.tr(
+                                '${vm.readyCount} barang', '${vm.readyCount} ${vm.readyCount == 1 ? 'item' : 'items'}'),
+                            style: appText(22, weight: FontWeight.w800, letterSpacing: -0.4)),
                       ],
                     ),
                   ),
@@ -169,8 +176,8 @@ class _Body extends StatelessWidget {
     );
   }
 
-  Widget _head(BuildContext context, String t) =>
-      Text(t.toUpperCase(), style: appText(12, weight: FontWeight.w700, color: context.colors.muted, letterSpacing: 0.4));
+  Widget _head(BuildContext context, String t) => Text(t.toUpperCase(),
+      style: appText(12, weight: FontWeight.w700, color: context.colors.muted, letterSpacing: 0.4));
 }
 
 class _RowView extends StatelessWidget {
@@ -217,7 +224,8 @@ class _RowView extends StatelessWidget {
                     : context.tr('Foto ${row.name}, ketuk untuk ganti', 'Photo of ${row.name}, tap to change'),
                 child: GestureDetector(
                   onTap: () async {
-                    final pick = await pickProductPhoto(context, name: row.name.isEmpty ? context.tr('barang', 'item') : row.name, hasPhoto: row.photo != null);
+                    final pick = await pickProductPhoto(context,
+                        name: row.name.isEmpty ? context.tr('barang', 'item') : row.name, hasPhoto: row.photo != null);
                     if (pick != null) vm.setPhoto(row, pick.bytes);
                   },
                   child: Container(
@@ -233,7 +241,8 @@ class _RowView extends StatelessWidget {
                 ),
               ),
               Expanded(
-                child: _box(context, 
+                child: _box(
+                  context,
                   error: row.nameError != null,
                   TextField(
                     controller: row.nameCtrl,
@@ -247,33 +256,37 @@ class _RowView extends StatelessWidget {
               const SizedBox(width: 6),
               SizedBox(
                 width: 102,
-                child: _box(context, Row(children: [
-                  Text('Rp', style: appText(14, weight: FontWeight.w600, color: context.colors.muted)),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: TextField(
-                      controller: row.priceCtrl,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: const [RupiahInputFormatter()],
-                      onChanged: (_) => vm.edited(row),
-                      style: appText(16),
-                      decoration: _plain(context, '0'),
-                    ),
-                  ),
-                ])),
+                child: _box(
+                    context,
+                    Row(children: [
+                      Text('Rp', style: appText(14, weight: FontWeight.w600, color: context.colors.muted)),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: TextField(
+                          controller: row.priceCtrl,
+                          keyboardType: TextInputType.number,
+                          inputFormatters: const [RupiahInputFormatter()],
+                          onChanged: (_) => vm.edited(row),
+                          style: appText(16),
+                          decoration: _plain(context, '0'),
+                        ),
+                      ),
+                    ])),
               ),
               const SizedBox(width: 6),
               SizedBox(
                 width: 50,
-                child: _box(context, TextField(
-                  controller: row.stockCtrl,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(9)],
-                  textAlign: TextAlign.center,
-                  onChanged: (_) => vm.edited(row),
-                  style: appText(16),
-                  decoration: _plain(context, '0'),
-                )),
+                child: _box(
+                    context,
+                    TextField(
+                      controller: row.stockCtrl,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(9)],
+                      textAlign: TextAlign.center,
+                      onChanged: (_) => vm.edited(row),
+                      style: appText(16),
+                      decoration: _plain(context, '0'),
+                    )),
               ),
               SizedBox(
                 width: 36,

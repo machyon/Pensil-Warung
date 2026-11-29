@@ -34,14 +34,16 @@ Future<({Uint8List? bytes, bool remove})?> pickProductPhoto(
     } on PlatformException {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(context.tr('Kamera atau galeri tidak bisa dibuka.', 'The camera or gallery could not be opened.'))));
+            content: Text(
+                context.tr('Kamera atau galeri tidak bisa dibuka.', 'The camera or gallery could not be opened.'))));
       }
       return null;
     }
     if (file == null) return null;
     final bytes = await file.readAsBytes();
     if (!context.mounted) return null;
-    final r = await Navigator.of(context).push<Object>(MaterialPageRoute(builder: (_) => PhotoCropScreen(image: bytes)));
+    final r =
+        await Navigator.of(context).push<Object>(MaterialPageRoute(builder: (_) => PhotoCropScreen(image: bytes)));
     if (r is Uint8List) return (bytes: r, remove: false);
     if (r != false) return null; // "Ulangi" goes back to the sheet
   }
