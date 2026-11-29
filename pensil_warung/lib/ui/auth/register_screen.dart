@@ -70,7 +70,7 @@ class _RegisterBodyState extends State<_RegisterBody> {
               LabeledField(
                 label: 'Email',
                 controller: _email,
-                hint: 'nama@email.com',
+                hint: context.tr('nama@email.com', 'name@email.com'),
                 keyboardType: TextInputType.emailAddress,
                 error: vm.errors['email'],
                 textInputAction: TextInputAction.next,

@@ -59,7 +59,7 @@ class _LoginBodyState extends State<_LoginBody> {
               LabeledField(
                 label: 'Email',
                 controller: _email,
-                hint: 'nama@email.com',
+                hint: context.tr('nama@email.com', 'name@email.com'),
                 keyboardType: TextInputType.emailAddress,
                 textInputAction: TextInputAction.next,
                 onChanged: (_) => vm.edited(),
