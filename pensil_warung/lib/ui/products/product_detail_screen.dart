@@ -95,11 +95,11 @@ class _BodyState extends State<_Body> {
                                           width: 32,
                                           height: 32,
                                           decoration: BoxDecoration(
-                                            color: AppColors.accent,
+                                            color: context.colors.accent,
                                             shape: BoxShape.circle,
-                                            border: Border.all(color: AppColors.paper, width: 2),
+                                            border: Border.all(color: context.colors.paper, width: 2),
                                           ),
-                                          child: const Icon(Icons.photo_camera_outlined, size: 18, color: AppColors.onAccent),
+                                          child: Icon(Icons.photo_camera_outlined, size: 18, color: context.colors.onAccent),
                                         ),
                                       ),
                                     ],
@@ -124,13 +124,13 @@ class _BodyState extends State<_Body> {
                             padding: const EdgeInsets.only(bottom: 10),
                             child: Container(
                               padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
-                              decoration: BoxDecoration(color: AppColors.errorBg, borderRadius: BorderRadius.circular(16)),
+                              decoration: BoxDecoration(color: context.colors.errorBg, borderRadius: BorderRadius.circular(16)),
                               child: Row(children: [
-                                Expanded(child: Text('Foto belum terunggah', style: appText(14, weight: FontWeight.w700, color: AppColors.error))),
+                                Expanded(child: Text('Foto belum terunggah', style: appText(14, weight: FontWeight.w700, color: context.colors.error))),
                                 TextButton(
                                   onPressed: vm.retrying ? null : vm.retryPhoto,
                                   child: Text(vm.retrying ? 'Mengunggah...' : 'Coba lagi',
-                                      style: appText(14, weight: FontWeight.w800, color: AppColors.error)),
+                                      style: appText(14, weight: FontWeight.w800, color: context.colors.error)),
                                 ),
                               ]),
                             ),
@@ -151,13 +151,13 @@ class _BodyState extends State<_Body> {
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 8),
                           child: Text('RIWAYAT STOK',
-                              style: appText(13, weight: FontWeight.w700, color: AppColors.muted, letterSpacing: 0.4)),
+                              style: appText(13, weight: FontWeight.w700, color: context.colors.muted, letterSpacing: 0.4)),
                         ),
                         const SizedBox(height: 8),
                         Container(
                           decoration: BoxDecoration(
-                            color: AppColors.surface,
-                            border: Border.all(color: AppColors.border),
+                            color: context.colors.surface,
+                            border: Border.all(color: context.colors.border),
                             borderRadius: BorderRadius.circular(24),
                           ),
                           child: Column(
@@ -174,9 +174,9 @@ class _BodyState extends State<_Body> {
             if (p != null)
               Container(
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-                decoration: const BoxDecoration(
-                  color: AppColors.surface,
-                  border: Border(top: BorderSide(color: AppColors.border)),
+                decoration: BoxDecoration(
+                  color: context.colors.surface,
+                  border: Border(top: BorderSide(color: context.colors.border)),
                 ),
                 child: Row(
                   children: [
@@ -184,8 +184,8 @@ class _BodyState extends State<_Body> {
                       flex: 10,
                       child: _BarButton(
                         label: 'Hapus',
-                        fg: const Color(0xFFB3261E),
-                        bg: AppColors.surface,
+                        fg: context.colors.danger,
+                        bg: context.colors.surface,
                         bordered: true,
                         onTap: () => confirmDeleteProduct(context, p, sold: vm.sold),
                       ),
@@ -195,8 +195,8 @@ class _BodyState extends State<_Body> {
                       flex: 13,
                       child: _BarButton(
                         label: 'Ubah',
-                        fg: AppColors.onAccent,
-                        bg: AppColors.accent,
+                        fg: context.colors.onAccent,
+                        bg: context.colors.accent,
                         icon: Icons.edit_outlined,
                         onTap: () async {
                           await context.push('/produk/${p.id}/ubah', extra: p);
@@ -227,8 +227,8 @@ class _Stat extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: AppColors.surface,
-          border: Border.all(color: AppColors.border),
+          color: context.colors.surface,
+          border: Border.all(color: context.colors.border),
           borderRadius: BorderRadius.circular(20),
         ),
         child: Row(
@@ -237,7 +237,7 @@ class _Stat extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label, style: appText(13, weight: FontWeight.w600, color: AppColors.muted)),
+                  Text(label, style: appText(13, weight: FontWeight.w600, color: context.colors.muted)),
                   Text(value, style: appText(size, weight: FontWeight.w800, letterSpacing: -0.5)),
                 ],
               ),
@@ -245,8 +245,8 @@ class _Stat extends StatelessWidget {
             if (trailing != null)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(color: AppColors.chip, borderRadius: BorderRadius.circular(12)),
-                child: Text(trailing!, style: appText(13, weight: FontWeight.w700, color: AppColors.label)),
+                decoration: BoxDecoration(color: context.colors.chip, borderRadius: BorderRadius.circular(12)),
+                child: Text(trailing!, style: appText(13, weight: FontWeight.w700, color: context.colors.label)),
               ),
           ],
         ),
@@ -262,13 +262,13 @@ class _MovementRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        decoration: BoxDecoration(border: first ? null : const Border(top: BorderSide(color: AppColors.border))),
+        decoration: BoxDecoration(border: first ? null : Border(top: BorderSide(color: context.colors.border))),
         child: Row(
           children: [
             Container(
               width: 32,
               height: 32,
-              decoration: const BoxDecoration(color: AppColors.chip, shape: BoxShape.circle),
+              decoration: BoxDecoration(color: context.colors.chip, shape: BoxShape.circle),
               child: Icon(m.delta >= 0 ? Icons.add_rounded : Icons.remove_rounded, size: 18),
             ),
             const SizedBox(width: 12),
@@ -277,7 +277,7 @@ class _MovementRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(m.label, style: appText(15, weight: FontWeight.w700)),
-                  Text(wibRelative(m.createdAt), style: appText(13, color: AppColors.muted)),
+                  Text(wibRelative(m.createdAt), style: appText(13, color: context.colors.muted)),
                 ],
               ),
             ),
@@ -310,7 +310,7 @@ class _BarButton extends StatelessWidget {
           color: bg,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
-            side: bordered ? const BorderSide(color: AppColors.border) : BorderSide.none,
+            side: bordered ? BorderSide(color: context.colors.border) : BorderSide.none,
           ),
           child: InkWell(
             borderRadius: BorderRadius.circular(18),

@@ -47,7 +47,7 @@ class SettingsPage extends StatelessWidget {
             if (bottom != null)
               Container(
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-                decoration: const BoxDecoration(color: AppColors.surface, border: Border(top: BorderSide(color: AppColors.border))),
+                decoration: BoxDecoration(color: context.colors.surface, border: Border(top: BorderSide(color: context.colors.border))),
                 child: bottom,
               ),
           ],
@@ -72,7 +72,7 @@ class SettingsSection extends StatelessWidget {
         if (title != null) ...[
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Text(title!.toUpperCase(), style: appText(13, weight: FontWeight.w700, color: AppColors.muted, letterSpacing: 0.4)),
+            child: Text(title!.toUpperCase(), style: appText(13, weight: FontWeight.w700, color: context.colors.muted, letterSpacing: 0.4)),
           ),
           const SizedBox(height: 8),
         ],
@@ -80,7 +80,7 @@ class SettingsSection extends StatelessWidget {
           padding: EdgeInsets.zero,
           child: Column(children: [
             for (var i = 0; i < children.length; i++) ...[
-              if (i > 0) const Divider(height: 1, color: AppColors.border),
+              if (i > 0) Divider(height: 1, color: context.colors.border),
               children[i],
             ],
           ]),
@@ -99,8 +99,8 @@ class RowIcon extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         width: 40,
         height: 40,
-        decoration: BoxDecoration(color: AppColors.chip, borderRadius: BorderRadius.circular(12)),
-        child: Icon(icon, size: 20, color: AppColors.label),
+        decoration: BoxDecoration(color: context.colors.chip, borderRadius: BorderRadius.circular(12)),
+        child: Icon(icon, size: 20, color: context.colors.label),
       );
 }
 
@@ -127,12 +127,12 @@ class SettingsRow extends StatelessWidget {
             if (value != null) ...[
               const SizedBox(width: 8),
               Flexible(
-                child: Text(value!, overflow: TextOverflow.ellipsis, style: appText(15, color: AppColors.muted)),
+                child: Text(value!, overflow: TextOverflow.ellipsis, style: appText(15, color: context.colors.muted)),
               ),
             ],
             if (onTap != null) ...[
               const SizedBox(width: 8),
-              const Icon(Icons.chevron_right_rounded, size: 22, color: AppColors.faint),
+              Icon(Icons.chevron_right_rounded, size: 22, color: context.colors.faint),
             ],
           ]),
         ),
@@ -168,12 +168,12 @@ class InfoNote extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 1),
-            child: Icon(Icons.info_outline_rounded, size: 18, color: AppColors.label),
+            child: Icon(Icons.info_outline_rounded, size: 18, color: context.colors.label),
           ),
           const SizedBox(width: 10),
-          Expanded(child: Text(text, style: appText(14, color: AppColors.label).copyWith(height: 20 / 14))),
+          Expanded(child: Text(text, style: appText(14, color: context.colors.label).copyWith(height: 20 / 14))),
         ]),
       );
 }

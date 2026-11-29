@@ -13,7 +13,6 @@ import 'account_view_model.dart';
 import 'google_reauth.dart';
 import 'settings_widgets.dart';
 
-const _red = Color(0xFFB3261E);
 
 /// [10h] Hapus akun and its [10i] confirm sheet.
 class DeleteAccountScreen extends StatelessWidget {
@@ -54,8 +53,8 @@ class _BodyState extends State<_Body> {
             Container(
               width: 48,
               height: 48,
-              decoration: const BoxDecoration(color: AppColors.errorBg, shape: BoxShape.circle),
-              child: const Icon(Icons.delete_outline_rounded, color: _red),
+              decoration: BoxDecoration(color: context.colors.errorBg, shape: BoxShape.circle),
+              child: Icon(Icons.delete_outline_rounded, color: context.colors.danger),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -63,20 +62,20 @@ class _BodyState extends State<_Body> {
                 Text('Hapus akun $username?', style: appText(22, weight: FontWeight.w800, letterSpacing: -0.4).copyWith(height: 28 / 22)),
                 const SizedBox(height: 4),
                 Text('Produk, histori jualan, dan laporan hilang permanen.',
-                    style: appText(14, color: AppColors.label).copyWith(height: 20 / 14)),
+                    style: appText(14, color: context.colors.label).copyWith(height: 20 / 14)),
               ]),
             ),
           ]),
           const SizedBox(height: 16),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(color: AppColors.errorBg, borderRadius: BorderRadius.circular(16)),
+            decoration: BoxDecoration(color: context.colors.errorBg, borderRadius: BorderRadius.circular(16)),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Icon(Icons.warning_amber_rounded, size: 20, color: AppColors.error),
+              Icon(Icons.warning_amber_rounded, size: 20, color: context.colors.error),
               const SizedBox(width: 10),
               Expanded(
                 child: Text('Akun akan dihapus permanen, apakah anda yakin untuk menghapus?',
-                    style: appText(13, weight: FontWeight.w600, color: AppColors.error).copyWith(height: 19 / 13)),
+                    style: appText(13, weight: FontWeight.w600, color: context.colors.error).copyWith(height: 19 / 13)),
               ),
             ]),
           ),
@@ -110,7 +109,7 @@ class _BodyState extends State<_Body> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8),
           child: Text.rich(
-            TextSpan(style: appText(15, color: AppColors.label).copyWith(height: 22 / 15), children: [
+            TextSpan(style: appText(15, color: context.colors.label).copyWith(height: 22 / 15), children: [
               const TextSpan(text: 'Akun '),
               TextSpan(text: user.username, style: appText(15, weight: FontWeight.w700)),
               const TextSpan(text: ' dan semua isinya akan dihapus permanen. Ini tidak bisa dibatalkan.'),
@@ -122,7 +121,7 @@ class _BodyState extends State<_Body> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-              child: Text('YANG IKUT TERHAPUS', style: appText(13, weight: FontWeight.w700, color: AppColors.muted, letterSpacing: 0.4)),
+              child: Text('YANG IKUT TERHAPUS', style: appText(13, weight: FontWeight.w700, color: context.colors.muted, letterSpacing: 0.4)),
             ),
             _Lost(Icons.inventory_2_outlined, 'Produk dan stok', products.loaded ? '${products.items.length} barang' : null),
             _Lost(Icons.receipt_long_outlined, 'Histori jualan', 'Semua transaksi sejak akun dibuat'),
@@ -148,16 +147,16 @@ class _BodyState extends State<_Body> {
               busy: vm.running,
               onPressed: vm.reauth,
             ),
-            if (vm.error != null) Text(vm.error!, style: appText(14, weight: FontWeight.w700, color: AppColors.error)),
+            if (vm.error != null) Text(vm.error!, style: appText(14, weight: FontWeight.w700, color: context.colors.error)),
           ],
-          const Divider(height: 1, color: AppColors.border),
+          Divider(height: 1, color: context.colors.border),
           InkWell(
             onTap: () => vm.setUnderstood(!vm.understood),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               SizedBox(
                 width: 24,
                 height: 24,
-                child: Checkbox(value: vm.understood, activeColor: AppColors.ink, onChanged: (v) => vm.setUnderstood(v ?? false)),
+                child: Checkbox(value: vm.understood, activeColor: context.colors.ink, onChanged: (v) => vm.setUnderstood(v ?? false)),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -186,14 +185,14 @@ class _Lost extends StatelessWidget {
           Container(
             width: 32,
             height: 32,
-            decoration: const BoxDecoration(color: AppColors.errorBg, shape: BoxShape.circle),
-            child: Icon(icon, size: 18, color: AppColors.error),
+            decoration: BoxDecoration(color: context.colors.errorBg, shape: BoxShape.circle),
+            child: Icon(icon, size: 18, color: context.colors.error),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(title, style: appText(15, weight: FontWeight.w700)),
-              if (sub != null) Text(sub!, style: appText(13, color: AppColors.muted)),
+              if (sub != null) Text(sub!, style: appText(13, color: context.colors.muted)),
             ]),
           ),
         ]),

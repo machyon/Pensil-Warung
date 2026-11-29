@@ -30,7 +30,7 @@ class BarangScreen extends StatelessWidget {
       );
 }
 
-BoxDecoration _card() => BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(24), border: Border.all(color: AppColors.border));
+BoxDecoration _card(BuildContext context) => BoxDecoration(color: context.colors.surface, borderRadius: BorderRadius.circular(24), border: Border.all(color: context.colors.border));
 
 class _Body extends StatelessWidget {
   const _Body({required this.month});
@@ -60,23 +60,23 @@ class _Body extends StatelessWidget {
                         padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text('Barang terjual', style: appText(30, weight: FontWeight.w800, letterSpacing: -0.5)),
-                          Text('${monthYear(int.parse(month.substring(0, 4)), int.parse(month.substring(5, 7)))} · 1–$upTo ${mon.substring(0, 3)}', style: appText(14, color: AppColors.muted)),
+                          Text('${monthYear(int.parse(month.substring(0, 4)), int.parse(month.substring(5, 7)))} · 1–$upTo ${mon.substring(0, 3)}', style: appText(14, color: context.colors.muted)),
                         ]),
                       ),
                       const SizedBox(height: 12),
                       Container(
                         padding: const EdgeInsets.all(16),
-                        decoration: _card(),
+                        decoration: _card(context),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text('Terjual', style: appText(13, weight: FontWeight.w600, color: AppColors.muted)),
+                          Text('Terjual', style: appText(13, weight: FontWeight.w600, color: context.colors.muted)),
                           Text(groupedDigits(d.totalQty), style: appText(26, weight: FontWeight.w800, letterSpacing: -0.5)),
-                          Text('Pendapatan ${rupiah(d.revenue)}', style: appText(13, color: AppColors.muted)),
+                          Text('Pendapatan ${rupiah(d.revenue)}', style: appText(13, color: context.colors.muted)),
                           if (vm.segments.isNotEmpty) ...[
                             const SizedBox(height: 16),
                             Row(children: [
                               Semantics(
                                 label: 'Diagram lingkaran bagian barang terjual: ${vm.segments.map((s) => '${s.label} ${_pct1(s.pct)}%').join(', ')}',
-                                child: CustomPaint(size: const Size.square(132), painter: _PiePainter([for (final s in vm.segments) s.pct])),
+                                child: CustomPaint(size: const Size.square(132), painter: _PiePainter([for (final s in vm.segments) s.pct], context.colors.surface)),
                               ),
                               const SizedBox(width: 20),
                               Expanded(
@@ -101,31 +101,31 @@ class _Body extends StatelessWidget {
                       Container(
                         height: 52,
                         padding: const EdgeInsets.symmetric(horizontal: 18),
-                        decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(26)),
+                        decoration: BoxDecoration(color: context.colors.surface, borderRadius: BorderRadius.circular(26)),
                         child: Row(children: [
-                          const Icon(Icons.search_rounded, color: AppColors.label),
+                          Icon(Icons.search_rounded, color: context.colors.label),
                           const SizedBox(width: 12),
                           Expanded(
                             child: TextField(
                               onChanged: vm.search,
                               textInputAction: TextInputAction.search,
                               style: appText(16),
-                              decoration: InputDecoration(border: InputBorder.none, isCollapsed: true, hintText: 'Cari barang', hintStyle: appText(16, color: AppColors.faint)),
+                              decoration: InputDecoration(border: InputBorder.none, isCollapsed: true, hintText: 'Cari barang', hintStyle: appText(16, color: context.colors.faint)),
                             ),
                           ),
                         ]),
                       ),
                       Padding(
                         padding: const EdgeInsets.fromLTRB(8, 16, 8, 12),
-                        child: Text('${d.items.length} barang terjual · % dari ${groupedDigits(d.totalQty)} terjual', style: appText(13, weight: FontWeight.w600, color: AppColors.muted)),
+                        child: Text('${d.items.length} barang terjual · % dari ${groupedDigits(d.totalQty)} terjual', style: appText(13, weight: FontWeight.w600, color: context.colors.muted)),
                       ),
                       if (d.items.isEmpty && d.unsold.isEmpty)
-                        Padding(padding: const EdgeInsets.all(24), child: Center(child: Text('Tidak ada barang yang cocok.', style: appText(15, color: AppColors.muted)))),
+                        Padding(padding: const EdgeInsets.all(24), child: Center(child: Text('Tidak ada barang yang cocok.', style: appText(15, color: context.colors.muted)))),
                       if (d.items.isNotEmpty)
-                        _list([for (final i in d.items) _row(i.item.name, photo(i.item.productId), '${_pct1(i.sharePct)}% · ${rupiah(i.item.revenue)}', '${i.item.qty} terjual', i.item.stock)]),
+                        _list(context, [for (final i in d.items) _row(context, i.item.name, photo(i.item.productId), '${_pct1(i.sharePct)}% · ${rupiah(i.item.revenue)}', '${i.item.qty} terjual', i.item.stock)]),
                       if (d.unsold.isNotEmpty) ...[
                         Padding(padding: const EdgeInsets.fromLTRB(8, 24, 8, 12), child: Text('Belum terjual bulan ini', style: appText(17, weight: FontWeight.w800))),
-                        _list([for (final u in d.unsold) _row(u.name, photo(u.id), '0,0% · Rp0', '0 terjual', u.stock)]),
+                        _list(context, [for (final u in d.unsold) _row(context, u.name, photo(u.id), '0,0% · Rp0', '0 terjual', u.stock)]),
                       ],
                     ],
                   ),
@@ -135,16 +135,16 @@ class _Body extends StatelessWidget {
     );
   }
 
-  Widget _list(List<Widget> rows) => Container(
-        decoration: _card(),
+  Widget _list(BuildContext context, List<Widget> rows) => Container(
+        decoration: _card(context),
         clipBehavior: Clip.antiAlias,
         child: Column(children: [
           for (var i = 0; i < rows.length; i++)
-            Container(decoration: i == 0 ? null : const BoxDecoration(border: Border(top: BorderSide(color: AppColors.border))), child: rows[i]),
+            Container(decoration: i == 0 ? null : BoxDecoration(border: Border(top: BorderSide(color: context.colors.border))), child: rows[i]),
         ]),
       );
 
-  Widget _row(String name, String? photoUrl, String sub, String qty, int? stock) => Padding(
+  Widget _row(BuildContext context, String name, String? photoUrl, String sub, String qty, int? stock) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(children: [
           ProductAvatar(name: name, photoUrl: photoUrl, size: 44),
@@ -152,12 +152,12 @@ class _Body extends StatelessWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(name, style: appText(15, weight: FontWeight.w700)),
-              Text(sub, style: appText(13, color: AppColors.muted)),
+              Text(sub, style: appText(13, color: context.colors.muted)),
             ]),
           ),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text(qty, style: appText(16, weight: FontWeight.w800)),
-            if (stock != null) Text('Stok $stock', style: appText(12, weight: FontWeight.w600, color: AppColors.muted)),
+            if (stock != null) Text('Stok $stock', style: appText(12, weight: FontWeight.w600, color: context.colors.muted)),
           ]),
         ]),
       );
@@ -165,8 +165,9 @@ class _Body extends StatelessWidget {
 
 /// Pie of [pcts] (summing to about 100) from 12 o'clock, a thin white gap between slices.
 class _PiePainter extends CustomPainter {
-  _PiePainter(this.pcts);
+  _PiePainter(this.pcts, this.gap);
   final List<double> pcts;
+  final Color gap;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -177,7 +178,7 @@ class _PiePainter extends CustomPainter {
     for (var i = 0; i < pcts.length; i++) {
       final sweep = 2 * math.pi * pcts[i] / total;
       canvas.drawArc(rect, start, sweep, true, Paint()..color = _segmentColors[i]);
-      canvas.drawArc(rect, start, sweep, true, Paint()..color = AppColors.surface..style = PaintingStyle.stroke..strokeWidth = 2..strokeJoin = StrokeJoin.round);
+      canvas.drawArc(rect, start, sweep, true, Paint()..color = gap..style = PaintingStyle.stroke..strokeWidth = 2..strokeJoin = StrokeJoin.round);
       start += sweep;
     }
   }

@@ -26,9 +26,9 @@ class SiaranHeader extends StatelessWidget {
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  color: AppColors.surface,
+                  color: context.colors.surface,
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: AppColors.fieldBorder),
+                  border: Border.all(color: context.colors.fieldBorder),
                 ),
                 child: const Icon(Icons.arrow_back_rounded),
               ),
@@ -38,7 +38,7 @@ class SiaranHeader extends StatelessWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(title, style: appText(26, weight: FontWeight.w800, letterSpacing: -0.5)),
-              Text(subtitle, style: appText(14, weight: FontWeight.w500, color: AppColors.muted)),
+              Text(subtitle, style: appText(14, weight: FontWeight.w500, color: context.colors.muted)),
             ]),
           ),
         ]),
@@ -65,17 +65,17 @@ class BroadcastRow extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(b.title, style: appText(16, weight: FontWeight.w700).copyWith(height: 22 / 16)),
                 const SizedBox(height: 4),
-                Text('${b.categoryLabel} · ${wibRelative(b.shownAt)}', style: appText(13, weight: FontWeight.w600, color: AppColors.muted)),
+                Text('${b.categoryLabel} · ${wibRelative(b.shownAt)}', style: appText(13, weight: FontWeight.w600, color: context.colors.muted)),
               ]),
             ),
             if (countdown)
               Container(
                 padding: const EdgeInsets.fromLTRB(8, 5, 10, 5),
-                decoration: BoxDecoration(color: AppColors.accent, borderRadius: BorderRadius.circular(12)),
+                decoration: BoxDecoration(color: context.colors.accent, borderRadius: BorderRadius.circular(12)),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  const Icon(Icons.schedule_rounded, size: 15, color: AppColors.onAccent),
+                  Icon(Icons.schedule_rounded, size: 15, color: context.colors.onAccent),
                   const SizedBox(width: 4),
-                  Text(untilText(b.shownAt), style: appText(13, weight: FontWeight.w800, color: AppColors.onAccent)),
+                  Text(untilText(b.shownAt), style: appText(13, weight: FontWeight.w800, color: context.colors.onAccent)),
                 ]),
               ),
           ]),

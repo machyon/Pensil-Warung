@@ -44,13 +44,13 @@ class _DayCardState extends State<DayCard> {
                       children: [
                         Text(widget.title, style: appText(16, weight: FontWeight.w800)),
                         if (widget.subtitle != null)
-                          Text(widget.subtitle!, style: appText(13, color: AppColors.muted)),
+                          Text(widget.subtitle!, style: appText(13, color: context.colors.muted)),
                       ],
                     ),
                   ),
                   Text(widget.trailing, style: appText(16, weight: FontWeight.w800)),
                   if (_controlled || widget.children.isNotEmpty)
-                    Icon(_isOpen ? Icons.expand_less : Icons.expand_more, color: AppColors.muted),
+                    Icon(_isOpen ? Icons.expand_less : Icons.expand_more, color: context.colors.muted),
                 ],
               ),
             ),

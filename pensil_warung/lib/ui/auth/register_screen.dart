@@ -55,7 +55,7 @@ class _RegisterBodyState extends State<_RegisterBody> {
               const SizedBox(height: 4),
               Text('Buat akun', style: appText(34, weight: FontWeight.w800, letterSpacing: -0.8)),
               const SizedBox(height: 8),
-              Text('Gratis dan tanpa iklan.', style: appText(16, color: AppColors.muted)),
+              Text('Gratis dan tanpa iklan.', style: appText(16, color: context.colors.muted)),
               const SizedBox(height: 24),
               LabeledField(
                 label: 'Nama',
@@ -88,7 +88,7 @@ class _RegisterBodyState extends State<_RegisterBody> {
               if (vm.errors['form'] != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
-                  child: Text(vm.errors['form']!, style: appText(14, weight: FontWeight.w700, color: AppColors.error)),
+                  child: Text(vm.errors['form']!, style: appText(14, weight: FontWeight.w700, color: context.colors.error)),
                 ),
               const SizedBox(height: 24),
               PrimaryButton(
@@ -97,7 +97,7 @@ class _RegisterBodyState extends State<_RegisterBody> {
                 onPressed: () => vm.register(_name.text, _email.text, _password.text),
               ),
               const SizedBox(height: 16),
-              const OrDivider(),
+              OrDivider(),
               const SizedBox(height: 16),
               const GoogleButton(label: 'Daftar dengan Google'),
               const SizedBox(height: 24),

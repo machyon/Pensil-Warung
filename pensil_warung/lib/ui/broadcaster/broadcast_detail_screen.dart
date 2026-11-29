@@ -75,8 +75,8 @@ class _Body extends StatelessWidget {
       if (notEditable != null) ...[
         Container(
           padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(color: AppColors.errorBg, borderRadius: BorderRadius.circular(16)),
-          child: Text(messageOf(notEditable!), style: appText(14, weight: FontWeight.w700, color: AppColors.error)),
+          decoration: BoxDecoration(color: context.colors.errorBg, borderRadius: BorderRadius.circular(16)),
+          child: Text(messageOf(notEditable!), style: appText(14, weight: FontWeight.w700, color: context.colors.error)),
         ),
         const SizedBox(height: 12),
       ],
@@ -86,8 +86,8 @@ class _Body extends StatelessWidget {
           _Pill(
             icon: scheduled ? Icons.schedule_rounded : cancelled ? Icons.cancel_outlined : Icons.check_rounded,
             label: scheduled ? 'Terjadwal' : cancelled ? 'Dibatalkan' : 'Terkirim',
-            fg: scheduled ? AppColors.onAccent : cancelled ? AppColors.error : AppColors.ink,
-            bg: scheduled ? AppColors.accent : cancelled ? AppColors.errorBg : AppColors.chip,
+            fg: scheduled ? context.colors.onAccent : cancelled ? context.colors.error : context.colors.ink,
+            bg: scheduled ? context.colors.accent : cancelled ? context.colors.errorBg : context.colors.chip,
           ),
           const SizedBox(height: 12),
           Text(cancelled ? 'Tidak akan dikirim' : '${wibRelative(b.shownAt)} WIB',
@@ -99,23 +99,23 @@ class _Body extends StatelessWidget {
                 : cancelled
                     ? 'Dibatalkan oleh ${b.cancelledByName ?? 'penyiar'}, ${b.cancelledAt == null ? '' : wibRelative(b.cancelledAt!).toLowerCase()}'
                     : 'Sudah dikirim ke semua pengguna',
-            style: appText(15, weight: FontWeight.w600, color: AppColors.label),
+            style: appText(15, weight: FontWeight.w600, color: context.colors.label),
           ),
           const SizedBox(height: 12),
-          const Divider(height: 1, color: AppColors.border),
+          Divider(height: 1, color: context.colors.border),
           const SizedBox(height: 12),
           Row(children: [
             Container(
               width: 40,
               height: 40,
-              decoration: BoxDecoration(color: AppColors.chip, borderRadius: BorderRadius.circular(12)),
-              child: const Icon(Icons.groups_outlined, size: 20, color: AppColors.label),
+              decoration: BoxDecoration(color: context.colors.chip, borderRadius: BorderRadius.circular(12)),
+              child: Icon(Icons.groups_outlined, size: 20, color: context.colors.label),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('Semua pengguna', style: appText(15, weight: FontWeight.w700)),
-                Text('${groupedDigits(count)} akun', style: appText(14, color: AppColors.label)),
+                Text('${groupedDigits(count)} akun', style: appText(14, color: context.colors.label)),
               ]),
             ),
           ]),
@@ -133,8 +133,8 @@ class _Body extends StatelessWidget {
             const SizedBox(width: 12),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(color: AppColors.chip, borderRadius: BorderRadius.circular(12)),
-              child: Text(b.categoryLabel, style: appText(13, weight: FontWeight.w700, color: AppColors.label)),
+              decoration: BoxDecoration(color: context.colors.chip, borderRadius: BorderRadius.circular(12)),
+              child: Text(b.categoryLabel, style: appText(13, weight: FontWeight.w700, color: context.colors.label)),
             ),
           ]),
           const SizedBox(height: 12),
@@ -143,7 +143,7 @@ class _Body extends StatelessWidget {
           Text(b.summary, style: appText(15, weight: FontWeight.w600).copyWith(height: 22 / 15)),
           if ((b.body ?? '').isNotEmpty) ...[
             const SizedBox(height: 12),
-            Text(b.body!, style: appText(15, color: AppColors.label).copyWith(height: 22 / 15)),
+            Text(b.body!, style: appText(15, color: context.colors.label).copyWith(height: 22 / 15)),
           ],
         ]),
       ),
@@ -151,11 +151,11 @@ class _Body extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 12, 4, 0),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Icon(Icons.lock_outline_rounded, size: 18, color: AppColors.muted),
+            Icon(Icons.lock_outline_rounded, size: 18, color: context.colors.muted),
             const SizedBox(width: 8),
             Expanded(
               child: Text('Siaran yang sudah terkirim tidak bisa diubah atau ditarik. Untuk meralat, kirim siaran baru.',
-                  style: appText(13, weight: FontWeight.w600, color: AppColors.muted).copyWith(height: 18 / 13)),
+                  style: appText(13, weight: FontWeight.w600, color: context.colors.muted).copyWith(height: 18 / 13)),
             ),
           ]),
         ),
@@ -169,7 +169,7 @@ class _Muted extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Text(text, style: appText(13, weight: FontWeight.w600, color: AppColors.muted));
+  Widget build(BuildContext context) => Text(text, style: appText(13, weight: FontWeight.w600, color: context.colors.muted));
 }
 
 class _Pill extends StatelessWidget {
@@ -203,7 +203,7 @@ class _Actions extends StatelessWidget {
     final scheduled = b.status == 'scheduled';
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-      decoration: const BoxDecoration(color: AppColors.surface, border: Border(top: BorderSide(color: AppColors.border))),
+      decoration: BoxDecoration(color: context.colors.surface, border: Border(top: BorderSide(color: context.colors.border))),
       child: Row(children: [
         if (scheduled) ...[
           SizedBox(
@@ -211,14 +211,14 @@ class _Actions extends StatelessWidget {
             child: Semantics(
               button: true,
               child: Material(
-                color: AppColors.surface,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: AppColors.error)),
+                color: context.colors.surface,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: context.colors.error)),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(18),
                   onTap: vm.running ? null : () => _cancel(context),
                   child: SizedBox(
                     height: 56,
-                    child: Center(child: Text('Batalkan', style: appText(17, weight: FontWeight.w700, color: AppColors.error))),
+                    child: Center(child: Text('Batalkan', style: appText(17, weight: FontWeight.w700, color: context.colors.error))),
                   ),
                 ),
               ),
@@ -250,7 +250,7 @@ class _Actions extends StatelessWidget {
         Text('Batalkan siaran ini?', style: appText(22, weight: FontWeight.w800, letterSpacing: -0.3)),
         const SizedBox(height: 12),
         Text('Siaran tidak akan dikirim ke ${groupedDigits(count)} pengguna. Kalau ingin mengirimnya nanti, kamu perlu membuatnya lagi.',
-            style: appText(15, color: AppColors.label).copyWith(height: 22 / 15)),
+            style: appText(15, color: context.colors.label).copyWith(height: 22 / 15)),
         const SizedBox(height: 18),
         Row(children: [
           SizedBox(width: 120, child: SecondaryButton(label: 'Kembali', onPressed: () => Navigator.pop(context, false))),

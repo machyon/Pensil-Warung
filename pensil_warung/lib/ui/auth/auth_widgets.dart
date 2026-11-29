@@ -36,12 +36,12 @@ class OrDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const line = Expanded(child: Divider(height: 1, color: AppColors.border));
+    final line = Expanded(child: Divider(height: 1, color: context.colors.border));
     return Row(children: [
       line,
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: Text('atau', style: appText(14, weight: FontWeight.w600, color: AppColors.muted)),
+        child: Text('atau', style: appText(14, weight: FontWeight.w600, color: context.colors.muted)),
       ),
       line,
     ]);
@@ -64,7 +64,7 @@ class SwitchLink extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 12),
           child: Text.rich(TextSpan(
-            style: appText(15, color: AppColors.muted),
+            style: appText(15, color: context.colors.muted),
             children: [
               TextSpan(text: '$text '),
               TextSpan(text: action, style: appText(15, weight: FontWeight.w700)),

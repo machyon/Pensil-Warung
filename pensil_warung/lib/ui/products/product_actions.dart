@@ -26,8 +26,8 @@ Future<void> confirmDeleteProduct(BuildContext context, Product p, {int? sold}) 
             Container(
               width: 48,
               height: 48,
-              decoration: const BoxDecoration(color: AppColors.errorBg, shape: BoxShape.circle),
-              child: const Icon(Icons.delete_outline_rounded, color: AppColors.error),
+              decoration: BoxDecoration(color: context.colors.errorBg, shape: BoxShape.circle),
+              child: Icon(Icons.delete_outline_rounded, color: context.colors.error),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -37,7 +37,7 @@ Future<void> confirmDeleteProduct(BuildContext context, Product p, {int? sold}) 
                   Text('Hapus ${p.name}?', style: appText(22, weight: FontWeight.w800, letterSpacing: -0.4)),
                   const SizedBox(height: 4),
                   Text('Tidak bisa dicatat lagi di Catat. Sisa stok ${p.stock} ikut terhapus.',
-                      style: appText(14, color: AppColors.label)),
+                      style: appText(14, color: context.colors.label)),
                 ],
               ),
             ),
@@ -47,7 +47,7 @@ Future<void> confirmDeleteProduct(BuildContext context, Product p, {int? sold}) 
           const SizedBox(height: 16),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(color: AppColors.paper, borderRadius: BorderRadius.circular(16)),
+            decoration: BoxDecoration(color: context.colors.paper, borderRadius: BorderRadius.circular(16)),
             child: Text('$sold jualan bulan ini tetap ada di Histori dan Laporan Analitik.',
                 style: appText(13, weight: FontWeight.w600)),
           ),

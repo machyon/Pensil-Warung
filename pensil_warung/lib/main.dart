@@ -129,7 +129,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       ],
       child: MaterialApp.router(
         title: 'Pensil Warung',
-        theme: buildTheme(),
+        theme: buildTheme(Brightness.light),
         routerConfig: _router,
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(textScaler: context.watch<DisplaySettings>().textScaler),

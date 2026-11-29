@@ -33,8 +33,8 @@ const broadcasterNavItems = [
   NavItem('Akun', Icons.person_outline_rounded),
 ];
 
-Widget _icon20(NavItem item, bool on) {
-  final color = on ? AppColors.onAccent : AppColors.muted;
+Widget _icon20(BuildContext context, NavItem item, bool on) {
+  final color = on ? context.colors.onAccent : context.colors.muted;
   return item.svg == null
       ? Icon(item.icon, size: 20, color: color)
       : SvgPicture.string(item.svg!, width: 20, height: 20, colorFilter: ColorFilter.mode(color, BlendMode.srcIn));
@@ -51,9 +51,9 @@ class MainNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(top: BorderSide(color: AppColors.border)),
+      decoration: BoxDecoration(
+        color: context.colors.surface,
+        border: Border(top: BorderSide(color: context.colors.border)),
       ),
       child: SafeArea(
         top: false,
@@ -74,19 +74,19 @@ class MainNav extends StatelessWidget {
                           height: 44,
                           padding: const EdgeInsets.symmetric(horizontal: 14),
                           decoration: BoxDecoration(
-                            color: i == selected ? AppColors.accent : null,
+                            color: i == selected ? context.colors.accent : null,
                             borderRadius: BorderRadius.circular(22),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              _icon20(items[i], i == selected),
+                              _icon20(context, items[i], i == selected),
                               const SizedBox(width: 6),
                               Text(
                                 items[i].label,
                                 style: appText(13,
                                     weight: i == selected ? FontWeight.w800 : FontWeight.w600,
-                                    color: i == selected ? AppColors.onAccent : AppColors.muted),
+                                    color: i == selected ? context.colors.onAccent : context.colors.muted),
                               ),
                             ],
                           ),

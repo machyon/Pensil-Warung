@@ -22,13 +22,13 @@ class ProductAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fallback = Center(child: Text(_initials, style: appText(size * 0.33, weight: FontWeight.w800, color: AppColors.label)));
+    final fallback = Center(child: Text(_initials, style: appText(size * 0.33, weight: FontWeight.w800, color: context.colors.label)));
     return ClipRRect(
       borderRadius: BorderRadius.circular(size * 0.3),
       child: Container(
         width: size,
         height: size,
-        color: AppColors.chip,
+        color: context.colors.chip,
         child: photoUrl == null
             ? fallback
             : Image.network(photoUrl!, fit: BoxFit.cover, errorBuilder: (_, _, _) {

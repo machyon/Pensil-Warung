@@ -59,7 +59,7 @@ class _MonthPickerState extends State<_MonthPicker> {
         ),
         const SizedBox(height: 16),
         Text('Catatan dimulai $firstLabel. Bulan yang belum lewat belum bisa dipilih.',
-            style: appText(13, color: AppColors.label)),
+            style: appText(13, color: context.colors.label)),
         const SizedBox(height: 16),
         Row(children: [
           Expanded(flex: 2, child: SecondaryButton(label: 'Batal', onPressed: () => Navigator.pop(context))),
@@ -89,15 +89,15 @@ class _MonthPickerState extends State<_MonthPicker> {
         child: Container(
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: on ? AppColors.accent : disabled ? AppColors.paper : AppColors.surface,
+            color: on ? context.colors.accent : disabled ? context.colors.paper : context.colors.surface,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: current ? AppColors.ink : on ? AppColors.accent : AppColors.border, width: current ? 2 : 1),
+            border: Border.all(color: current ? context.colors.ink : on ? context.colors.accent : context.colors.border, width: current ? 2 : 1),
           ),
           child: Text(
             _short[i],
             style: appText(16,
                 weight: on || current ? FontWeight.w800 : FontWeight.w600,
-                color: on ? AppColors.onAccent : disabled ? AppColors.faint : AppColors.ink)
+                color: on ? context.colors.onAccent : disabled ? context.colors.faint : context.colors.ink)
                 .copyWith(decoration: disabled ? TextDecoration.lineThrough : null),
           ),
         ),

@@ -20,7 +20,7 @@ class CategoryBadge extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         width: 44,
         height: 44,
-        decoration: BoxDecoration(color: AppColors.chip, borderRadius: BorderRadius.circular(14)),
-        child: Icon(categoryIcon(category), size: 22, color: AppColors.label),
+        decoration: BoxDecoration(color: context.colors.chip, borderRadius: BorderRadius.circular(14)),
+        child: Icon(categoryIcon(category), size: 22, color: context.colors.label),
       );
 }

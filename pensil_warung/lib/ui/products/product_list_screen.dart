@@ -67,15 +67,15 @@ class _BodyState extends State<_Body> {
           width: double.infinity,
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: AppColors.surface,
-            border: Border.all(color: AppColors.border),
+            color: context.colors.surface,
+            border: Border.all(color: context.colors.border),
             borderRadius: BorderRadius.circular(20),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('ATAU KETIK DI CATAT',
-                  style: appText(12, weight: FontWeight.w700, color: AppColors.muted, letterSpacing: 0.4)),
+                  style: appText(12, weight: FontWeight.w700, color: context.colors.muted, letterSpacing: 0.4)),
               const SizedBox(height: 6),
               Text('buat produk kerupuk harga 2000 stok 30', style: monoText(15)),
             ],
@@ -98,12 +98,12 @@ class _BodyState extends State<_Body> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
-              child: Text('${shown.length} produk', style: appText(13, weight: FontWeight.w600, color: AppColors.muted)),
+              child: Text('${shown.length} produk', style: appText(13, weight: FontWeight.w600, color: context.colors.muted)),
             ),
             Container(
               decoration: BoxDecoration(
-                color: AppColors.surface,
-                border: Border.all(color: AppColors.border),
+                color: context.colors.surface,
+                border: Border.all(color: context.colors.border),
                 borderRadius: BorderRadius.circular(24),
               ),
               clipBehavior: Clip.antiAlias,
@@ -115,7 +115,7 @@ class _BodyState extends State<_Body> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                         decoration: BoxDecoration(
-                          border: i == 0 ? null : const Border(top: BorderSide(color: AppColors.border)),
+                          border: i == 0 ? null : Border(top: BorderSide(color: context.colors.border)),
                         ),
                         child: Row(
                           children: [
@@ -126,15 +126,15 @@ class _BodyState extends State<_Body> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(shown[i].name, style: appText(17, weight: FontWeight.w700)),
-                                  Text(rupiah(shown[i].price), style: appText(14, color: AppColors.muted)),
+                                  Text(rupiah(shown[i].price), style: appText(14, color: context.colors.muted)),
                                 ],
                               ),
                             ),
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                              decoration: BoxDecoration(color: AppColors.chip, borderRadius: BorderRadius.circular(12)),
+                              decoration: BoxDecoration(color: context.colors.chip, borderRadius: BorderRadius.circular(12)),
                               child: Text('Stok ${shown[i].stock}',
-                                  style: appText(13, weight: FontWeight.w700, color: AppColors.label)),
+                                  style: appText(13, weight: FontWeight.w700, color: context.colors.label)),
                             ),
                           ],
                         ),
@@ -160,10 +160,10 @@ class _BodyState extends State<_Body> {
                   child: Container(
                     height: 52,
                     padding: const EdgeInsets.only(left: 18, right: 6),
-                    decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(26)),
+                    decoration: BoxDecoration(color: context.colors.surface, borderRadius: BorderRadius.circular(26)),
                     child: Row(
                       children: [
-                        const Icon(Icons.search_rounded, color: AppColors.label),
+                        Icon(Icons.search_rounded, color: context.colors.label),
                         const SizedBox(width: 12),
                         Expanded(
                           child: TextField(
@@ -172,7 +172,7 @@ class _BodyState extends State<_Body> {
                             style: appText(16),
                             decoration: InputDecoration(
                               hintText: 'Cari produk',
-                              hintStyle: appText(16, color: AppColors.faint),
+                              hintStyle: appText(16, color: context.colors.faint),
                               border: InputBorder.none,
                             ),
                           ),
@@ -180,7 +180,7 @@ class _BodyState extends State<_Body> {
                         if (vm.query.isNotEmpty)
                           IconButton(
                             tooltip: 'Hapus pencarian',
-                            icon: const Icon(Icons.close_rounded, color: AppColors.label),
+                            icon: Icon(Icons.close_rounded, color: context.colors.label),
                             onPressed: () {
                               _search.clear();
                               vm.setQuery('');
@@ -198,7 +198,7 @@ class _BodyState extends State<_Body> {
               right: 16,
               bottom: 16,
               child: Material(
-                color: AppColors.accent,
+                color: context.colors.accent,
                 borderRadius: BorderRadius.circular(18),
                 elevation: 4,
                 child: InkWell(
@@ -211,9 +211,9 @@ class _BodyState extends State<_Body> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.add_rounded, color: AppColors.onAccent),
+                          Icon(Icons.add_rounded, color: context.colors.onAccent),
                           const SizedBox(width: 8),
-                          Text('Tambah', style: appText(16, weight: FontWeight.w700, color: AppColors.onAccent)),
+                          Text('Tambah', style: appText(16, weight: FontWeight.w700, color: context.colors.onAccent)),
                         ],
                       ),
                     ),

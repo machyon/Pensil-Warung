@@ -32,14 +32,14 @@ class EmptyState extends StatelessWidget {
             Container(
               width: 72,
               height: 72,
-              decoration: const BoxDecoration(color: AppColors.chip, shape: BoxShape.circle),
-              child: Icon(icon, size: 32, color: AppColors.muted),
+              decoration: BoxDecoration(color: context.colors.chip, shape: BoxShape.circle),
+              child: Icon(icon, size: 32, color: context.colors.muted),
             ),
             const SizedBox(height: 16),
             Text(title, textAlign: TextAlign.center, style: appText(20, weight: FontWeight.w800)),
             if (text != null) ...[
               const SizedBox(height: 8),
-              Text(text!, textAlign: TextAlign.center, style: appText(15, color: AppColors.muted)),
+              Text(text!, textAlign: TextAlign.center, style: appText(15, color: context.colors.muted)),
             ],
             if (actionLabel != null) ...[
               const SizedBox(height: 24),

@@ -35,8 +35,8 @@ class ResultsCard extends StatelessWidget {
     final firstError = lines.where((l) => l.status == LineStatus.error).firstOrNull;
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: Border.all(color: AppColors.border),
+        color: context.colors.surface,
+        border: Border.all(color: context.colors.border),
         borderRadius: BorderRadius.circular(24),
       ),
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -46,18 +46,18 @@ class ResultsCard extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
             child: Text(resultHeader(result).toUpperCase(),
-                style: appText(13, weight: FontWeight.w700, color: AppColors.muted, letterSpacing: 0.4)),
+                style: appText(13, weight: FontWeight.w700, color: context.colors.muted, letterSpacing: 0.4)),
           ),
           for (var i = 0; i < lines.length; i++)
             _Row(lines[i], first: i == 0, onFix: onFix, trailing: trailing?.call(lines[i])),
           if (firstError != null)
             Container(
               padding: const EdgeInsets.fromLTRB(16, 6, 8, 6),
-              decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.border))),
+              decoration: BoxDecoration(border: Border(top: BorderSide(color: context.colors.border))),
               child: Row(children: [
                 Expanded(
                   child: Text('${result.errors} baris perlu dibetulkan',
-                      style: appText(14, weight: FontWeight.w700, color: AppColors.error)),
+                      style: appText(14, weight: FontWeight.w700, color: context.colors.error)),
                 ),
                 TextButton(
                   onPressed: () => onGoToLine(firstError.lineNo),
@@ -91,21 +91,21 @@ class _Row extends StatelessWidget {
   Widget build(BuildContext context) {
     final bad = l.status != LineStatus.ok;
     final isError = l.status == LineStatus.error;
-    final color = isError ? AppColors.error : AppColors.ink;
+    final color = isError ? context.colors.error : context.colors.ink;
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-      decoration: BoxDecoration(border: first ? null : const Border(top: BorderSide(color: AppColors.border))),
+      decoration: BoxDecoration(border: first ? null : Border(top: BorderSide(color: context.colors.border))),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
             width: 32,
             height: 32,
-            decoration: BoxDecoration(color: isError ? AppColors.errorBg : AppColors.chip, shape: BoxShape.circle),
+            decoration: BoxDecoration(color: isError ? context.colors.errorBg : context.colors.chip, shape: BoxShape.circle),
             child: Icon(
               isError ? Icons.error_outline_rounded : l.status == LineStatus.warning ? Icons.info_outline_rounded : Icons.check_rounded,
               size: 18,
-              color: isError ? AppColors.error : AppColors.ink,
+              color: isError ? context.colors.error : context.colors.ink,
             ),
           ),
           const SizedBox(width: 12),
@@ -113,14 +113,14 @@ class _Row extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (bad) Text('Baris ${l.lineNo}', style: appText(12, weight: FontWeight.w700, color: AppColors.muted)),
+                if (bad) Text('Baris ${l.lineNo}', style: appText(12, weight: FontWeight.w700, color: context.colors.muted)),
                 Text(bad ? l.raw : l.productName ?? l.raw, style: appText(16, weight: FontWeight.w700)),
                 Text(bad ? l.message : _detail(l),
-                    style: appText(13, weight: bad ? FontWeight.w600 : FontWeight.w500, color: bad ? color : AppColors.muted)),
+                    style: appText(13, weight: bad ? FontWeight.w600 : FontWeight.w500, color: bad ? color : context.colors.muted)),
                 if (l.hint != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
-                    child: Text.rich(TextSpan(style: appText(13, color: AppColors.muted), children: [
+                    child: Text.rich(TextSpan(style: appText(13, color: context.colors.muted), children: [
                       const TextSpan(text: 'Contoh: '),
                       TextSpan(text: l.hint, style: monoText(13)),
                     ])),
@@ -133,8 +133,8 @@ class _Row extends StatelessWidget {
                         child: OutlinedButton(
                           style: OutlinedButton.styleFrom(
                             minimumSize: const Size(0, 44),
-                            foregroundColor: AppColors.ink,
-                            side: const BorderSide(color: AppColors.fieldBorder),
+                            foregroundColor: context.colors.ink,
+                            side: BorderSide(color: context.colors.fieldBorder),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                           ),
                           onPressed: () => onFix(f),

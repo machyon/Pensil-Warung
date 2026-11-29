@@ -63,10 +63,10 @@ class _BodyState extends State<_Body> {
       children: [
         FormCard(children: [
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Email sekarang', style: appText(13, weight: FontWeight.w600, color: AppColors.muted)),
+            Text('Email sekarang', style: appText(13, weight: FontWeight.w600, color: context.colors.muted)),
             Text(current, style: appText(16, weight: FontWeight.w700)),
           ]),
-          const Divider(height: 1, color: AppColors.border),
+          Divider(height: 1, color: context.colors.border),
           LabeledField(
             label: 'Email baru',
             controller: _email,

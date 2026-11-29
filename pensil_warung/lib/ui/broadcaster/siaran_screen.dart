@@ -112,7 +112,7 @@ class _Label extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
-        child: Text(text, style: appText(13, weight: FontWeight.w600, color: AppColors.muted)),
+        child: Text(text, style: appText(13, weight: FontWeight.w600, color: context.colors.muted)),
       );
 }
 
@@ -127,7 +127,7 @@ class _List extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Column(children: [
           for (var i = 0; i < items.length; i++) ...[
-            if (i > 0) const Divider(height: 1, color: AppColors.border),
+            if (i > 0) Divider(height: 1, color: context.colors.border),
             BroadcastRow(b: items[i], countdown: countdown, onTap: () => context.push('/siaran/${items[i].id}')),
           ],
         ]),

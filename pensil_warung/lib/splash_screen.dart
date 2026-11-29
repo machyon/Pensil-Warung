@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'ui/core/theme.dart';
 
 /// Splash "00c" from the Design canvas. Pure look; `SplashGate` decides when to leave.
 class SplashScreen extends StatefulWidget {
@@ -11,8 +12,6 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMixin {
-  static const _ink = Color(0xFF1B1B19);
-  static const _paper = Color(0xFFF3F2F1);
 
   // Entrance: logo, wordmark and dots rise in with 0.2s stagger, 0.6s each.
   late final AnimationController _intro = AnimationController(
@@ -67,7 +66,7 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
             child: Container(
               width: 8,
               height: 8,
-              decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(4)),
+              decoration: BoxDecoration(color: context.colors.ink, borderRadius: BorderRadius.circular(4)),
             ),
           ),
         );
@@ -80,7 +79,7 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
     return Scaffold(
-      backgroundColor: _paper,
+      backgroundColor: context.colors.paper,
       body: Semantics(
         label: 'Pensil Warung sedang dimuat',
         liveRegion: true,
@@ -101,7 +100,7 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
                   fontSize: 24,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.5,
-                  color: _ink,
+                  color: context.colors.ink,
                 ),
               )),
               const SizedBox(height: 28),

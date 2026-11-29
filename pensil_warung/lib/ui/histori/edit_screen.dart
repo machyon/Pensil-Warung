@@ -49,7 +49,7 @@ class _Body extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
                     child: Text(
                       '${wibDateShort(vm.tx.occurredAt)} · ${wibTime(vm.tx.occurredAt)}',
-                      style: appText(14, color: AppColors.muted),
+                      style: appText(14, color: context.colors.muted),
                     ),
                   ),
                   AppCard(
@@ -87,18 +87,18 @@ class _Body extends StatelessWidget {
                       children: [
                         Text(
                           'SETELAH DISIMPAN',
-                          style: appText(13, weight: FontWeight.w700, color: AppColors.muted, letterSpacing: 0.4),
+                          style: appText(13, weight: FontWeight.w700, color: context.colors.muted, letterSpacing: 0.4),
                         ),
                         const SizedBox(height: 8),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          decoration: BoxDecoration(color: AppColors.paper, borderRadius: BorderRadius.circular(12)),
+                          decoration: BoxDecoration(color: context.colors.paper, borderRadius: BorderRadius.circular(12)),
                           child: Row(
                             children: [
                               Expanded(
                                 child: Text(
                                   'Total',
-                                  style: appText(13, weight: FontWeight.w600, color: AppColors.muted),
+                                  style: appText(13, weight: FontWeight.w600, color: context.colors.muted),
                                 ),
                               ),
                               Text(
@@ -106,13 +106,13 @@ class _Body extends StatelessWidget {
                                 style: appText(
                                   15,
                                   weight: FontWeight.w600,
-                                  color: AppColors.muted,
+                                  color: context.colors.muted,
                                 ).copyWith(decoration: vm.changed ? TextDecoration.lineThrough : null),
                               ),
                               if (vm.changed) ...[
-                                const Padding(
+                                Padding(
                                   padding: EdgeInsets.symmetric(horizontal: 8),
-                                  child: Icon(Icons.arrow_forward, size: 16, color: AppColors.muted),
+                                  child: Icon(Icons.arrow_forward, size: 16, color: context.colors.muted),
                                 ),
                                 Text(rupiah(vm.newTotal), style: appText(16, weight: FontWeight.w800)),
                               ],
@@ -126,7 +126,7 @@ class _Body extends StatelessWidget {
                                     ? 'Stok tidak berubah. Transaksi asli tetap tercatat di riwayat ubahan.'
                                     : 'Belum ada yang diubah.'
                               : 'Stok ${notes.join(', ')}. Transaksi asli tetap tercatat di riwayat ubahan.',
-                          style: appText(13, color: AppColors.label),
+                          style: appText(13, color: context.colors.label),
                         ),
                       ],
                     ),
@@ -136,7 +136,7 @@ class _Body extends StatelessWidget {
                       padding: const EdgeInsets.fromLTRB(8, 12, 8, 0),
                       child: Text(
                         vm.error!,
-                        style: appText(14, weight: FontWeight.w600, color: AppColors.error),
+                        style: appText(14, weight: FontWeight.w600, color: context.colors.error),
                       ),
                     ),
                 ],
@@ -144,9 +144,9 @@ class _Body extends StatelessWidget {
             ),
             Container(
               padding: const EdgeInsets.all(16),
-              decoration: const BoxDecoration(
-                color: AppColors.surface,
-                border: Border(top: BorderSide(color: AppColors.border)),
+              decoration: BoxDecoration(
+                color: context.colors.surface,
+                border: Border(top: BorderSide(color: context.colors.border)),
               ),
               child: PrimaryButton(
                 label: 'Simpan perubahan',
@@ -194,7 +194,7 @@ class _LineTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(l.name, style: appText(16, weight: FontWeight.w700)),
-                    Text('${rupiah(l.unitPrice)} · $note', style: appText(13, color: AppColors.muted)),
+                    Text('${rupiah(l.unitPrice)} · $note', style: appText(13, color: context.colors.muted)),
                   ],
                 ),
               ),
@@ -211,7 +211,7 @@ class _LineTile extends StatelessWidget {
             child: Row(
               children: [
                 Container(
-                  decoration: BoxDecoration(color: AppColors.paper, borderRadius: BorderRadius.circular(18)),
+                  decoration: BoxDecoration(color: context.colors.paper, borderRadius: BorderRadius.circular(18)),
                   padding: const EdgeInsets.all(2),
                   child: Row(
                     children: [
@@ -240,7 +240,7 @@ class _LineTile extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: Text(
                   err,
-                  style: appText(13, weight: FontWeight.w600, color: AppColors.error),
+                  style: appText(13, weight: FontWeight.w600, color: context.colors.error),
                 ),
               ),
             ),
@@ -266,8 +266,8 @@ class _StepButton extends StatelessWidget {
       child: Container(
         width: 44,
         height: 44,
-        decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(16)),
-        child: Icon(icon, size: 18, color: onTap == null ? AppColors.faint : AppColors.ink),
+        decoration: BoxDecoration(color: context.colors.surface, borderRadius: BorderRadius.circular(16)),
+        child: Icon(icon, size: 18, color: onTap == null ? context.colors.faint : context.colors.ink),
       ),
     ),
   );
@@ -303,7 +303,7 @@ class _ProductPickerState extends State<_ProductPicker> {
             hintText: 'Cari barang',
             prefixIcon: const Icon(Icons.search),
             filled: true,
-            fillColor: AppColors.paper,
+            fillColor: context.colors.paper,
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
           ),
         ),
@@ -312,7 +312,7 @@ class _ProductPickerState extends State<_ProductPicker> {
           height: 340,
           child: shown.isEmpty
               ? Center(
-                  child: Text('Barang tidak ditemukan', style: appText(15, color: AppColors.muted)),
+                  child: Text('Barang tidak ditemukan', style: appText(15, color: context.colors.muted)),
                 )
               : ListView(
                   children: [
@@ -321,7 +321,7 @@ class _ProductPickerState extends State<_ProductPicker> {
                         contentPadding: EdgeInsets.zero,
                         leading: ProductAvatar(name: p.name, size: 44, photoUrl: p.photoUrl),
                         title: Text(p.name, style: appText(16, weight: FontWeight.w700)),
-                        subtitle: Text('${rupiah(p.price)} · stok ${p.stock}', style: appText(13, color: AppColors.muted)),
+                        subtitle: Text('${rupiah(p.price)} · stok ${p.stock}', style: appText(13, color: context.colors.muted)),
                         onTap: () => Navigator.pop(context, p),
                       ),
                   ],

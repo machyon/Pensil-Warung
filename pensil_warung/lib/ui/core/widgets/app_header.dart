@@ -42,7 +42,7 @@ class AppHeader extends StatelessWidget {
                   ),
                 ),
                 if (subtitle != null)
-                  Text(subtitle!, style: appText(14, color: AppColors.muted)),
+                  Text(subtitle!, style: appText(14, color: context.colors.muted)),
               ],
             ),
           ),
@@ -62,9 +62,9 @@ class AppHeader extends StatelessWidget {
                         width: 10,
                         height: 10,
                         decoration: BoxDecoration(
-                          color: AppColors.error,
+                          color: context.colors.error,
                           shape: BoxShape.circle,
-                          border: Border.all(color: AppColors.paper, width: 2),
+                          border: Border.all(color: context.colors.paper, width: 2),
                         ),
                       ),
                     ),
@@ -94,9 +94,9 @@ class AvatarButton extends StatelessWidget {
           width: 44,
           height: 44,
           alignment: Alignment.center,
-          decoration: const BoxDecoration(color: AppColors.avatar, shape: BoxShape.circle),
+          decoration: BoxDecoration(color: context.colors.avatar, shape: BoxShape.circle),
           child: Text(name.isEmpty ? '?' : name[0].toUpperCase(),
-              style: appText(16, weight: FontWeight.w800, color: AppColors.surface)),
+              style: appText(16, weight: FontWeight.w800, color: context.colors.onAvatar)),
         ),
       ),
     );

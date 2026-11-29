@@ -20,14 +20,14 @@ class LegalScreen extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: Text('Berlaku sejak $legalEffectiveDate', style: appText(14, color: AppColors.muted)),
+          child: Text('Berlaku sejak $legalEffectiveDate', style: appText(14, color: context.colors.muted)),
         ),
         AppCard(
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-              child: Text('ISI', style: appText(13, weight: FontWeight.w700, color: AppColors.muted, letterSpacing: 0.4)),
+              child: Text('ISI', style: appText(13, weight: FontWeight.w700, color: context.colors.muted, letterSpacing: 0.4)),
             ),
             for (var i = 0; i < sections.length; i++)
               InkWell(
@@ -47,7 +47,7 @@ class LegalScreen extends StatelessWidget {
             for (var i = 0; i < sections.length; i++) ...[
               if (i > 0) ...[
                 const SizedBox(height: 20),
-                const Divider(height: 1, color: AppColors.border),
+                Divider(height: 1, color: context.colors.border),
                 const SizedBox(height: 20),
               ],
               Column(

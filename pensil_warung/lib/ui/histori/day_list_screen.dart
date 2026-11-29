@@ -88,11 +88,11 @@ class _BodyState extends State<_Body> {
                                   child: Row(children: [
                                     Expanded(
                                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                        Text(widget.date == HistoriViewModel.today ? 'Jualan hari ini' : 'Jualan hari itu', style: appText(14, weight: FontWeight.w600, color: AppColors.muted)),
+                                        Text(widget.date == HistoriViewModel.today ? 'Jualan hari ini' : 'Jualan hari itu', style: appText(14, weight: FontWeight.w600, color: context.colors.muted)),
                                         Text(rupiah(d.revenue), style: appText(26, weight: FontWeight.w800)),
                                       ]),
                                     ),
-                                    Text('${d.count} transaksi', style: appText(15, weight: FontWeight.w700, color: AppColors.label)),
+                                    Text('${d.count} transaksi', style: appText(15, weight: FontWeight.w700, color: context.colors.label)),
                                   ]),
                                 ),
                               const SizedBox(height: 12),
@@ -132,7 +132,7 @@ class _Row extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Row(children: [
-          SizedBox(width: 44, child: Text(wibTime(row.occurredAt), style: appText(14, weight: FontWeight.w700, color: AppColors.muted))),
+          SizedBox(width: 44, child: Text(wibTime(row.occurredAt), style: appText(14, weight: FontWeight.w700, color: context.colors.muted))),
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -141,15 +141,15 @@ class _Row extends StatelessWidget {
                 Container(
                   margin: const EdgeInsets.only(top: 4),
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(color: AppColors.errorBg, borderRadius: BorderRadius.circular(8)),
-                  child: Text('Dibatalkan', style: appText(12, weight: FontWeight.w700, color: AppColors.error)),
+                  decoration: BoxDecoration(color: context.colors.errorBg, borderRadius: BorderRadius.circular(8)),
+                  child: Text('Dibatalkan', style: appText(12, weight: FontWeight.w700, color: context.colors.error)),
                 ),
             ]),
           ),
           const SizedBox(width: 12),
           Text(
             rupiah(row.total),
-            style: appText(15, weight: FontWeight.w800, color: row.voided ? AppColors.faint : AppColors.ink)
+            style: appText(15, weight: FontWeight.w800, color: row.voided ? context.colors.faint : context.colors.ink)
                 .copyWith(decoration: row.voided ? TextDecoration.lineThrough : null),
           ),
         ]),

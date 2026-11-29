@@ -95,7 +95,7 @@ class _Header extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('Notifikasi', style: appText(30, weight: FontWeight.w800, letterSpacing: -0.5)),
-                  Text(subtitle, style: appText(14, color: AppColors.muted)),
+                  Text(subtitle, style: appText(14, color: context.colors.muted)),
                 ],
               ),
             ),
@@ -116,7 +116,7 @@ class _Filter extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         height: 52,
         padding: const EdgeInsets.all(4),
-        decoration: BoxDecoration(color: AppColors.disabled, borderRadius: BorderRadius.circular(26)),
+        decoration: BoxDecoration(color: context.colors.disabled, borderRadius: BorderRadius.circular(26)),
         child: Row(
           children: [
             for (final (label, unread) in [('Semua', false), ('Belum dibaca', true)])
@@ -130,14 +130,14 @@ class _Filter extends StatelessWidget {
                     child: Container(
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: unread == selectedUnread ? AppColors.accent : null,
+                        color: unread == selectedUnread ? context.colors.accent : null,
                         borderRadius: BorderRadius.circular(22),
                       ),
                       child: Text(
                         label,
                         style: appText(14,
                             weight: unread == selectedUnread ? FontWeight.w800 : FontWeight.w600,
-                            color: unread == selectedUnread ? AppColors.onAccent : AppColors.ink),
+                            color: unread == selectedUnread ? context.colors.onAccent : context.colors.ink),
                       ),
                     ),
                   ),
@@ -171,19 +171,19 @@ class _Row extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text('${b.categoryLabel} · ${timeAgo(b.shownAt)}',
-                              style: appText(13, weight: FontWeight.w700, color: AppColors.muted)),
+                              style: appText(13, weight: FontWeight.w700, color: context.colors.muted)),
                         ),
                         if (unread)
                           Semantics(
                             label: 'Belum dibaca',
-                            child: Container(width: 10, height: 10, decoration: const BoxDecoration(color: AppColors.error, shape: BoxShape.circle)),
+                            child: Container(width: 10, height: 10, decoration: BoxDecoration(color: context.colors.error, shape: BoxShape.circle)),
                           ),
                       ],
                     ),
                     const SizedBox(height: 2),
                     Text(b.title, style: appText(17, weight: FontWeight.w800)),
                     const SizedBox(height: 4),
-                    Text(b.summary, style: appText(15, color: AppColors.label).copyWith(height: 21 / 15)),
+                    Text(b.summary, style: appText(15, color: context.colors.label).copyWith(height: 21 / 15)),
                   ],
                 ),
               ),
@@ -203,11 +203,11 @@ class _DetailBody extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('${b.categoryLabel} · ${timeAgo(b.shownAt)}', style: appText(13, weight: FontWeight.w700, color: AppColors.muted)),
+          Text('${b.categoryLabel} · ${timeAgo(b.shownAt)}', style: appText(13, weight: FontWeight.w700, color: context.colors.muted)),
           const SizedBox(height: 4),
           Text(b.title, style: appText(20, weight: FontWeight.w800)),
           const SizedBox(height: 8),
-          Text(b.summary, style: appText(15, color: AppColors.label)),
+          Text(b.summary, style: appText(15, color: context.colors.label)),
           if (b.hasBody)
             FutureBuilder<String?>(
               future: body,
@@ -216,7 +216,7 @@ class _DetailBody extends StatelessWidget {
                 child: snap.connectionState != ConnectionState.done
                     ? const Center(child: CircularProgressIndicator())
                     : Text(snap.hasError ? 'Isi lengkap belum bisa dimuat. Coba lagi nanti.' : snap.data ?? '',
-                        style: appText(15, color: snap.hasError ? AppColors.error : AppColors.ink).copyWith(height: 22 / 15)),
+                        style: appText(15, color: snap.hasError ? context.colors.error : context.colors.ink).copyWith(height: 22 / 15)),
               ),
             ),
         ],

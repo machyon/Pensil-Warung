@@ -27,21 +27,21 @@ class SavedCardView extends StatelessWidget {
                 Container(
                   width: 32,
                   height: 32,
-                  decoration: const BoxDecoration(color: AppColors.accent, shape: BoxShape.circle),
-                  child: const Icon(Icons.check_rounded, size: 20, color: AppColors.onAccent),
+                  decoration: BoxDecoration(color: context.colors.accent, shape: BoxShape.circle),
+                  child: Icon(Icons.check_rounded, size: 20, color: context.colors.onAccent),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text('Baru saja disimpan', style: appText(16, weight: FontWeight.w800)),
                     Text('${wibTime(tx.occurredAt)} · ${tx.items.length} barang',
-                        style: appText(13, color: AppColors.muted)),
+                        style: appText(13, color: context.colors.muted)),
                   ]),
                 ),
                 Text(rupiah(tx.total), style: appText(20, weight: FontWeight.w800)),
               ]),
               const SizedBox(height: 10),
-              Text(tx.summary, style: appText(15, color: AppColors.label)),
+              Text(tx.summary, style: appText(15, color: context.colors.label)),
               const SizedBox(height: 6),
               InkWell(
                 onTap: () {
@@ -63,7 +63,7 @@ class SavedCardView extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(8, 12, 8, 0),
             child: Text('Hari ini: ${today.count} transaksi · ${rupiah(today.revenue)}',
-                style: appText(14, weight: FontWeight.w600, color: AppColors.muted)),
+                style: appText(14, weight: FontWeight.w600, color: context.colors.muted)),
           ),
       ],
     );

@@ -39,7 +39,7 @@ class TulisScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(24, 12, 20, 8),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('Siaran baru', style: appText(30, weight: FontWeight.w800, letterSpacing: -0.5)),
-              Text('Langkah 1 dari 2 · Tulis pesan', style: appText(14, color: AppColors.muted)),
+              Text('Langkah 1 dari 2 · Tulis pesan', style: appText(14, color: context.colors.muted)),
             ]),
           ),
         Expanded(
@@ -51,11 +51,11 @@ class TulisScreen extends StatelessWidget {
         ),
         Container(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-          decoration: const BoxDecoration(color: AppColors.surface, border: Border(top: BorderSide(color: AppColors.border))),
+          decoration: BoxDecoration(color: context.colors.surface, border: Border(top: BorderSide(color: context.colors.border))),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             if (!ready) ...[
               Text('Isi judul dan ringkasan dulu',
-                  textAlign: TextAlign.center, style: appText(13, weight: FontWeight.w600, color: AppColors.muted)),
+                  textAlign: TextAlign.center, style: appText(13, weight: FontWeight.w600, color: context.colors.muted)),
               const SizedBox(height: 8),
             ],
             PrimaryButton(label: 'Lanjut Jadwalkan', onPressed: ready ? () => context.push('/tulis/kirim') : null),
@@ -101,13 +101,13 @@ class _FormState extends State<_Form> {
             Container(
               width: 44,
               height: 44,
-              decoration: BoxDecoration(color: AppColors.chip, borderRadius: BorderRadius.circular(14)),
-              child: const Icon(Icons.groups_outlined, size: 22, color: AppColors.label),
+              decoration: BoxDecoration(color: context.colors.chip, borderRadius: BorderRadius.circular(14)),
+              child: Icon(Icons.groups_outlined, size: 22, color: context.colors.label),
             ),
             const SizedBox(width: 14),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Dikirim ke', style: appText(13, weight: FontWeight.w600, color: AppColors.muted)),
+                Text('Dikirim ke', style: appText(13, weight: FontWeight.w600, color: context.colors.muted)),
                 Text('Semua pengguna · ${widget.recipients}', style: appText(16, weight: FontWeight.w700)),
               ]),
             ),
@@ -165,18 +165,18 @@ class _CategoryButton extends StatelessWidget {
         button: true,
         selected: on,
         child: Material(
-          color: on ? AppColors.accent : AppColors.surface,
+          color: on ? context.colors.accent : context.colors.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
-            side: BorderSide(color: on ? AppColors.accent : AppColors.fieldBorder),
+            side: BorderSide(color: on ? context.colors.accent : context.colors.fieldBorder),
           ),
           child: InkWell(
             borderRadius: BorderRadius.circular(18),
             onTap: onTap,
             child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(categoryIcon(id), size: 20, color: on ? AppColors.onAccent : AppColors.ink),
+              Icon(categoryIcon(id), size: 20, color: on ? context.colors.onAccent : context.colors.ink),
               const SizedBox(width: 8),
-              Text(label, style: appText(15, weight: on ? FontWeight.w800 : FontWeight.w600, color: on ? AppColors.onAccent : AppColors.ink)),
+              Text(label, style: appText(15, weight: on ? FontWeight.w800 : FontWeight.w600, color: on ? context.colors.onAccent : context.colors.ink)),
             ]),
           ),
         ),
@@ -213,12 +213,12 @@ class _Field extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 4),
         child: Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
           Text(label, style: appText(15, weight: FontWeight.w700)),
-          if (optional) Text(' (opsional)', style: appText(15, color: AppColors.muted)),
+          if (optional) Text(' (opsional)', style: appText(15, color: context.colors.muted)),
           const Spacer(),
           if (max != null)
             ValueListenableBuilder<TextEditingValue>(
               valueListenable: controller,
-              builder: (_, v, _) => Text('${v.text.length}/$max', style: appText(13, weight: FontWeight.w600, color: AppColors.muted)),
+              builder: (_, v, _) => Text('${v.text.length}/$max', style: appText(13, weight: FontWeight.w600, color: context.colors.muted)),
             ),
         ]),
       ),
@@ -234,16 +234,16 @@ class _Field extends StatelessWidget {
         decoration: InputDecoration(
           counterText: '',
           filled: true,
-          fillColor: AppColors.surface,
+          fillColor: context.colors.surface,
           contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: lines == 1 ? 15 : 14),
-          enabledBorder: _border(AppColors.fieldBorder),
-          focusedBorder: _border(AppColors.ink, 2),
+          enabledBorder: _border(context.colors.fieldBorder),
+          focusedBorder: _border(context.colors.ink, 2),
         ),
       ),
       if (help != null)
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
-          child: Text(help!, style: appText(13, color: AppColors.muted).copyWith(height: 18 / 13)),
+          child: Text(help!, style: appText(13, color: context.colors.muted).copyWith(height: 18 / 13)),
         ),
     ]);
   }

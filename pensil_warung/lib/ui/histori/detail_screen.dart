@@ -52,7 +52,7 @@ class _Body extends StatelessWidget {
             if (tx != null && !tx.voided)
               Container(
                 padding: const EdgeInsets.all(16),
-                decoration: const BoxDecoration(color: AppColors.surface, border: Border(top: BorderSide(color: AppColors.border))),
+                decoration: BoxDecoration(color: context.colors.surface, border: Border(top: BorderSide(color: context.colors.border))),
                 child: Row(children: [
                   Expanded(flex: 10, child: SecondaryButton(label: 'Batalkan', onPressed: () => _void(context, tx))),
                   const SizedBox(width: 12),
@@ -94,7 +94,7 @@ class _Content extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
           child: Row(children: [
-            Expanded(child: Text('${wibDateShort(tx.occurredAt)} · ${wibTime(tx.occurredAt)}', style: appText(14, color: AppColors.muted))),
+            Expanded(child: Text('${wibDateShort(tx.occurredAt)} · ${wibTime(tx.occurredAt)}', style: appText(14, color: context.colors.muted))),
             if (tx.voided) _Tag(replaced ? 'Diganti' : 'Dibatalkan'),
           ]),
         ),
@@ -109,7 +109,7 @@ class _Content extends StatelessWidget {
                     replaced
                         ? 'Transaksi ini sudah diganti dengan versi baru.'
                         : 'Transaksi ini dibatalkan${tx.voidReason == null ? '' : ': ${tx.voidReason}'}. Tidak dihitung dalam jualan.',
-                    style: appText(14, color: AppColors.label),
+                    style: appText(14, color: context.colors.label),
                   ),
                 ),
                 if (replaced) Text('Lihat', style: appText(14, weight: FontWeight.w800)),
@@ -133,7 +133,7 @@ class _Content extends StatelessWidget {
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(it.name, style: appText(16, weight: FontWeight.w700)),
-                      Text('${it.quantity} × ${rupiah(it.unitPrice)}', style: appText(13, color: AppColors.muted)),
+                      Text('${it.quantity} × ${rupiah(it.unitPrice)}', style: appText(13, color: context.colors.muted)),
                     ]),
                   ),
                   Text(rupiah(it.lineTotal), style: appText(16, weight: FontWeight.w700)),
@@ -144,9 +144,9 @@ class _Content extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
               child: Row(children: [
-                Expanded(child: Text('Total', style: appText(14, weight: FontWeight.w700, color: AppColors.label))),
+                Expanded(child: Text('Total', style: appText(14, weight: FontWeight.w700, color: context.colors.label))),
                 Text(rupiah(tx.total),
-                    style: appText(22, weight: FontWeight.w800, letterSpacing: -0.4, color: tx.voided ? AppColors.faint : AppColors.ink)
+                    style: appText(22, weight: FontWeight.w800, letterSpacing: -0.4, color: tx.voided ? context.colors.faint : context.colors.ink)
                         .copyWith(decoration: tx.voided ? TextDecoration.lineThrough : null)),
               ]),
             ),
@@ -155,12 +155,12 @@ class _Content extends StatelessWidget {
         const SizedBox(height: 12),
         AppCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('DITULIS DI CATAT', style: appText(13, weight: FontWeight.w700, color: AppColors.muted, letterSpacing: 0.4)),
+            Text('DITULIS DI CATAT', style: appText(13, weight: FontWeight.w700, color: context.colors.muted, letterSpacing: 0.4)),
             const SizedBox(height: 8),
             Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(color: AppColors.paper, borderRadius: BorderRadius.circular(14)),
+              decoration: BoxDecoration(color: context.colors.paper, borderRadius: BorderRadius.circular(14)),
               child: Text(tx.rawText, style: monoText(15).copyWith(height: 26 / 15)),
             ),
           ]),
@@ -178,11 +178,11 @@ class _Content extends StatelessWidget {
                 padding: const EdgeInsets.all(16),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
-                    Expanded(child: Text('Diubah ${wibRelative(h.revisedAt)}', style: appText(13, weight: FontWeight.w700, color: AppColors.muted))),
+                    Expanded(child: Text('Diubah ${wibRelative(h.revisedAt)}', style: appText(13, weight: FontWeight.w700, color: context.colors.muted))),
                     Text(rupiah(h.total), style: appText(15, weight: FontWeight.w800)),
                   ]),
                   const SizedBox(height: 4),
-                  for (final it in h.items) Text('${it.name} ${it.quantity} × ${rupiah(it.unitPrice)}', style: appText(14, color: AppColors.label)),
+                  for (final it in h.items) Text('${it.name} ${it.quantity} × ${rupiah(it.unitPrice)}', style: appText(14, color: context.colors.label)),
                 ]),
               ),
             ],
@@ -204,7 +204,7 @@ class _InfoRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Row(children: [
             Expanded(child: Text(label, style: appText(15, weight: FontWeight.w700))),
-            Text(value, style: appText(15, color: AppColors.muted)),
+            Text(value, style: appText(15, color: context.colors.muted)),
           ]),
         ),
       );
@@ -217,7 +217,7 @@ class _Tag extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-        decoration: BoxDecoration(color: AppColors.errorBg, borderRadius: BorderRadius.circular(8)),
-        child: Text(text, style: appText(12, weight: FontWeight.w700, color: AppColors.error)),
+        decoration: BoxDecoration(color: context.colors.errorBg, borderRadius: BorderRadius.circular(8)),
+        child: Text(text, style: appText(12, weight: FontWeight.w700, color: context.colors.error)),
       );
 }
