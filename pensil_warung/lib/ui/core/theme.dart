@@ -96,7 +96,7 @@ class AppColors extends ThemeExtension<AppColors> {
     danger: Color(0xFFFF453A),
     track: Color(0xFF31302F),
     shadow: Color(0x66000000),
-    onDanger: Color(0xFFFFFFFF),
+    onDanger: Color(0xFF11100F),
     onAvatar: Color(0xFFEAE9E7),
   );
 
