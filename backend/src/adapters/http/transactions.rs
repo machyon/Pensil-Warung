@@ -7,7 +7,8 @@ use axum::http::StatusCode;
 use axum::routing::{get, post};
 use axum::{Json, Router};
 use serde::{Deserialize, Serialize};
-use serde_json::json;
+use serde_json::{Number, json};
+use uuid::Uuid;
 
 use super::error::{AppError, ErrorCode};
 use super::extract::{ApiJson, ApiPath, ApiQuery};
@@ -16,12 +17,11 @@ use super::state::AppState;
 use crate::application::context::Ctx;
 use crate::application::ports::paging::{Cursor, Page, clamp_limit};
 use crate::application::usecases::transactions::{self as uc, TransactionError};
-use crate::auth::extractor::AuthUser;
-use crate::auth::perms::Perm;
+use crate::catat::dto::{LineError, lines_invalid};
 use crate::domain::transactions::{
-    DaySummary, HistoryEntry, Transaction, TransactionItem, TransactionListItem,
+    DaySummary, HistoryEntry, LineProblem, ReviseLine, ReviseShape, Transaction, TransactionItem,
+    TransactionListItem,
 };
-use crate::transactions::revise::{ReviseRequest, revise};
 
 pub fn routes() -> Router<AppState> {
     Router::new()
@@ -49,9 +49,53 @@ impl From<TransactionError> for AppError {
             TransactionError::Forbidden => AppError::forbidden(),
             TransactionError::NotFound => AppError::not_found(),
             TransactionError::AlreadyVoided => AppError::new(ErrorCode::AlreadyVoided),
+            TransactionError::ReviseShape(shape) => {
+                let reason = match shape {
+                    ReviseShape::ItemCount => "items harus berisi 1-200 item.",
+                    ReviseShape::ItemRef => {
+                        "Setiap item harus punya salah satu dari item_id atau product_id."
+                    }
+                };
+                AppError::new(ErrorCode::InvalidBody)
+                    .with_status(StatusCode::UNPROCESSABLE_ENTITY)
+                    .with_details(json!({ "reason": reason }))
+            }
+            TransactionError::LinesInvalid(invalid) => {
+                let lines: Vec<LineError> = invalid
+                    .lines
+                    .into_iter()
+                    .map(|i| line_error(i.line_no, i.problem))
+                    .collect();
+                lines_invalid(&lines)
+            }
+            TransactionError::NoChanges => AppError::new(ErrorCode::NoChanges),
             TransactionError::Repo(e) => e.into(),
         }
     }
+}
+
+fn line_error(line_no: u32, problem: LineProblem) -> LineError {
+    let (code, message) = match problem {
+        LineProblem::ItemNotFound => (
+            ErrorCode::ItemNotFound,
+            "Item bukan bagian dari transaksi ini.".to_owned(),
+        ),
+        LineProblem::ProductNotFound => (
+            ErrorCode::ProductNotFound,
+            "Produk tidak ditemukan.".to_owned(),
+        ),
+        LineProblem::InvalidQuantity(None) => {
+            (ErrorCode::InvalidQuantity, "Jumlah tidak valid.".to_owned())
+        }
+        LineProblem::InvalidQuantity(Some(v)) => (
+            ErrorCode::InvalidQuantity,
+            AppError::from(v).message().to_owned(),
+        ),
+        LineProblem::StockInsufficient => {
+            (ErrorCode::StockInsufficient, "Stok tidak cukup.".to_owned())
+        }
+    };
+    LineError::new(line_no, code, message)
 }
 
 /// Items named in a list row's `summary` before " +N lainnya".
@@ -279,22 +323,44 @@ async fn void_one(
     Ok(Json(uc::void(&state.db, &ctx, id, read).await?.into()))
 }
 
-/// Until revise moves (branch 22): the old permission check and pool.
+#[derive(Deserialize)]
+struct ReviseRequest {
+    client_uuid: Uuid,
+    items: Vec<ReviseItem>,
+}
+
+/// `{item_id, quantity}` keeps an old item, `{product_id, quantity}` adds one.
+/// The quantity is a JSON number so `2.5` is a line error, not a 400.
+#[derive(Deserialize)]
+struct ReviseItem {
+    item_id: Option<i64>,
+    product_id: Option<i64>,
+    quantity: Number,
+}
+
 async fn revise_one(
     State(state): State<AppState>,
-    user: AuthUser,
+    ctx: Ctx,
     ApiPath(id): ApiPath<i64>,
     ApiJson(req): ApiJson<ReviseRequest>,
 ) -> Result<(StatusCode, Json<TransactionResponse>), AppError> {
-    state.perms.require(&user, Perm::TransactionCreate)?;
-    state.perms.require(&user, Perm::TransactionVoid)?;
-    let (created, t) = revise(&state.pool, user.id, id, req).await?;
+    let lines: Vec<ReviseLine> = req
+        .items
+        .into_iter()
+        .map(|l| ReviseLine {
+            item_id: l.item_id,
+            product_id: l.product_id,
+            // None when not representable (such as `1e30`).
+            quantity: l.quantity.to_string().parse().ok(),
+        })
+        .collect();
+    let (created, t) = uc::revise(&state.db, &ctx, id, req.client_uuid, &lines).await?;
     let status = if created {
         StatusCode::CREATED
     } else {
         StatusCode::OK
     };
-    Ok((status, Json(t)))
+    Ok((status, Json(t.into())))
 }
 
 #[cfg(test)]

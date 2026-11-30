@@ -1,16 +1,22 @@
-//! Transaction use cases: the day list, detail and void.
+//! Transaction use cases: the day list, detail, void and revise.
 
 use thiserror::Error;
 use time::{Date, OffsetDateTime};
+use uuid::Uuid;
 
 use crate::application::context::{Ctx, Forbidden};
 use crate::application::ports::clock::Clock;
 use crate::application::ports::db::{Database, RepoError, Session};
+use crate::application::ports::products::ProductRepo;
 use crate::application::ports::transactions::TransactionRepo;
 use crate::domain::auth::Perm;
 use crate::domain::shared::time::{parse_day, wib_date};
 use crate::domain::shared::validation::Validation;
-use crate::domain::transactions::{DaySummary, Transaction, TransactionListItem, void_reason};
+use crate::domain::transactions::{
+    DaySummary, LineIssue, LineProblem, ReviseInvalid, ReviseLine, ReviseRefused, ReviseShape,
+    Transaction, TransactionListItem, TransactionStatus, plan_revision, revise_product_ids,
+    revise_shape, void_reason,
+};
 
 #[derive(Debug, Error, PartialEq, Eq)]
 pub enum TransactionError {
@@ -31,6 +37,12 @@ pub enum TransactionError {
     NotFound,
     #[error("transaction already voided")]
     AlreadyVoided,
+    #[error("malformed revision")]
+    ReviseShape(ReviseShape),
+    #[error("revision lines invalid")]
+    LinesInvalid(ReviseInvalid),
+    #[error("revision changes nothing")]
+    NoChanges,
     #[error(transparent)]
     Repo(#[from] RepoError),
 }
@@ -121,6 +133,113 @@ where
             Ok(t)
         }
     }
+}
+
+/// Revises the user's transaction `id`: voids it and stores the replacement
+/// (same `occurred_at`) in one DB transaction. Returns whether a new row was
+/// created (`false` is a retry that replays the stored one).
+pub async fn revise<D>(
+    db: &D,
+    ctx: &Ctx,
+    id: i64,
+    client_uuid: Uuid,
+    lines: &[ReviseLine],
+) -> Result<(bool, Transaction), TransactionError>
+where
+    D: Database,
+    D::Session: TransactionRepo + ProductRepo,
+{
+    ctx.require(Perm::TransactionCreate)?;
+    ctx.require(Perm::TransactionVoid)?;
+    revise_shape(lines).map_err(TransactionError::ReviseShape)?;
+    let user = ctx.actor.id;
+    let stored = db
+        .session()
+        .await?
+        .find_by_client_uuid(user, client_uuid)
+        .await?;
+    if let Some(t) = stored {
+        return Ok((false, t));
+    }
+    match revise_in_tx(db, user, id, client_uuid, lines).await {
+        Ok(t) => Ok((true, t)),
+        Err(e) => {
+            // A concurrent retry may have won the lock and stored the sale.
+            let stored = db
+                .session()
+                .await?
+                .find_by_client_uuid(user, client_uuid)
+                .await?;
+            stored.map(|t| (false, t)).ok_or(e)
+        }
+    }
+}
+
+async fn revise_in_tx<D>(
+    db: &D,
+    user: Uuid,
+    id: i64,
+    client_uuid: Uuid,
+    lines: &[ReviseLine],
+) -> Result<Transaction, TransactionError>
+where
+    D: Database,
+    D::Session: TransactionRepo + ProductRepo,
+{
+    let mut s = db.begin().await?;
+    let old = s
+        .find_for_update(user, id)
+        .await?
+        .ok_or(TransactionError::NotFound)?;
+    if old.status != TransactionStatus::Completed {
+        return Err(TransactionError::AlreadyVoided);
+    }
+    let products = s.lock_many(user, &revise_product_ids(&old, lines)).await?;
+    let plan = plan_revision(&old, &products, lines).map_err(|r| match r {
+        ReviseRefused::Invalid(i) => TransactionError::LinesInvalid(i),
+        ReviseRefused::NoChanges => TransactionError::NoChanges,
+        ReviseRefused::TotalOverflow => RepoError::Other("revision total overflows".into()).into(),
+    })?;
+
+    // Void first so the new items see the restored stock.
+    if !s.void(user, id, None).await? {
+        return Err(TransactionError::AlreadyVoided);
+    }
+    let new_id = s
+        .insert_transaction(
+            user,
+            client_uuid,
+            &plan.raw_text,
+            plan.total,
+            Some(old.occurred_at),
+            Some(id),
+        )
+        .await?
+        .ok_or(TransactionError::AlreadyVoided)?;
+    for l in &plan.lines {
+        // Safety net: the stock was checked in the plan.
+        let item = s.insert_snapshot_item(
+            new_id,
+            l.line_no as i16,
+            l.product_id,
+            &l.name,
+            l.unit_price,
+            l.quantity,
+        );
+        item.await.map_err(|e| match e {
+            RepoError::StockNegative => TransactionError::LinesInvalid(ReviseInvalid {
+                lines: vec![LineIssue {
+                    line_no: l.line_no,
+                    problem: LineProblem::StockInsufficient,
+                }],
+            }),
+            e => e.into(),
+        })?;
+    }
+    let found = s.find_by_client_uuid(user, client_uuid).await?;
+    let found = found.ok_or_else(|| RepoError::Other("revised transaction missing".into()))?;
+    s.commit().await?;
+    Ok(found)
 }
 
 #[cfg(test)]
@@ -287,5 +406,154 @@ mod tests {
         assert_eq!(day.rows[0].id, id);
         let totals = day.day.unwrap();
         assert_eq!((totals.transaction_count, totals.revenue), (1, 10_000));
+    }
+
+    const REVISER: [Perm; 2] = [Perm::TransactionCreate, Perm::TransactionVoid];
+    const EARLIER: OffsetDateTime = datetime!(2026-11-10 01:00 UTC);
+
+    fn keep(item_id: i64, q: i64) -> ReviseLine {
+        ReviseLine {
+            item_id: Some(item_id),
+            product_id: None,
+            quantity: Some(Decimal::from(q)),
+        }
+    }
+
+    fn add(product_id: i64, q: i64) -> ReviseLine {
+        ReviseLine {
+            item_id: None,
+            product_id: Some(product_id),
+            quantity: Some(Decimal::from(q)),
+        }
+    }
+
+    /// Kopi (price now 9000, stock 5) sold 2 at the old price 5000, on an
+    /// earlier day; plus Teh (2000, stock 5). Returns (kopi, teh, sale, item).
+    async fn old_sale(db: &FakeDatabase, user: Uuid) -> (i64, i64, i64, i64) {
+        let mut s = db.begin().await.unwrap();
+        let kopi = s.add_product(user, "Kopi", 9000, 5);
+        let teh = s.add_product(user, "Teh", 2000, 5);
+        let id = s
+            .insert_transaction(user, Uuid::new_v4(), "Kopi 2", 10_000, Some(EARLIER), None)
+            .await
+            .unwrap()
+            .unwrap();
+        s.insert_item(user, id, 1, kopi, Decimal::from(2), 5000)
+            .await
+            .unwrap();
+        let item = s.find(user, id).await.unwrap().unwrap().items[0].id;
+        s.commit().await.unwrap();
+        (kopi, teh, id, item)
+    }
+
+    #[tokio::test]
+    async fn revise_keeps_old_prices_adds_at_current_price_and_moves_stock() {
+        let (db, user) = (FakeDatabase::default(), Uuid::new_v4());
+        let (kopi, teh, id, item) = old_sale(&db, user).await;
+        let ctx = ctx(user, &REVISER);
+
+        let lines = [keep(item, 3), add(teh, 2)];
+        let (created, t) = revise(&db, &ctx, id, Uuid::new_v4(), &lines).await.unwrap();
+        assert!(created);
+        assert_eq!(t.replaces_id, Some(id));
+        assert_eq!(t.occurred_at, EARLIER);
+        assert_eq!(t.raw_text, "Kopi 3\nTeh 2");
+        assert_eq!(t.total, 5000 * 3 + 2000 * 2);
+        let prices: Vec<i64> = t.items.iter().map(|i| i.unit_price).collect();
+        assert_eq!(prices, [5000, 2000]);
+
+        let mut s = db.session().await.unwrap();
+        let old = s.find(user, id).await.unwrap().unwrap();
+        assert_eq!(old.status, TransactionStatus::Voided);
+        assert_eq!(old.replaced_by_id, Some(t.id));
+        // Restored (+2) and then taken (-3): 3 + 2 - 3.
+        assert_eq!(stock(&db, kopi).await, Decimal::from(2));
+        assert_eq!(
+            s.movements_of(kopi),
+            [
+                ("sale", Decimal::from(-2)),
+                ("void_sale", Decimal::from(2)),
+                ("sale", Decimal::from(-3))
+            ]
+        );
+        assert_eq!(stock(&db, teh).await, Decimal::from(3));
+    }
+
+    #[tokio::test]
+    async fn revise_retry_returns_the_stored_row() {
+        let (db, user) = (FakeDatabase::default(), Uuid::new_v4());
+        let (kopi, _, id, item) = old_sale(&db, user).await;
+        let ctx = ctx(user, &REVISER);
+        let key = Uuid::new_v4();
+
+        let (_, first) = revise(&db, &ctx, id, key, &[keep(item, 3)]).await.unwrap();
+        let (created, again) = revise(&db, &ctx, id, key, &[keep(item, 3)]).await.unwrap();
+        assert!(!created);
+        assert_eq!(again, first);
+        assert_eq!(stock(&db, kopi).await, Decimal::from(2));
+    }
+
+    #[tokio::test]
+    async fn revise_with_nothing_changed_is_refused() {
+        let (db, user) = (FakeDatabase::default(), Uuid::new_v4());
+        let (kopi, _, id, item) = old_sale(&db, user).await;
+        let ctx = ctx(user, &REVISER);
+
+        let err = revise(&db, &ctx, id, Uuid::new_v4(), &[keep(item, 2)])
+            .await
+            .unwrap_err();
+        assert_eq!(err, TransactionError::NoChanges);
+        assert_eq!(stock(&db, kopi).await, Decimal::from(3));
+    }
+
+    #[tokio::test]
+    async fn revise_beyond_stock_is_a_line_error_and_changes_nothing() {
+        let (db, user) = (FakeDatabase::default(), Uuid::new_v4());
+        let (kopi, _, id, item) = old_sale(&db, user).await;
+        let ctx = ctx(user, &REVISER);
+
+        // 3 in stock + 2 given back = 5 available.
+        let err = revise(&db, &ctx, id, Uuid::new_v4(), &[keep(item, 6)])
+            .await
+            .unwrap_err();
+        let issue = LineIssue {
+            line_no: 1,
+            problem: LineProblem::StockInsufficient,
+        };
+        assert_eq!(
+            err,
+            TransactionError::LinesInvalid(ReviseInvalid { lines: vec![issue] })
+        );
+        assert_eq!(stock(&db, kopi).await, Decimal::from(3));
+        let old = db.session().await.unwrap().find(user, id).await.unwrap();
+        assert_eq!(old.unwrap().status, TransactionStatus::Completed);
+    }
+
+    #[tokio::test]
+    async fn revise_needs_both_permissions_before_anything_else() {
+        let (db, user) = (FakeDatabase::default(), Uuid::new_v4());
+        let (kopi, _, id, item) = old_sale(&db, user).await;
+
+        // An empty item list would be a shape error; 403 wins.
+        for perms in [
+            &[][..],
+            &[Perm::TransactionCreate],
+            &[Perm::TransactionVoid],
+        ] {
+            let ctx = ctx(user, perms);
+            let err = revise(&db, &ctx, id, Uuid::new_v4(), &[])
+                .await
+                .unwrap_err();
+            assert_eq!(err, TransactionError::Forbidden);
+        }
+        let ok = ctx(user, &REVISER);
+        let err = revise(&db, &ok, id, Uuid::new_v4(), &[]).await.unwrap_err();
+        assert_eq!(err, TransactionError::ReviseShape(ReviseShape::ItemCount));
+        let other = self::ctx(Uuid::new_v4(), &REVISER);
+        let err = revise(&db, &other, id, Uuid::new_v4(), &[keep(item, 1)])
+            .await
+            .unwrap_err();
+        assert_eq!(err, TransactionError::NotFound);
+        assert_eq!(stock(&db, kopi).await, Decimal::from(3));
     }
 }

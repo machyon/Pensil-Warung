@@ -42,6 +42,14 @@ pub trait ProductRepo: Send {
         id: i64,
     ) -> impl Future<Output = Result<Option<Decimal>, RepoError>> + Send;
 
+    /// Locks the user's products among `ids` (in id order) and returns them;
+    /// ids that are not theirs are left out.
+    fn lock_many(
+        &mut self,
+        user: Uuid,
+        ids: &[i64],
+    ) -> impl Future<Output = Result<Vec<Product>, RepoError>> + Send;
+
     /// Applies the patch's name and price (stock goes through `move_stock`).
     fn update_fields(
         &mut self,

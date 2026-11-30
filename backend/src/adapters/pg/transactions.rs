@@ -156,6 +156,27 @@ pub(crate) async fn find(
     }
 }
 
+/// `find`, locking the transaction row until the DB transaction ends.
+pub(crate) async fn find_for_update(
+    client: &impl GenericClient,
+    user_id: Uuid,
+    id: i64,
+) -> Result<Option<Transaction>, RepoError> {
+    let row = client
+        .query_opt(
+            &format!(
+                "SELECT {TRANSACTION_COLUMNS} FROM transactions
+                  WHERE user_id = $1 AND id = $2 FOR UPDATE"
+            ),
+            &[&user_id, &id],
+        )
+        .await?;
+    match row {
+        Some(row) => Ok(Some(with_items(client, user_id, &row).await?)),
+        None => Ok(None),
+    }
+}
+
 /// The user's transaction with this `client_uuid`, with its items, if any.
 pub(crate) async fn find_by_client_uuid(
     client: &impl GenericClient,
@@ -379,6 +400,14 @@ pub(crate) async fn insert_snapshot_item(
 impl TransactionRepo for PgSession {
     async fn find(&mut self, user: Uuid, id: i64) -> Result<Option<Transaction>, RepoError> {
         find(self.client(), user, id).await
+    }
+
+    async fn find_for_update(
+        &mut self,
+        user: Uuid,
+        id: i64,
+    ) -> Result<Option<Transaction>, RepoError> {
+        find_for_update(self.client(), user, id).await
     }
 
     async fn find_by_client_uuid(
