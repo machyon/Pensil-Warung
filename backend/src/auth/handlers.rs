@@ -73,7 +73,7 @@ pub(crate) fn normalize_email(raw: &str) -> Result<String, AppError> {
     Ok(trim_required("email", raw)?.to_lowercase())
 }
 
-pub(crate) fn check_password_len(field: &str, password: &str) -> Result<(), AppError> {
+pub(crate) fn check_password_len(field: &'static str, password: &str) -> Result<(), AppError> {
     let len = password.chars().count();
     if len < MIN_PASSWORD_CHARS {
         return Err(AppError::validation(

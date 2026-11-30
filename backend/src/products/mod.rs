@@ -10,27 +10,19 @@ pub mod dto;
 pub mod handlers;
 pub mod photo;
 
+pub use crate::domain::products::clean_note;
+
 use rust_decimal::Decimal;
-use time::OffsetDateTime;
 use tokio_postgres::{GenericClient, Row};
 use uuid::Uuid;
 
 use crate::common::names::{name_key, normalize_product_name};
 use crate::common::pagination::Cursor;
-use crate::common::validate::{max_len, non_negative_money};
-use crate::error::{AppError, AppResult, ErrorCode};
+use crate::common::validate::non_negative_money;
+pub use crate::domain::products::{Movement, NewProduct, Product, ProductPatch};
+use crate::error::{AppError, AppResult};
 
 const COLUMNS: &str = "id, name, price, stock, photo_key, created_at, updated_at";
-
-pub struct Product {
-    pub id: i64,
-    pub name: String,
-    pub price: i64,
-    pub stock: Decimal,
-    pub photo_key: Option<String>,
-    pub created_at: OffsetDateTime,
-    pub updated_at: OffsetDateTime,
-}
 
 impl From<&Row> for Product {
     fn from(row: &Row) -> Self {
@@ -43,85 +35,6 @@ impl From<&Row> for Product {
             created_at: row.get("created_at"),
             updated_at: row.get("updated_at"),
         }
-    }
-}
-
-/// A validated new product: normalized name, price >= 0, stock >= 0.
-pub struct NewProduct {
-    pub name: String,
-    pub price: i64,
-    pub stock: Decimal,
-}
-
-impl NewProduct {
-    pub fn new(name: &str, price: i64, stock: i64) -> AppResult<Self> {
-        let name = normalize_product_name(name);
-        if name.is_empty() || name.chars().count() > 60 {
-            return Err(AppError::validation(
-                ErrorCode::InvalidName,
-                "name",
-                "Nama produk 1-60 karakter.",
-            ));
-        }
-        non_negative_money("price", price)?;
-        if stock < 0 {
-            return Err(AppError::validation(
-                ErrorCode::InvalidValue,
-                "stock",
-                "stock tidak boleh negatif.",
-            ));
-        }
-        Ok(NewProduct {
-            name,
-            price,
-            stock: Decimal::from(stock),
-        })
-    }
-}
-
-/// A movement note: trimmed, blank is none, at most 200 characters.
-pub fn clean_note(note: Option<&str>) -> AppResult<Option<String>> {
-    let note = note.map(str::trim).filter(|n| !n.is_empty());
-    if let Some(n) = note {
-        max_len("note", n, 200)?;
-    }
-    Ok(note.map(str::to_owned))
-}
-
-/// A validated PATCH: at least one field, normalized name, `note` only with `stock`.
-pub struct ProductPatch {
-    name: Option<String>,
-    price: Option<i64>,
-    stock: Option<Decimal>,
-    note: Option<String>,
-}
-
-impl ProductPatch {
-    pub fn new(
-        name: Option<&str>,
-        price: Option<i64>,
-        stock: Option<i64>,
-        note: Option<&str>,
-    ) -> AppResult<Self> {
-        if name.is_none() && price.is_none() && stock.is_none() && note.is_none() {
-            return Err(AppError::new(ErrorCode::NothingToUpdate));
-        }
-        if note.is_some() && stock.is_none() {
-            return Err(AppError::validation(
-                ErrorCode::InvalidValue,
-                "note",
-                "note hanya bisa dikirim bersama stock.",
-            ));
-        }
-        // Reuse the create rules; the placeholders for omitted fields always pass.
-        let checked = NewProduct::new(name.unwrap_or("x"), price.unwrap_or(0), stock.unwrap_or(0))?;
-        let note = clean_note(note)?;
-        Ok(ProductPatch {
-            name: name.map(|_| checked.name),
-            price,
-            stock: stock.map(|_| checked.stock),
-            note,
-        })
     }
 }
 
@@ -343,16 +256,6 @@ pub async fn list_movements(
         .collect())
 }
 
-pub struct Movement {
-    pub id: i64,
-    pub reason: String,
-    pub delta: Decimal,
-    pub stock_after: Decimal,
-    pub note: Option<String>,
-    pub created_at: OffsetDateTime,
-    pub transaction_id: Option<i64>,
-}
-
 /// `%q%` for ILIKE with `%`, `_` and `\` escaped; `None` for a missing or blank `q`.
 pub fn like_pattern(q: Option<&str>) -> Option<String> {
     q.map(normalize_product_name)
@@ -385,34 +288,4 @@ pub async fn list(
         )
         .await?;
     Ok(rows.iter().map(Product::from).collect())
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn new_product_normalizes_and_validates() {
-        let p = NewProduct::new("  Nasi   Goreng ", 15000, 3).unwrap();
-        assert_eq!(p.name, "Nasi Goreng");
-        assert_eq!(p.stock, Decimal::from(3));
-        assert!(NewProduct::new("   ", 1, 0).is_err());
-        assert!(NewProduct::new(&"a".repeat(61), 1, 0).is_err());
-        assert!(NewProduct::new(&"a".repeat(60), 0, 0).is_ok());
-        assert!(NewProduct::new("x", -1, 0).is_err());
-        assert!(NewProduct::new("x", 1, -1).is_err());
-    }
-
-    #[test]
-    fn patch_rules() {
-        assert!(ProductPatch::new(None, None, None, None).is_err());
-        assert!(ProductPatch::new(None, None, None, Some("n")).is_err());
-        assert!(ProductPatch::new(Some(" "), None, None, None).is_err());
-        assert!(ProductPatch::new(None, Some(-1), None, None).is_err());
-        assert!(ProductPatch::new(None, None, Some(-1), None).is_err());
-        assert!(ProductPatch::new(None, None, Some(1), Some(&"a".repeat(201))).is_err());
-        let p = ProductPatch::new(Some(" A  b "), None, Some(2), Some(" ok ")).unwrap();
-        assert_eq!(p.name.as_deref(), Some("A b"));
-        assert_eq!(p.note.as_deref(), Some("ok"));
-    }
 }

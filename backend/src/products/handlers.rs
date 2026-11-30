@@ -21,6 +21,7 @@ use crate::common::extract::{ApiJson, ApiPath, ApiQuery};
 use crate::common::names::name_key;
 use crate::common::pagination::{Cursor, Page, clamp_limit};
 use crate::common::response::{Created, NoContent};
+use crate::domain::products::ProductPatchInput;
 use crate::error::{AppError, ErrorCode};
 use crate::state::AppState;
 
@@ -128,12 +129,12 @@ async fn patch_one(
     ApiJson(body): ApiJson<PatchBody>,
 ) -> Result<Json<ProductResponse>, AppError> {
     state.perms.require(&user, Perm::ProductManage)?;
-    let patch = ProductPatch::new(
-        body.name.as_deref(),
-        body.price,
-        body.stock,
-        body.note.as_deref(),
-    )?;
+    let patch = ProductPatch::new(ProductPatchInput {
+        name: body.name,
+        price: body.price,
+        stock: body.stock,
+        note: body.note,
+    })?;
     let mut client = state.pool.get().await?;
     let product = update(&mut **client, user.id, id, &patch).await?;
     Ok(Json(respond_one(&state, product).await))
@@ -164,7 +165,7 @@ struct NewProductBody {
 
 impl NewProductBody {
     fn validate(&self) -> Result<NewProduct, AppError> {
-        NewProduct::new(&self.name, self.price, self.stock)
+        Ok(NewProduct::new(&self.name, self.price, self.stock)?)
     }
 }
 
