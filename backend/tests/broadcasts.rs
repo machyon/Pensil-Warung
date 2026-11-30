@@ -329,6 +329,30 @@ async fn permissions() {
 }
 
 #[tokio::test]
+async fn forbidden_wins_over_malformed_input() {
+    let app = TestApp::new().await;
+    let b = broadcaster(&app, "a@example.com").await;
+    let user = app
+        .register("Siti", "siti@example.com", "password123")
+        .await;
+    let made = make(&app, &b, "x", json!(in_minutes(60))).await;
+    let one = format!("{BC}/{}", made["id"]);
+
+    let bad_create = json!({"category": "info", "title": "t", "summary": "s", "send_at": "besok"});
+    let res = app.post_json(BC, Some(&user), &bad_create).await;
+    assert_eq!(res.status, StatusCode::FORBIDDEN, "create");
+    let res = app
+        .patch_json(&one, Some(&user), &json!({"send_at": "besok"}))
+        .await;
+    assert_eq!(res.status, StatusCode::FORBIDDEN, "patch");
+    let res = app.get(&format!("{BC}?cursor=%21%21"), Some(&user)).await;
+    assert_eq!(res.status, StatusCode::FORBIDDEN, "home cursor");
+    // A broadcaster still gets the 422 for the same input.
+    let res = app.get(&format!("{BC}?cursor=%21%21"), Some(&b)).await;
+    assert_eq!(res.status, StatusCode::UNPROCESSABLE_ENTITY);
+}
+
+#[tokio::test]
 async fn promote_and_demote_bump_token_version() {
     let app = TestApp::new().await;
     let token = app
