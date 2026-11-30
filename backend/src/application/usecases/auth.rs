@@ -208,3 +208,134 @@ where
         created,
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::application::fakes::{FakeDatabase, FakeGoogle, FakeHasher, FakeTokens};
+    use crate::domain::users::{GoogleIdentity, ROLE_BROADCASTER};
+
+    fn input(email: &str) -> RegisterInput {
+        RegisterInput {
+            display_name: "Siti".into(),
+            email: email.into(),
+            password: "rahasia123".into(),
+        }
+    }
+
+    fn credentials(email: &str, password: &str) -> LoginRequest {
+        LoginRequest {
+            email: email.into(),
+            password: password.into(),
+        }
+    }
+
+    fn google_identity(email: &str) -> FakeGoogle {
+        FakeGoogle(Some(GoogleIdentity {
+            sub: "g-1".into(),
+            email: email.into(),
+            name: Some("Siti".into()),
+        }))
+    }
+
+    #[tokio::test]
+    async fn register_creates_a_user_and_a_token() {
+        let db = FakeDatabase::default();
+        let authed = register(&db, &FakeHasher, &FakeTokens, input(" Siti@Example.com "))
+            .await
+            .unwrap();
+        assert_eq!(authed.user.email, "siti@example.com");
+        assert!(authed.user.has_password);
+        let claims = FakeTokens.verify(&authed.token).unwrap();
+        assert_eq!((claims.sub, claims.ver), (authed.user.id, 0));
+    }
+
+    #[tokio::test]
+    async fn register_twice_with_one_email_is_email_taken() {
+        let db = FakeDatabase::default();
+        register(&db, &FakeHasher, &FakeTokens, input("siti@example.com"))
+            .await
+            .unwrap();
+        let err = register(&db, &FakeHasher, &FakeTokens, input("SITI@example.com"))
+            .await
+            .unwrap_err();
+        assert_eq!(err, AuthError::Repo(RepoError::Conflict(Conflict::Email)));
+    }
+
+    #[tokio::test]
+    async fn login_checks_the_password() {
+        let db = FakeDatabase::default();
+        let made = register(&db, &FakeHasher, &FakeTokens, input("siti@example.com"))
+            .await
+            .unwrap();
+        let ok = login(
+            &db,
+            &FakeHasher,
+            &FakeTokens,
+            credentials("Siti@example.com", "rahasia123"),
+        )
+        .await
+        .unwrap();
+        assert_eq!(ok.user.id, made.user.id);
+        for (email, password) in [
+            ("siti@example.com", "salah-salah"),
+            ("nobody@example.com", "rahasia123"),
+        ] {
+            let err = login(&db, &FakeHasher, &FakeTokens, credentials(email, password))
+                .await
+                .unwrap_err();
+            assert_eq!(err, AuthError::InvalidCredentials);
+        }
+    }
+
+    #[tokio::test]
+    async fn google_signs_up_then_signs_in() {
+        let db = FakeDatabase::default();
+        let google = google_identity("siti@example.com");
+        let first = super::google(&db, &google, &FakeTokens, "t").await.unwrap();
+        let second = super::google(&db, &google, &FakeTokens, "t").await.unwrap();
+        assert_eq!((first.created, second.created), (true, false));
+        assert_eq!(first.user.id, second.user.id);
+        assert!(!first.user.has_password);
+    }
+
+    #[tokio::test]
+    async fn google_with_a_password_accounts_email_is_email_registered() {
+        let db = FakeDatabase::default();
+        register(&db, &FakeHasher, &FakeTokens, input("siti@example.com"))
+            .await
+            .unwrap();
+        let google = google_identity(" Siti@Example.com");
+        let err = super::google(&db, &google, &FakeTokens, "t")
+            .await
+            .unwrap_err();
+        assert_eq!(err, AuthError::EmailRegistered);
+        let err = super::google(&db, &FakeGoogle(None), &FakeTokens, "t")
+            .await
+            .unwrap_err();
+        assert_eq!(err, AuthError::GoogleInvalid);
+    }
+
+    #[tokio::test]
+    async fn a_stale_token_version_is_unauthorized() {
+        let db = FakeDatabase::default();
+        let authed = register(&db, &FakeHasher, &FakeTokens, input("siti@example.com"))
+            .await
+            .unwrap();
+        let actor = authenticate(&db, &FakeTokens, &authed.token).await.unwrap();
+        assert_eq!(actor.id, authed.user.id);
+
+        let stored = set_role(&db, " SITI@example.com ", ROLE_BROADCASTER)
+            .await
+            .unwrap();
+        assert_eq!(stored, "siti@example.com");
+        let err = authenticate(&db, &FakeTokens, &authed.token)
+            .await
+            .unwrap_err();
+        assert_eq!(err, AuthError::Unauthorized);
+        let err = authenticate(&db, &FakeTokens, "junk").await.unwrap_err();
+        assert_eq!(err, AuthError::Unauthorized);
+        let err = set_role(&db, "nobody@example.com", 1).await.unwrap_err();
+        assert_eq!(err, AuthError::NoSuchUser);
+    }
+}
