@@ -1,7 +1,6 @@
 //! Pensil Warung API as a library, so the binary in `main.rs` and the
 //! integration tests in `tests/` share the same modules.
 
-pub mod account;
 pub mod adapters;
 pub mod analytics;
 pub mod application;
