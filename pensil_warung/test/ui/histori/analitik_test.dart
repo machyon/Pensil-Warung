@@ -17,8 +17,8 @@ import 'package:provider/provider.dart';
 
 http.Response _json(Object body) => http.Response(jsonEncode(body), 200, headers: {'content-type': 'application/json'});
 
-Map<String, Object?> _month({Object? changePct = 8.2, List<int>? weekday, int through = 17, List<Object> top = const []}) => {
-      'month': '2026-11', 'through_day': through, 'revenue': 18175000, 'transaction_count': 641,
+Map<String, Object?> _month({int revenue = 18175000, Object? changePct = 8.2, List<int>? weekday, int through = 17, List<Object> top = const []}) => {
+      'month': '2026-11', 'through_day': through, 'revenue': revenue, 'transaction_count': 641,
       'previous': {'month': '2026-10', 'revenue': 16800000, 'change_pct': changePct},
       'trend': [for (var m = 0; m < 12; m++) {'month': monthKey(2025 * 12 + 11 + m), 'revenue': m * 1000000}],
       'weekday_avg': weekday == null ? null : [for (var d = 0; d < 7; d++) {'weekday': d + 1, 'avg_revenue': weekday[d]}],
@@ -83,8 +83,8 @@ void main() {
     late TransactionRepository tx;
     late AnalyticsRepository repo;
 
-    Future<void> pump(WidgetTester tester, {required int days, required Map<String, Object?> month}) async {
-      tester.view.physicalSize = const Size(900, 4000);
+    Future<void> pump(WidgetTester tester, {required int days, required Map<String, Object?> month, double scale = 1, double width = 900}) async {
+      tester.view.physicalSize = Size(width, 4000);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final api = ApiClient(baseUrl: 'http://x', client: MockClient((r) async {
@@ -101,7 +101,7 @@ void main() {
       final vm = HistoriViewModel(repo, tx);
       await tester.pumpWidget(MultiProvider(
         providers: [ChangeNotifierProvider.value(value: products)],
-        child: MaterialApp(home: Scaffold(body: ListenableBuilder(listenable: vm, builder: (_, _) => AnalitikView(vm: vm)))),
+        child: MaterialApp(builder: (ctx, c) => MediaQuery(data: MediaQuery.of(ctx).copyWith(textScaler: TextScaler.linear(scale)), child: c!), home: Scaffold(body: ListenableBuilder(listenable: vm, builder: (_, _) => AnalitikView(vm: vm)))),
       ));
       await tester.pumpAndSettle();
     }
@@ -127,6 +127,12 @@ void main() {
       expect(find.text('Laporan lengkap sedang disiapkan'), findsNothing);
       expect(find.text('Akan muncul nanti'), findsNothing);
       expect(find.text('▲ 8,2% dari 1–17 Okt · 641 transaksi'), findsOneWidget);
+    });
+
+    testWidgets('Besar text size at 412 px: 8-digit hero amount and weekday chart do not overflow', (tester) async {
+      await pump(tester, days: 14, scale: 1.2, width: 412, month: _month(revenue: 29430000, weekday: [100000, 90000, 80000, 70000, 120000, 300000, 200000]));
+      expect(find.text('Rp29.430.000'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 }
