@@ -407,4 +407,153 @@ mod tests {
         let totals = day.day.unwrap();
         assert_eq!((totals.transaction_count, totals.revenue), (1, 10_000));
     }
+
+    const REVISER: [Perm; 2] = [Perm::TransactionCreate, Perm::TransactionVoid];
+    const EARLIER: OffsetDateTime = datetime!(2026-11-10 01:00 UTC);
+
+    fn keep(item_id: i64, q: i64) -> ReviseLine {
+        ReviseLine {
+            item_id: Some(item_id),
+            product_id: None,
+            quantity: Some(Decimal::from(q)),
+        }
+    }
+
+    fn add(product_id: i64, q: i64) -> ReviseLine {
+        ReviseLine {
+            item_id: None,
+            product_id: Some(product_id),
+            quantity: Some(Decimal::from(q)),
+        }
+    }
+
+    /// Kopi (price now 9000, stock 5) sold 2 at the old price 5000, on an
+    /// earlier day; plus Teh (2000, stock 5). Returns (kopi, teh, sale, item).
+    async fn old_sale(db: &FakeDatabase, user: Uuid) -> (i64, i64, i64, i64) {
+        let mut s = db.begin().await.unwrap();
+        let kopi = s.add_product(user, "Kopi", 9000, 5);
+        let teh = s.add_product(user, "Teh", 2000, 5);
+        let id = s
+            .insert_transaction(user, Uuid::new_v4(), "Kopi 2", 10_000, Some(EARLIER), None)
+            .await
+            .unwrap()
+            .unwrap();
+        s.insert_item(user, id, 1, kopi, Decimal::from(2), 5000)
+            .await
+            .unwrap();
+        let item = s.find(user, id).await.unwrap().unwrap().items[0].id;
+        s.commit().await.unwrap();
+        (kopi, teh, id, item)
+    }
+
+    #[tokio::test]
+    async fn revise_keeps_old_prices_adds_at_current_price_and_moves_stock() {
+        let (db, user) = (FakeDatabase::default(), Uuid::new_v4());
+        let (kopi, teh, id, item) = old_sale(&db, user).await;
+        let ctx = ctx(user, &REVISER);
+
+        let lines = [keep(item, 3), add(teh, 2)];
+        let (created, t) = revise(&db, &ctx, id, Uuid::new_v4(), &lines).await.unwrap();
+        assert!(created);
+        assert_eq!(t.replaces_id, Some(id));
+        assert_eq!(t.occurred_at, EARLIER);
+        assert_eq!(t.raw_text, "Kopi 3\nTeh 2");
+        assert_eq!(t.total, 5000 * 3 + 2000 * 2);
+        let prices: Vec<i64> = t.items.iter().map(|i| i.unit_price).collect();
+        assert_eq!(prices, [5000, 2000]);
+
+        let mut s = db.session().await.unwrap();
+        let old = s.find(user, id).await.unwrap().unwrap();
+        assert_eq!(old.status, TransactionStatus::Voided);
+        assert_eq!(old.replaced_by_id, Some(t.id));
+        // Restored (+2) and then taken (-3): 3 + 2 - 3.
+        assert_eq!(stock(&db, kopi).await, Decimal::from(2));
+        assert_eq!(
+            s.movements_of(kopi),
+            [
+                ("sale", Decimal::from(-2)),
+                ("void_sale", Decimal::from(2)),
+                ("sale", Decimal::from(-3))
+            ]
+        );
+        assert_eq!(stock(&db, teh).await, Decimal::from(3));
+    }
+
+    #[tokio::test]
+    async fn revise_retry_returns_the_stored_row() {
+        let (db, user) = (FakeDatabase::default(), Uuid::new_v4());
+        let (kopi, _, id, item) = old_sale(&db, user).await;
+        let ctx = ctx(user, &REVISER);
+        let key = Uuid::new_v4();
+
+        let (_, first) = revise(&db, &ctx, id, key, &[keep(item, 3)]).await.unwrap();
+        let (created, again) = revise(&db, &ctx, id, key, &[keep(item, 3)]).await.unwrap();
+        assert!(!created);
+        assert_eq!(again, first);
+        assert_eq!(stock(&db, kopi).await, Decimal::from(2));
+    }
+
+    #[tokio::test]
+    async fn revise_with_nothing_changed_is_refused() {
+        let (db, user) = (FakeDatabase::default(), Uuid::new_v4());
+        let (kopi, _, id, item) = old_sale(&db, user).await;
+        let ctx = ctx(user, &REVISER);
+
+        let err = revise(&db, &ctx, id, Uuid::new_v4(), &[keep(item, 2)])
+            .await
+            .unwrap_err();
+        assert_eq!(err, TransactionError::NoChanges);
+        assert_eq!(stock(&db, kopi).await, Decimal::from(3));
+    }
+
+    #[tokio::test]
+    async fn revise_beyond_stock_is_a_line_error_and_changes_nothing() {
+        let (db, user) = (FakeDatabase::default(), Uuid::new_v4());
+        let (kopi, _, id, item) = old_sale(&db, user).await;
+        let ctx = ctx(user, &REVISER);
+
+        // 3 in stock + 2 given back = 5 available.
+        let err = revise(&db, &ctx, id, Uuid::new_v4(), &[keep(item, 6)])
+            .await
+            .unwrap_err();
+        let issue = LineIssue {
+            line_no: 1,
+            problem: LineProblem::StockInsufficient,
+        };
+        assert_eq!(
+            err,
+            TransactionError::LinesInvalid(ReviseInvalid { lines: vec![issue] })
+        );
+        assert_eq!(stock(&db, kopi).await, Decimal::from(3));
+        let old = db.session().await.unwrap().find(user, id).await.unwrap();
+        assert_eq!(old.unwrap().status, TransactionStatus::Completed);
+    }
+
+    #[tokio::test]
+    async fn revise_needs_both_permissions_before_anything_else() {
+        let (db, user) = (FakeDatabase::default(), Uuid::new_v4());
+        let (kopi, _, id, item) = old_sale(&db, user).await;
+
+        // An empty item list would be a shape error; 403 wins.
+        for perms in [
+            &[][..],
+            &[Perm::TransactionCreate],
+            &[Perm::TransactionVoid],
+        ] {
+            let ctx = ctx(user, perms);
+            let err = revise(&db, &ctx, id, Uuid::new_v4(), &[])
+                .await
+                .unwrap_err();
+            assert_eq!(err, TransactionError::Forbidden);
+        }
+        let ok = ctx(user, &REVISER);
+        let err = revise(&db, &ok, id, Uuid::new_v4(), &[]).await.unwrap_err();
+        assert_eq!(err, TransactionError::ReviseShape(ReviseShape::ItemCount));
+        let other = self::ctx(Uuid::new_v4(), &REVISER);
+        let err = revise(&db, &other, id, Uuid::new_v4(), &[keep(item, 1)])
+            .await
+            .unwrap_err();
+        assert_eq!(err, TransactionError::NotFound);
+        assert_eq!(stock(&db, kopi).await, Decimal::from(3));
+    }
 }
