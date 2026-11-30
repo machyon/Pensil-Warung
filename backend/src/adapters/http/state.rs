@@ -6,6 +6,7 @@ use deadpool_postgres::Pool;
 
 use crate::adapters::pg::PgDatabase;
 use crate::infrastructure::clock::SystemClock;
+use crate::infrastructure::image::ImageProcessor;
 
 use crate::auth::google::GoogleKeys;
 use crate::auth::perms::Permissions;
@@ -25,4 +26,5 @@ pub struct AppState {
     pub google_keys: Arc<GoogleKeys>,
     /// Photo storage. `None` when Tigris is not configured.
     pub storage: Option<Arc<dyn Storage>>,
+    pub photos: ImageProcessor,
 }

@@ -13,8 +13,8 @@ use uuid::Uuid;
 
 use crate::common::names::{name_key, normalize_product_name};
 use crate::common::validate::{MAX_QUANTITY, whole_quantity};
+use crate::domain::products::clean_note;
 use crate::error::{AppError, ErrorCode};
-use crate::products;
 use crate::transactions::dto::TransactionResponse;
 
 const MAX_OPS: usize = 200;
@@ -251,7 +251,7 @@ fn validate_op(dto: &OpDto) -> Result<Op, LineError> {
             line_no,
             key: product_key(line_no, product)?,
             quantity: quantity_of(line_no, quantity)?,
-            note: products::clean_note(note.as_deref()).map_err(|_| {
+            note: clean_note(note.as_deref()).map_err(|_| {
                 LineError::new(
                     line_no,
                     ErrorCode::InvalidValue,

@@ -35,7 +35,7 @@ fn api_routes() -> Router<AppState> {
         .route("/health/db", get(health_db))
         .merge(crate::auth::handlers::routes())
         .merge(crate::account::handlers::routes())
-        .merge(crate::products::handlers::routes())
+        .merge(crate::adapters::http::products::routes())
         .merge(crate::catat::handlers::routes())
         .merge(crate::transactions::handlers::routes())
         .merge(crate::analytics::handlers::routes())
@@ -136,6 +136,7 @@ mod tests {
     use crate::config::Config;
     use crate::db;
     use crate::infrastructure::clock::SystemClock;
+    use crate::infrastructure::image::ImageProcessor;
     use axum::body::Body;
     use axum::routing::post;
     use http_body_util::BodyExt;
@@ -157,6 +158,7 @@ mod tests {
             perms: Arc::default(),
             google_keys: Arc::default(),
             storage: None,
+            photos: ImageProcessor,
         }
     }
 

@@ -6,8 +6,8 @@ use serde::Serialize;
 use time::{Date, OffsetDateTime};
 use tokio_postgres::Row;
 
+use crate::adapters::http::products::rfc3339;
 use crate::common::pagination::Cursor;
-use crate::products::dto::rfc3339;
 
 #[derive(Serialize)]
 pub struct ItemResponse {

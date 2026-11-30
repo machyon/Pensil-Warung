@@ -101,6 +101,7 @@ impl TestApp {
             perms: Arc::default(),
             google_keys: Arc::default(),
             storage: storage.clone().map(|s| s as Arc<dyn Storage>),
+            photos: backend::infrastructure::image::ImageProcessor,
         };
 
         // Built before the migrations, so a failure below still drops the database.

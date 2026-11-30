@@ -12,9 +12,9 @@ use time::OffsetDateTime;
 use tokio_postgres::{GenericClient, Row};
 use uuid::Uuid;
 
+use crate::adapters::http::products::rfc3339;
 use crate::common::pagination::Cursor;
 use crate::error::{AppError, AppResult, ErrorCode};
-use crate::products::dto::rfc3339;
 use dto::{DaySummary, HistoryEntry, ItemResponse, TransactionListItem, TransactionResponse};
 
 /// Items named in a list row's `summary` before " +N lainnya".

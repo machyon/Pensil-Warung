@@ -11,8 +11,8 @@ use super::extract::{ApiJson, ApiPath, ApiQuery};
 use super::response::Created;
 use super::state::AppState;
 use crate::application::context::Ctx;
+use crate::application::ports::paging::{Cursor, Page, clamp_limit};
 use crate::application::usecases::broadcasts::{self as uc, BroadcastError};
-use crate::common::pagination::{Cursor, Page, clamp_limit};
 use crate::domain::broadcasts::{
     Broadcast, BroadcastInvalid, BroadcastPatchInput, BroadcastWithBody, BroadcasterDetail,
     BroadcasterHome, NewBroadcastInput,

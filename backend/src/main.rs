@@ -8,6 +8,7 @@ use backend::adapters::pg::PgDatabase;
 use backend::auth::perms::Permissions;
 use backend::config::{AppEnv, Config};
 use backend::infrastructure::clock::SystemClock;
+use backend::infrastructure::image::ImageProcessor;
 use backend::state::AppState;
 use backend::storage::{Storage, TigrisStorage};
 use backend::{db, routes};
@@ -134,6 +135,7 @@ async fn serve(config: Config) -> Result<(), AnyError> {
         perms,
         google_keys: Arc::default(),
         storage,
+        photos: ImageProcessor,
     };
     let app = routes::router(state);
 
