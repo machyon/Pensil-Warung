@@ -1,6 +1,8 @@
 //! PostgreSQL side: `PgDatabase`/`PgSession` and the SQLSTATE to `RepoError`
 //! mapping. Constraint names are only mentioned here.
 
+pub mod permissions;
+
 use deadpool_postgres::{Object, Pool, PoolError};
 
 use crate::application::ports::db::{Conflict, Database, RepoError, Session};

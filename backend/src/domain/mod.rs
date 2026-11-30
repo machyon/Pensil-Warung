@@ -1,3 +1,4 @@
 //! Entities, value objects and pure rules. Knows nothing outside itself.
 
+pub mod auth;
 pub mod shared;
