@@ -1,0 +1,8 @@
+//! HTTP side: router, state, extractors and the error type.
+
+pub mod auth;
+pub mod error;
+pub mod extract;
+pub mod response;
+pub mod router;
+pub mod state;

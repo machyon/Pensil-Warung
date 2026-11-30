@@ -789,6 +789,8 @@ async fn revise_needs_create_and_void_and_is_scoped_to_the_user() {
         .await
         .unwrap();
     app.router = backend::routes::router(AppState {
+        db: backend::adapters::pg::PgDatabase::new(app.pool.clone()),
+        clock: backend::infrastructure::clock::SystemClock,
         pool: app.pool.clone(),
         config: app.config.clone(),
         perms: Arc::new(Permissions::load(&app.pool).await.unwrap()),

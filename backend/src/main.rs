@@ -4,8 +4,10 @@ use std::sync::Arc;
 use clap::{Parser, Subcommand};
 use tracing_subscriber::EnvFilter;
 
+use backend::adapters::pg::PgDatabase;
 use backend::auth::perms::Permissions;
 use backend::config::{AppEnv, Config};
+use backend::infrastructure::clock::SystemClock;
 use backend::state::AppState;
 use backend::storage::{Storage, TigrisStorage};
 use backend::{db, routes};
@@ -125,6 +127,8 @@ async fn serve(config: Config) -> Result<(), AnyError> {
         tracing::warn!("Tigris is not configured: product photo routes return 503");
     }
     let state = AppState {
+        db: PgDatabase::new(pool.clone()),
+        clock: SystemClock,
         pool,
         config: Arc::new(config),
         perms,
