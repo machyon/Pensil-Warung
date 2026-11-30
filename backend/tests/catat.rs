@@ -4,10 +4,13 @@ use std::sync::Arc;
 
 use axum::http::StatusCode;
 use axum::response::IntoResponse;
+use backend::adapters::pg::PgDatabase;
+use backend::application::ports::db::Database;
+use backend::application::usecases::catat::execute;
 use backend::auth::perms::Permissions;
-use backend::catat::dto::Batch;
-use backend::catat::exec::execute;
-use backend::catat::plan::{Plan, ProductRef, Step};
+use backend::domain::catat::ops::Batch;
+use backend::domain::catat::plan::{Plan, ProductRef, Step};
+use backend::error::AppError;
 use backend::state::AppState;
 use backend::storage::Storage;
 use common::{TestApp, TestResponse};
@@ -489,14 +492,13 @@ async fn run_plan(app: &TestApp, user: Uuid, steps: Vec<Step>) -> (StatusCode, V
             _ => 0,
         })
         .sum();
-    let mut client = app.client().await;
-    let tx = client.transaction().await.unwrap();
-    let err = match execute(&*tx, user, &batch(Uuid::new_v4()), Plan { steps, total }).await {
+    let mut tx = PgDatabase::new(app.pool.clone()).begin().await.unwrap();
+    let err = match execute(&mut tx, user, &batch(Uuid::new_v4()), Plan { steps, total }).await {
         Err(e) => e,
         Ok(_) => panic!("the executor accepted an oversell"),
     };
     drop(tx); // rollback
-    let res = err.into_response();
+    let res = AppError::from(err).into_response();
     let status = res.status();
     let bytes = res.into_body().collect().await.unwrap().to_bytes();
     let json: Value = serde_json::from_slice(&bytes).unwrap();
@@ -570,13 +572,12 @@ async fn executor_reports_a_lost_client_uuid_race_without_side_effects() {
         .await
         .unwrap();
 
-    let mut client = app.client().await;
-    let tx = client.transaction().await.unwrap();
+    let mut tx = PgDatabase::new(app.pool.clone()).begin().await.unwrap();
     let plan = Plan {
         steps: vec![sale(1, nasi, 2, 15000)],
         total: 30000,
     };
-    let out = execute(&*tx, uid, &batch(uuid), plan).await;
+    let out = execute(&mut tx, uid, &batch(uuid), plan).await;
     assert!(matches!(out, Ok(None)), "expected the conflict outcome");
     drop(tx);
 

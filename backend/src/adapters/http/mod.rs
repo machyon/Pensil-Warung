@@ -3,6 +3,7 @@
 pub mod account;
 pub mod auth;
 pub mod broadcasts;
+pub mod catat;
 pub mod error;
 pub mod extract;
 pub mod pagination;

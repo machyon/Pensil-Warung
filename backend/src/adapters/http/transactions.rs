@@ -10,14 +10,13 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Number, json};
 use uuid::Uuid;
 
-use super::error::{AppError, ErrorCode};
+use super::error::{AppError, ErrorCode, LineError, lines_invalid};
 use super::extract::{ApiJson, ApiPath, ApiQuery};
 use super::products::rfc3339;
 use super::state::AppState;
 use crate::application::context::Ctx;
 use crate::application::ports::paging::{Cursor, Page, clamp_limit};
 use crate::application::usecases::transactions::{self as uc, TransactionError};
-use crate::catat::dto::{LineError, lines_invalid};
 use crate::domain::transactions::{
     DaySummary, HistoryEntry, LineProblem, ReviseLine, ReviseShape, Transaction, TransactionItem,
     TransactionListItem,

@@ -5,7 +5,6 @@ pub mod adapters;
 pub mod analytics;
 pub mod application;
 pub mod auth;
-pub mod catat;
 pub mod common;
 pub mod config;
 pub mod db;

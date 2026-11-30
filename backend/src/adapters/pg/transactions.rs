@@ -1,8 +1,7 @@
 //! Transaction SQL and row mapping. Every query is scoped by `user_id`. Stock
 //! is never touched here: the item and status triggers write the movements.
 //!
-//! The free functions take a `GenericClient`, so unmoved modules (catat,
-//! revise) can call them inside their own transaction.
+//! The free functions take a `GenericClient`, so tests can call them directly.
 
 use std::collections::HashMap;
 

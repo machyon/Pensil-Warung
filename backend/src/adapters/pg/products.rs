@@ -3,8 +3,7 @@
 //! stock on INSERT into an `initial` movement, and `move_stock` inserts
 //! movements for everything else.
 //!
-//! The free functions take a `GenericClient`, so unmoved modules (catat) can
-//! call them inside their own transaction.
+//! The free functions take a `GenericClient`, so tests can call them directly.
 
 use rust_decimal::Decimal;
 use time::OffsetDateTime;
