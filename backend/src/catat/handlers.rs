@@ -8,8 +8,9 @@ use axum::routing::post;
 use uuid::Uuid;
 
 use super::dto::{CatatRequest, CatatResponse, Op, lines_invalid};
-use super::exec::{execute, find_by_client_uuid, product_stocks};
+use super::exec::{execute, product_stocks};
 use super::{load_products, plan::plan};
+use crate::adapters::pg::transactions::find_by_client_uuid;
 use crate::application::usecases::products::delete_object;
 use crate::auth::extractor::AuthUser;
 use crate::auth::perms::Perm;
@@ -39,7 +40,7 @@ async fn replay(
     Ok(Some(CatatResponse {
         products_changed: product_stocks(client, user_id, &ids).await?,
         products_deleted: Vec::new(),
-        transaction: Some(transaction),
+        transaction: Some(transaction.into()),
     }))
 }
 
