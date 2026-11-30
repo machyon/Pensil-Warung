@@ -4,16 +4,18 @@ use std::sync::Arc;
 use clap::{Parser, Subcommand};
 use tracing_subscriber::EnvFilter;
 
+use backend::adapters::http::router;
+use backend::adapters::http::state::AppState;
 use backend::adapters::pg::PgDatabase;
+use backend::application::ports::storage::Storage;
 use backend::application::usecases::auth;
-use backend::auth::perms::Permissions;
-use backend::config::{AppEnv, Config};
+use backend::domain::auth::Permissions;
 use backend::domain::users::{ROLE_BROADCASTER, ROLE_USER};
 use backend::infrastructure::clock::SystemClock;
+use backend::infrastructure::config::{AppEnv, Config};
+use backend::infrastructure::db;
 use backend::infrastructure::image::ImageProcessor;
-use backend::state::AppState;
-use backend::storage::{Storage, TigrisStorage};
-use backend::{db, routes};
+use backend::infrastructure::storage::TigrisStorage;
 
 #[derive(Parser)]
 #[command(name = "backend", about = "Pensil Warung API server")]
@@ -135,7 +137,7 @@ async fn serve(config: Config) -> Result<(), AnyError> {
         storage,
         photos: ImageProcessor,
     };
-    let app = routes::router(state);
+    let app = router::router(state);
 
     let listener = tokio::net::TcpListener::bind(("0.0.0.0", port)).await?;
     tracing::info!(%port, "listening");

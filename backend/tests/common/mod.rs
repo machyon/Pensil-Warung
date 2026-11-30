@@ -14,14 +14,15 @@ use std::sync::Arc;
 use axum::Router;
 use axum::body::Body;
 use axum::http::{HeaderMap, Method, Request, StatusCode, header};
+use backend::adapters::http::router;
+use backend::adapters::http::state::AppState;
 use backend::adapters::pg::PgDatabase;
-use backend::auth::perms::Permissions;
-use backend::config::Config;
-use backend::db;
+use backend::application::ports::storage::Storage;
+use backend::domain::auth::Permissions;
 use backend::infrastructure::clock::SystemClock;
-use backend::routes;
-use backend::state::AppState;
-use backend::storage::{MemoryStorage, Storage};
+use backend::infrastructure::config::Config;
+use backend::infrastructure::db;
+use backend::infrastructure::storage::MemoryStorage;
 use deadpool_postgres::{Object, Pool};
 use http_body_util::BodyExt;
 use serde_json::Value;
@@ -125,7 +126,7 @@ impl TestApp {
             ),
             ..state
         };
-        app.router = routes::router(state);
+        app.router = router::router(state);
         app
     }
 

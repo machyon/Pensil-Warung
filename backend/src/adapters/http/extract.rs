@@ -11,7 +11,7 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::json;
 
-use crate::error::{AppError, ErrorCode};
+use crate::adapters::http::error::{AppError, ErrorCode};
 
 /// JSON body extractor and response. Failures are `invalid_body` (400), or
 /// `payload_too_large` (413) when the body exceeds the body limit.

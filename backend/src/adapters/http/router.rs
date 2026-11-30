@@ -17,8 +17,8 @@ use tower_http::trace::{DefaultOnResponse, TraceLayer};
 use tracing::Level;
 use uuid::Uuid;
 
-use crate::error::{AppError, AppResult, ErrorCode};
-use crate::state::AppState;
+use crate::adapters::http::error::{AppError, AppResult, ErrorCode};
+use crate::adapters::http::state::AppState;
 
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(15);
 /// Default body limit; routes that need more (photo upload) override it.
@@ -131,41 +131,16 @@ async fn health_db(State(state): State<AppState>) -> AppResult<Json<serde_json::
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::adapters::pg::PgDatabase;
-    use crate::common::extract::ApiJson;
-    use crate::config::Config;
-    use crate::db;
-    use crate::infrastructure::clock::SystemClock;
-    use crate::infrastructure::image::ImageProcessor;
+    use crate::adapters::http::extract::ApiJson;
     use axum::body::Body;
     use axum::routing::post;
     use http_body_util::BodyExt;
-    use std::sync::Arc;
     use tower::ServiceExt;
-
-    fn test_state(database_url: &str) -> AppState {
-        let config = Config::from_lookup(|key| match key {
-            "DATABASE_URL" => Some(database_url.to_owned()),
-            _ => None,
-        })
-        .expect("config");
-        let pool = db::create_pool(&config).expect("pool");
-        AppState {
-            db: PgDatabase::new(pool.clone()),
-            clock: SystemClock,
-            pool,
-            config: Arc::new(config),
-            perms: Arc::default(),
-            google_keys: Arc::default(),
-            storage: None,
-            photos: ImageProcessor,
-        }
-    }
 
     /// The pool connects lazily, so this state is fine for routes without a DB.
     /// Port 1 refuses connections, which also exercises the 503 path.
     fn offline_state() -> AppState {
-        test_state("postgres://postgres@127.0.0.1:1/postgres")
+        AppState::for_tests("postgres://postgres@127.0.0.1:1/postgres")
     }
 
     fn test_app(state: AppState) -> Router {

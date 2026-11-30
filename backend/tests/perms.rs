@@ -1,6 +1,6 @@
 mod common;
 
-use backend::auth::perms::{Perm, Permissions};
+use backend::domain::auth::{Perm, Permissions};
 use common::TestApp;
 
 #[tokio::test]
