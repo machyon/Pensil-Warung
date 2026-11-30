@@ -2,7 +2,6 @@
 //! integration tests in `tests/` share the same modules.
 
 pub mod adapters;
-pub mod analytics;
 pub mod application;
 pub mod auth;
 pub mod common;
