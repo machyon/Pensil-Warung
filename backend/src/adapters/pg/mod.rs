@@ -1,6 +1,7 @@
 //! PostgreSQL side: `PgDatabase`/`PgSession` and the SQLSTATE to `RepoError`
 //! mapping. Constraint names are only mentioned here.
 
+pub mod analytics;
 pub mod broadcasts;
 pub mod permissions;
 pub mod products;
