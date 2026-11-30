@@ -45,6 +45,7 @@ impl GoogleVerifier for GoogleJwks<'_> {
             sub: claims.sub,
             email: claims.email,
             name: claims.name,
+            iat: claims.iat,
         })
     }
 }

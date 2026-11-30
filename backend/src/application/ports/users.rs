@@ -45,4 +45,50 @@ pub trait UserRepo: Send {
         email: &str,
         role_id: i32,
     ) -> impl Future<Output = Result<Option<String>, RepoError>> + Send;
+
+    /// Sets the username. `false` when the account is gone.
+    fn set_username(
+        &mut self,
+        id: Uuid,
+        username: &str,
+    ) -> impl Future<Output = Result<bool, RepoError>> + Send;
+
+    /// Sets the display name. `false` when the account is gone.
+    fn set_display_name(
+        &mut self,
+        id: Uuid,
+        name: &str,
+    ) -> impl Future<Output = Result<bool, RepoError>> + Send;
+
+    /// `None` when the account is gone, `Some(None)` when it has no password identity.
+    fn password_hash(
+        &mut self,
+        id: Uuid,
+    ) -> impl Future<Output = Result<Option<Option<String>>, RepoError>> + Send;
+
+    /// Sets the email and bumps `token_version`, so old tokens stop working.
+    /// A taken email is `RepoError::Conflict`. `None` when the account is gone.
+    fn set_email(
+        &mut self,
+        id: Uuid,
+        email: &str,
+    ) -> impl Future<Output = Result<Option<Login>, RepoError>> + Send;
+
+    /// Sets the password hash and bumps `token_version`. `None` when the account
+    /// is gone or has no password identity.
+    fn set_password(
+        &mut self,
+        id: Uuid,
+        hash: &str,
+    ) -> impl Future<Output = Result<Option<Login>, RepoError>> + Send;
+
+    /// Whether this user is linked to that Google subject.
+    fn has_google(
+        &mut self,
+        id: Uuid,
+        sub: &str,
+    ) -> impl Future<Output = Result<bool, RepoError>> + Send;
+
+    /// Deletes the user; the FK cascades remove their data and identities.
+    fn delete(&mut self, id: Uuid) -> impl Future<Output = Result<(), RepoError>> + Send;
 }

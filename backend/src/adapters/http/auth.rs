@@ -56,6 +56,16 @@ impl From<UserInvalid> for AppError {
                 field,
                 format!("Kata sandi minimal {MIN_PASSWORD_CHARS} karakter."),
             ),
+            UserInvalid::Username => AppError::validation(
+                ErrorCode::InvalidValue,
+                "username",
+                "Username 3-30 karakter: huruf kecil, angka, dan garis bawah.",
+            ),
+            UserInvalid::DisplayName => AppError::validation(
+                ErrorCode::InvalidName,
+                "display_name",
+                "Nama 1-50 karakter: huruf, angka, dan spasi.",
+            ),
         }
     }
 }
