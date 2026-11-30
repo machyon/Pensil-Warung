@@ -403,6 +403,18 @@ impl ProductRepo for FakeSession {
         unimplemented!("not emulated")
     }
 
+    async fn lock_all(&mut self, _: Uuid) -> Result<Vec<Product>, RepoError> {
+        unimplemented!("not emulated")
+    }
+
+    async fn by_ids(&mut self, _: Uuid, _: &[i64]) -> Result<Vec<Product>, RepoError> {
+        unimplemented!("not emulated")
+    }
+
+    async fn set_price(&mut self, _: Uuid, _: i64, _: i64) -> Result<bool, RepoError> {
+        unimplemented!("not emulated")
+    }
+
     async fn update_fields(&mut self, _: Uuid, _: i64, _: &ProductPatch) -> Result<(), RepoError> {
         unimplemented!("not emulated")
     }
