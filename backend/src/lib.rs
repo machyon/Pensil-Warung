@@ -15,4 +15,3 @@ pub mod infrastructure;
 pub mod routes;
 pub mod state;
 pub mod storage;
-pub mod transactions;

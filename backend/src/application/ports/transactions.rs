@@ -21,6 +21,13 @@ pub trait TransactionRepo: Send {
         id: i64,
     ) -> impl Future<Output = Result<Option<Transaction>, RepoError>> + Send;
 
+    /// Like `find`, but locks the row until the transaction ends.
+    fn find_for_update(
+        &mut self,
+        user: Uuid,
+        id: i64,
+    ) -> impl Future<Output = Result<Option<Transaction>, RepoError>> + Send;
+
     /// The user's transaction with this `client_uuid`, if any.
     fn find_by_client_uuid(
         &mut self,

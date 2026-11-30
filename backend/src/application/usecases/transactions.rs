@@ -1,16 +1,22 @@
-//! Transaction use cases: the day list, detail and void.
+//! Transaction use cases: the day list, detail, void and revise.
 
 use thiserror::Error;
 use time::{Date, OffsetDateTime};
+use uuid::Uuid;
 
 use crate::application::context::{Ctx, Forbidden};
 use crate::application::ports::clock::Clock;
 use crate::application::ports::db::{Database, RepoError, Session};
+use crate::application::ports::products::ProductRepo;
 use crate::application::ports::transactions::TransactionRepo;
 use crate::domain::auth::Perm;
 use crate::domain::shared::time::{parse_day, wib_date};
 use crate::domain::shared::validation::Validation;
-use crate::domain::transactions::{DaySummary, Transaction, TransactionListItem, void_reason};
+use crate::domain::transactions::{
+    DaySummary, LineIssue, LineProblem, ReviseInvalid, ReviseLine, ReviseRefused, ReviseShape,
+    Transaction, TransactionListItem, TransactionStatus, plan_revision, revise_product_ids,
+    revise_shape, void_reason,
+};
 
 #[derive(Debug, Error, PartialEq, Eq)]
 pub enum TransactionError {
@@ -31,6 +37,12 @@ pub enum TransactionError {
     NotFound,
     #[error("transaction already voided")]
     AlreadyVoided,
+    #[error("malformed revision")]
+    ReviseShape(ReviseShape),
+    #[error("revision lines invalid")]
+    LinesInvalid(ReviseInvalid),
+    #[error("revision changes nothing")]
+    NoChanges,
     #[error(transparent)]
     Repo(#[from] RepoError),
 }
@@ -121,6 +133,113 @@ where
             Ok(t)
         }
     }
+}
+
+/// Revises the user's transaction `id`: voids it and stores the replacement
+/// (same `occurred_at`) in one DB transaction. Returns whether a new row was
+/// created (`false` is a retry that replays the stored one).
+pub async fn revise<D>(
+    db: &D,
+    ctx: &Ctx,
+    id: i64,
+    client_uuid: Uuid,
+    lines: &[ReviseLine],
+) -> Result<(bool, Transaction), TransactionError>
+where
+    D: Database,
+    D::Session: TransactionRepo + ProductRepo,
+{
+    ctx.require(Perm::TransactionCreate)?;
+    ctx.require(Perm::TransactionVoid)?;
+    revise_shape(lines).map_err(TransactionError::ReviseShape)?;
+    let user = ctx.actor.id;
+    let stored = db
+        .session()
+        .await?
+        .find_by_client_uuid(user, client_uuid)
+        .await?;
+    if let Some(t) = stored {
+        return Ok((false, t));
+    }
+    match revise_in_tx(db, user, id, client_uuid, lines).await {
+        Ok(t) => Ok((true, t)),
+        Err(e) => {
+            // A concurrent retry may have won the lock and stored the sale.
+            let stored = db
+                .session()
+                .await?
+                .find_by_client_uuid(user, client_uuid)
+                .await?;
+            stored.map(|t| (false, t)).ok_or(e)
+        }
+    }
+}
+
+async fn revise_in_tx<D>(
+    db: &D,
+    user: Uuid,
+    id: i64,
+    client_uuid: Uuid,
+    lines: &[ReviseLine],
+) -> Result<Transaction, TransactionError>
+where
+    D: Database,
+    D::Session: TransactionRepo + ProductRepo,
+{
+    let mut s = db.begin().await?;
+    let old = s
+        .find_for_update(user, id)
+        .await?
+        .ok_or(TransactionError::NotFound)?;
+    if old.status != TransactionStatus::Completed {
+        return Err(TransactionError::AlreadyVoided);
+    }
+    let products = s.lock_many(user, &revise_product_ids(&old, lines)).await?;
+    let plan = plan_revision(&old, &products, lines).map_err(|r| match r {
+        ReviseRefused::Invalid(i) => TransactionError::LinesInvalid(i),
+        ReviseRefused::NoChanges => TransactionError::NoChanges,
+        ReviseRefused::TotalOverflow => RepoError::Other("revision total overflows".into()).into(),
+    })?;
+
+    // Void first so the new items see the restored stock.
+    if !s.void(user, id, None).await? {
+        return Err(TransactionError::AlreadyVoided);
+    }
+    let new_id = s
+        .insert_transaction(
+            user,
+            client_uuid,
+            &plan.raw_text,
+            plan.total,
+            Some(old.occurred_at),
+            Some(id),
+        )
+        .await?
+        .ok_or(TransactionError::AlreadyVoided)?;
+    for l in &plan.lines {
+        // Safety net: the stock was checked in the plan.
+        let item = s.insert_snapshot_item(
+            new_id,
+            l.line_no as i16,
+            l.product_id,
+            &l.name,
+            l.unit_price,
+            l.quantity,
+        );
+        item.await.map_err(|e| match e {
+            RepoError::StockNegative => TransactionError::LinesInvalid(ReviseInvalid {
+                lines: vec![LineIssue {
+                    line_no: l.line_no,
+                    problem: LineProblem::StockInsufficient,
+                }],
+            }),
+            e => e.into(),
+        })?;
+    }
+    let found = s.find_by_client_uuid(user, client_uuid).await?;
+    let found = found.ok_or_else(|| RepoError::Other("revised transaction missing".into()))?;
+    s.commit().await?;
+    Ok(found)
 }
 
 #[cfg(test)]

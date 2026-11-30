@@ -67,6 +67,24 @@ pub async fn list(
     Ok(rows.iter().map(Product::from).collect())
 }
 
+/// The user's products among `ids`, locked in id order.
+pub(crate) async fn lock_many(
+    client: &impl GenericClient,
+    user_id: Uuid,
+    ids: &[i64],
+) -> Result<Vec<Product>, RepoError> {
+    let rows = client
+        .query(
+            &format!(
+                "SELECT {COLUMNS} FROM products
+                  WHERE user_id = $1 AND id = ANY($2) ORDER BY id FOR UPDATE"
+            ),
+            &[&user_id, &ids],
+        )
+        .await?;
+    Ok(rows.iter().map(Product::from).collect())
+}
+
 pub async fn get(
     client: &impl GenericClient,
     user_id: Uuid,
@@ -290,6 +308,10 @@ impl ProductRepo for PgSession {
 
     async fn lock_stock(&mut self, user: Uuid, id: i64) -> Result<Option<Decimal>, RepoError> {
         lock_stock(self.client(), user, id).await
+    }
+
+    async fn lock_many(&mut self, user: Uuid, ids: &[i64]) -> Result<Vec<Product>, RepoError> {
+        lock_many(self.client(), user, ids).await
     }
 
     async fn update_fields(

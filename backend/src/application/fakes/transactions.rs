@@ -2,6 +2,7 @@
 //! triggers are emulated here: an item insert lowers stock and writes a `sale`
 //! movement, a void raises it back with `void_sale`, and stock below zero is
 //! `RepoError::StockNegative`. Revision history is not kept.
+//! Only `lock_many` of the product repo is emulated.
 
 use rust_decimal::Decimal;
 use rust_decimal::prelude::ToPrimitive;
@@ -11,7 +12,9 @@ use uuid::Uuid;
 
 use super::{FakeSession, Store};
 use crate::application::ports::db::RepoError;
+use crate::application::ports::products::ProductRepo;
 use crate::application::ports::transactions::TransactionRepo;
+use crate::domain::products::{Movement, NewProduct, Product, ProductPatch};
 use crate::domain::shared::money::line_total;
 use crate::domain::shared::time::wib_day_bounds;
 use crate::domain::transactions::{
@@ -26,6 +29,7 @@ pub(super) struct FakeProduct {
     id: i64,
     user: Uuid,
     name: String,
+    price: i64,
     stock: Decimal,
 }
 
@@ -117,13 +121,14 @@ impl Store {
 /// Test setup and checks that look at the store directly.
 impl FakeSession {
     /// A product with this stock (the `initial` movement is skipped).
-    pub fn add_product(&mut self, user: Uuid, name: &str, _price: i64, stock: i64) -> i64 {
+    pub fn add_product(&mut self, user: Uuid, name: &str, price: i64, stock: i64) -> i64 {
         let mut store = self.store.lock().unwrap();
         let id = store.next_id();
         store.products.push(FakeProduct {
             id,
             user,
             name: name.to_owned(),
+            price,
             stock: Decimal::from(stock),
         });
         id
@@ -157,6 +162,14 @@ impl TransactionRepo for FakeSession {
             .iter()
             .find(|t| t.id == id && t.user == user);
         Ok(found.map(|t| store.view(t)))
+    }
+
+    async fn find_for_update(
+        &mut self,
+        user: Uuid,
+        id: i64,
+    ) -> Result<Option<Transaction>, RepoError> {
+        self.find(user, id).await
     }
 
     async fn find_by_client_uuid(
@@ -348,4 +361,89 @@ fn snapshot(
         quantity: quantity.to_i64().unwrap_or_default(),
         line_total,
     })
+}
+
+/// Only `lock_many` is emulated; revise needs nothing else from products.
+impl ProductRepo for FakeSession {
+    async fn lock_many(&mut self, user: Uuid, ids: &[i64]) -> Result<Vec<Product>, RepoError> {
+        let store = self.store.lock().unwrap();
+        let mut found: Vec<&FakeProduct> = store
+            .products
+            .iter()
+            .filter(|p| p.user == user && ids.contains(&p.id))
+            .collect();
+        found.sort_by_key(|p| p.id);
+        Ok(found
+            .into_iter()
+            .map(|p| Product {
+                id: p.id,
+                name: p.name.clone(),
+                price: p.price,
+                stock: p.stock,
+                photo_key: None,
+                created_at: NOW,
+                updated_at: NOW,
+            })
+            .collect())
+    }
+
+    async fn list(&mut self, _: Uuid, _: Option<&str>) -> Result<Vec<Product>, RepoError> {
+        unimplemented!("not emulated")
+    }
+
+    async fn get(&mut self, _: Uuid, _: i64) -> Result<Option<Product>, RepoError> {
+        unimplemented!("not emulated")
+    }
+
+    async fn create(&mut self, _: Uuid, _: &NewProduct) -> Result<Product, RepoError> {
+        unimplemented!("not emulated")
+    }
+
+    async fn lock_stock(&mut self, _: Uuid, _: i64) -> Result<Option<Decimal>, RepoError> {
+        unimplemented!("not emulated")
+    }
+
+    async fn update_fields(&mut self, _: Uuid, _: i64, _: &ProductPatch) -> Result<(), RepoError> {
+        unimplemented!("not emulated")
+    }
+
+    async fn move_stock(
+        &mut self,
+        _: i64,
+        _: Decimal,
+        _: &str,
+        _: Option<&str>,
+    ) -> Result<Decimal, RepoError> {
+        unimplemented!("not emulated")
+    }
+
+    async fn delete(&mut self, _: Uuid, _: i64) -> Result<Option<Option<String>>, RepoError> {
+        unimplemented!("not emulated")
+    }
+
+    async fn set_photo_key(
+        &mut self,
+        _: Uuid,
+        _: i64,
+        _: &str,
+    ) -> Result<Option<Option<String>>, RepoError> {
+        unimplemented!("not emulated")
+    }
+
+    async fn clear_photo_key(
+        &mut self,
+        _: Uuid,
+        _: i64,
+    ) -> Result<Option<Option<String>>, RepoError> {
+        unimplemented!("not emulated")
+    }
+
+    async fn list_movements(
+        &mut self,
+        _: i64,
+        _: Option<(OffsetDateTime, i64)>,
+        _: i64,
+    ) -> Result<Vec<Movement>, RepoError> {
+        unimplemented!("not emulated")
+    }
 }
