@@ -135,7 +135,7 @@ class _HeroCard extends StatelessWidget {
       decoration: BoxDecoration(color: context.colors.accent, borderRadius: BorderRadius.circular(28)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(monthYear(int.parse(s.month.substring(0, 4)), int.parse(s.month.substring(5, 7))), style: appText(14, weight: FontWeight.w700, color: context.colors.onAccent)),
-        Text(rupiah(s.revenue), style: appText(40, weight: FontWeight.w800, letterSpacing: -1, color: context.colors.onAccent)),
+        FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(rupiah(s.revenue), style: appText(40, weight: FontWeight.w800, letterSpacing: -1, color: context.colors.onAccent))),
         Text(comparisonLine(s, en: context.isEn), style: appText(14, weight: FontWeight.w600, color: context.colors.onAccent)),
         const SizedBox(height: 14),
         SizedBox(
@@ -229,13 +229,12 @@ class _WeekdayCard extends StatelessWidget {
         const SizedBox(height: 4),
         Text(context.tr('Rata-rata ${rupiah(st.mean)}. Paling sepi hari ${st.worst}, ${rupiah(st.worstValue)}.', 'Average ${rupiah(st.mean)}. Quietest on ${st.worst}s, ${rupiah(st.worstValue)}.'), style: appText(14, color: context.colors.label).copyWith(height: 20 / 14)),
         const SizedBox(height: 12),
-        SizedBox(
-          height: 118,
-          child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+        // No fixed height: the row is as tall as its tallest column, so labels fit at any text size.
+        Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
             for (var i = 0; i < 7; i++) ...[
               if (i > 0) const SizedBox(width: 8),
               Expanded(
-                child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
                   FittedBox(fit: BoxFit.scaleDown, child: Text(rupiahCompact(avg[i]), style: appText(12, weight: i == st.bestIndex ? FontWeight.w800 : FontWeight.w600, color: i == st.bestIndex ? context.colors.ink : context.colors.muted))),
                   const SizedBox(height: 4),
                   Container(
@@ -251,7 +250,6 @@ class _WeekdayCard extends StatelessWidget {
               ),
             ],
           ]),
-        ),
         const SizedBox(height: 12),
         Text(context.tr('Rata-rata dari ${s.throughDay} hari di $mon. Hari dihitung dalam WIB.', 'Average over ${s.throughDay} ${s.throughDay == 1 ? 'day' : 'days'} in $mon. Days are counted in WIB.'), style: appText(13, color: context.colors.muted)),
       ]),
