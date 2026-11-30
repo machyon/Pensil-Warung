@@ -10,6 +10,7 @@ use serde::Serialize;
 use serde_json::json;
 
 use crate::application::ports::db::{Conflict, RepoError};
+use crate::domain::shared::validation::{Validation, ValidationKind};
 
 pub type AppResult<T> = Result<T, AppError>;
 
@@ -276,6 +277,19 @@ impl IntoResponse for AppError {
             error["details"] = details;
         }
         (self.status, Json(json!({ "error": error }))).into_response()
+    }
+}
+
+impl From<Validation> for AppError {
+    fn from(v: Validation) -> Self {
+        let field = v.field;
+        let message = match v.kind {
+            ValidationKind::Blank => format!("{field} wajib diisi."),
+            ValidationKind::TooLong { max } => format!("{field} maksimal {max} karakter."),
+            ValidationKind::NotWhole => format!("{field} harus berupa bilangan bulat."),
+            ValidationKind::Negative => format!("{field} tidak boleh negatif."),
+        };
+        AppError::validation(ErrorCode::InvalidValue, field, message)
     }
 }
 
