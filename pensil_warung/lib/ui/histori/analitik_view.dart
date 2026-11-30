@@ -135,7 +135,7 @@ class _HeroCard extends StatelessWidget {
       decoration: BoxDecoration(color: context.colors.accent, borderRadius: BorderRadius.circular(28)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(monthYear(int.parse(s.month.substring(0, 4)), int.parse(s.month.substring(5, 7))), style: appText(14, weight: FontWeight.w700, color: context.colors.onAccent)),
-        Text(rupiah(s.revenue), style: appText(40, weight: FontWeight.w800, letterSpacing: -1, color: context.colors.onAccent)),
+        FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(rupiah(s.revenue), style: appText(40, weight: FontWeight.w800, letterSpacing: -1, color: context.colors.onAccent))),
         Text(comparisonLine(s, en: context.isEn), style: appText(14, weight: FontWeight.w600, color: context.colors.onAccent)),
         const SizedBox(height: 14),
         SizedBox(
