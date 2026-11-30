@@ -59,5 +59,10 @@ Designs: dark https://claude.ai/artifact/H4TRzDsf6y5dKrcCKXmzrc, English (the da
 | `flutter_localizations` | Added (SDK, no pub package), so Material's own widgets (date picker, license page) follow the language |
 | Dropped screens | `Gelap_VerifikasiEmail` and `Gelap_CatatOffline` stay dropped, as in light |
 
+## Analitik trend labels (answered 2026-11-30)
+| Topic | Decision |
+|---|---|
+| 12-month trend labels | The value label shows only over the selected month. The design (`Gelap_AnalitikBulan`) labels every bar, but it has only 6 bars. With 12, labels like "28,5jt" overlap at 412 px |
+
 ## Open questions
 - Production API URL (Render), needed only at release.
