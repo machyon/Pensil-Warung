@@ -52,4 +52,25 @@ impl AppState {
             client_ids: &self.config.google_client_ids,
         }
     }
+
+    /// State for unit tests; the pool connects lazily.
+    #[cfg(test)]
+    pub(crate) fn for_tests(database_url: &str) -> Self {
+        let config = Config::from_lookup(|key| match key {
+            "DATABASE_URL" => Some(database_url.to_owned()),
+            _ => None,
+        })
+        .expect("config");
+        let pool = crate::infrastructure::db::create_pool(&config).expect("pool");
+        AppState {
+            db: PgDatabase::new(pool.clone()),
+            clock: SystemClock,
+            pool,
+            config: Arc::new(config),
+            perms: Arc::default(),
+            google_keys: Arc::default(),
+            storage: None,
+            photos: ImageProcessor,
+        }
+    }
 }

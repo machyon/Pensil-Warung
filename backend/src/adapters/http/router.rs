@@ -132,40 +132,15 @@ async fn health_db(State(state): State<AppState>) -> AppResult<Json<serde_json::
 mod tests {
     use super::*;
     use crate::adapters::http::extract::ApiJson;
-    use crate::adapters::pg::PgDatabase;
-    use crate::infrastructure::clock::SystemClock;
-    use crate::infrastructure::config::Config;
-    use crate::infrastructure::db;
-    use crate::infrastructure::image::ImageProcessor;
     use axum::body::Body;
     use axum::routing::post;
     use http_body_util::BodyExt;
-    use std::sync::Arc;
     use tower::ServiceExt;
-
-    fn test_state(database_url: &str) -> AppState {
-        let config = Config::from_lookup(|key| match key {
-            "DATABASE_URL" => Some(database_url.to_owned()),
-            _ => None,
-        })
-        .expect("config");
-        let pool = db::create_pool(&config).expect("pool");
-        AppState {
-            db: PgDatabase::new(pool.clone()),
-            clock: SystemClock,
-            pool,
-            config: Arc::new(config),
-            perms: Arc::default(),
-            google_keys: Arc::default(),
-            storage: None,
-            photos: ImageProcessor,
-        }
-    }
 
     /// The pool connects lazily, so this state is fine for routes without a DB.
     /// Port 1 refuses connections, which also exercises the 503 path.
     fn offline_state() -> AppState {
-        test_state("postgres://postgres@127.0.0.1:1/postgres")
+        AppState::for_tests("postgres://postgres@127.0.0.1:1/postgres")
     }
 
     fn test_app(state: AppState) -> Router {
