@@ -2,6 +2,7 @@
 
 pub mod auth;
 pub mod broadcasts;
+pub mod catat;
 pub mod products;
 pub mod shared;
 pub mod transactions;
