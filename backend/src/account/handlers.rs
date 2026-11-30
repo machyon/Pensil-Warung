@@ -3,24 +3,24 @@
 //! `/me/email` and `/me/password` return the login body with a fresh token.
 
 use axum::extract::State;
-use axum::http::StatusCode;
 use axum::routing::{get, patch, put};
 use axum::{Json, Router};
 use serde::Deserialize;
 use time::OffsetDateTime;
 use uuid::Uuid;
 
+use crate::application::ports::auth::GoogleError;
 use crate::auth::extractor::AuthUser;
 use crate::auth::handlers::{
     AuthResponse, check_password_len, hash_blocking, normalize_email, token_for,
 };
-use crate::auth::password::verify_password;
 use crate::auth::user::{UserResponse, load_user};
 use crate::common::extract::ApiJson;
 use crate::common::names::sanitize_display_name;
 use crate::common::response::NoContent;
 use crate::common::validate::max_len;
 use crate::error::{AppError, ErrorCode};
+use crate::infrastructure::password::verify_password;
 use crate::state::AppState;
 
 pub fn routes() -> Router<AppState> {
@@ -269,10 +269,10 @@ async fn delete_me(
             )
             .await
             .map_err(|e| {
-                if e.status() == StatusCode::UNAUTHORIZED {
+                if e == GoogleError::Invalid {
                     reauth_required()
                 } else {
-                    e
+                    e.into()
                 }
             })?;
         let age =

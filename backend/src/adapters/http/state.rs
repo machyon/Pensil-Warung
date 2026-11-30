@@ -6,9 +6,10 @@ use deadpool_postgres::Pool;
 
 use crate::adapters::pg::PgDatabase;
 use crate::infrastructure::clock::SystemClock;
+use crate::infrastructure::google::GoogleKeys;
 use crate::infrastructure::image::ImageProcessor;
+use crate::infrastructure::jwt::Jwt;
 
-use crate::auth::google::GoogleKeys;
 use crate::auth::perms::Permissions;
 use crate::config::Config;
 use crate::storage::Storage;
@@ -27,4 +28,14 @@ pub struct AppState {
     /// Photo storage. `None` when Tigris is not configured.
     pub storage: Option<Arc<dyn Storage>>,
     pub photos: ImageProcessor,
+}
+
+impl AppState {
+    /// The token issuer, with the secret and lifetime from config.
+    pub fn tokens(&self) -> Jwt<'_> {
+        Jwt {
+            secret: &self.config.jwt_secret,
+            expires_in: self.config.jwt_expires_in,
+        }
+    }
 }

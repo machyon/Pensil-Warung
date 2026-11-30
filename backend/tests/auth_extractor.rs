@@ -1,7 +1,7 @@
 mod common;
 
 use axum::http::StatusCode;
-use backend::auth::jwt::issue_token;
+use backend::infrastructure::jwt::issue_token;
 use common::{TEST_JWT_SECRET, TestApp};
 use serde_json::Value;
 use time::Duration;

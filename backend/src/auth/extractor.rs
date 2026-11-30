@@ -5,7 +5,7 @@ use axum::http::header::AUTHORIZATION;
 use axum::http::request::Parts;
 use uuid::Uuid;
 
-use super::jwt::verify_token;
+use crate::application::ports::auth::TokenIssuer;
 use crate::error::{AppError, ErrorCode};
 use crate::state::AppState;
 
@@ -28,7 +28,7 @@ impl FromRequestParts<AppState> for AuthUser {
             .and_then(|v| v.to_str().ok())
             .and_then(|v| v.strip_prefix("Bearer "))
             .ok_or_else(AppError::unauthorized)?;
-        let claims = verify_token(&state.config.jwt_secret, token)?;
+        let claims = state.tokens().verify(token)?;
         // One PK lookup per request: a missing user is a deleted account,
         // a different version means the token was revoked.
         let client = state.pool.get().await?;

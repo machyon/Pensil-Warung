@@ -191,7 +191,7 @@ impl TestApp {
             )
             .await
             .expect("insert google identity");
-        backend::auth::jwt::issue_token(
+        backend::infrastructure::jwt::issue_token(
             &self.config.jwt_secret,
             id,
             1,

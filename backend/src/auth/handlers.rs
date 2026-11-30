@@ -1,7 +1,5 @@
 //! `POST /auth/register`, `POST /auth/login` and `POST /auth/google`.
 
-use std::sync::LazyLock;
-
 use axum::extract::State;
 use axum::http::StatusCode;
 use axum::routing::post;
@@ -9,23 +7,19 @@ use axum::{Json, Router};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-use super::jwt::issue_token;
-use super::password::{hash_password, verify_password};
 use super::user::{UserResponse, load_user};
+use crate::application::ports::auth::{PasswordHasher, TokenIssuer};
 use crate::common::extract::ApiJson;
 use crate::common::names::sanitize_display_name;
 use crate::common::response::Created;
 use crate::common::validate::{Validate, max_len, trim_required};
 use crate::error::{AppError, ErrorCode};
+use crate::infrastructure::password::Argon2Hasher;
 use crate::state::AppState;
 
 const MIN_PASSWORD_CHARS: usize = 8;
 /// Upper bound so a huge password cannot be used to burn Argon2 CPU.
 const MAX_PASSWORD_CHARS: usize = 128;
-
-/// Verified against when the email is unknown, so timing does not reveal it.
-static DUMMY_HASH: LazyLock<String> =
-    LazyLock::new(|| hash_password("dummy-password").unwrap_or_default());
 
 pub fn routes() -> Router<AppState> {
     Router::new()
@@ -91,19 +85,11 @@ pub(crate) fn token_for(
     role_id: i32,
     version: i32,
 ) -> Result<String, AppError> {
-    issue_token(
-        &state.config.jwt_secret,
-        id,
-        role_id,
-        version,
-        state.config.jwt_expires_in,
-    )
+    Ok(state.tokens().issue(id, role_id, version)?)
 }
 
 pub(crate) async fn hash_blocking(password: String) -> Result<String, AppError> {
-    tokio::task::spawn_blocking(move || hash_password(&password))
-        .await
-        .map_err(|_| AppError::internal())?
+    Ok(Argon2Hasher.hash(password).await?)
 }
 
 /// Inserts a user and its login identity in one tx. The generated username can race
@@ -199,13 +185,8 @@ async fn login(
         ))
     });
     // Unknown email and Google-only accounts still pay for one Argon2 verify.
-    let stored = found
-        .as_ref()
-        .map_or_else(|| DUMMY_HASH.clone(), |(.., hash)| hash.clone());
-    let password = body.password;
-    let ok = tokio::task::spawn_blocking(move || verify_password(&password, &stored))
-        .await
-        .map_err(|_| AppError::internal())?;
+    let stored = found.as_ref().map(|(.., hash)| hash.clone());
+    let ok = Argon2Hasher.verify(body.password, stored).await?;
     let (id, role_id, version) = match found {
         Some((id, role_id, version, _)) if ok => (id, role_id, version),
         _ => return Err(AppError::new(ErrorCode::InvalidCredentials)),

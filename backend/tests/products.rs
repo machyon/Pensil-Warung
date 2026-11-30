@@ -133,7 +133,7 @@ async fn duplicate_name_is_name_taken_ignoring_case_and_spaces() {
 }
 
 use axum::http::StatusCode;
-use backend::auth::jwt::issue_token;
+use backend::infrastructure::jwt::issue_token;
 use serde_json::{Value, json};
 
 const P: &str = "/api/v1/products";

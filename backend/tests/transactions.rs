@@ -354,7 +354,7 @@ async fn broadcaster_cannot_read_or_void_transactions() {
         .unwrap()
         .get(0);
     // Same user, but the token carries the seeded `broadcaster` role (id 2).
-    let b = backend::auth::jwt::issue_token(
+    let b = backend::infrastructure::jwt::issue_token(
         &app.config.jwt_secret,
         uid,
         2,
@@ -799,7 +799,7 @@ async fn revise_needs_create_and_void_and_is_scoped_to_the_user() {
         photos: backend::infrastructure::image::ImageProcessor,
     });
     for role in [3, 2] {
-        let token = backend::auth::jwt::issue_token(
+        let token = backend::infrastructure::jwt::issue_token(
             &app.config.jwt_secret,
             uid,
             role,

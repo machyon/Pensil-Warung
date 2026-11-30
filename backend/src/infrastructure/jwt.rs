@@ -6,15 +6,36 @@ use serde::{Deserialize, Serialize};
 use time::{Duration, OffsetDateTime};
 use uuid::Uuid;
 
-use crate::error::AppError;
+use crate::application::ports::auth::{TokenClaims, TokenError, TokenIssuer};
 
 #[derive(Debug, Serialize, Deserialize)]
-pub struct Claims {
-    pub sub: Uuid,
-    pub role: i32,
-    pub ver: i32,
-    pub iat: i64,
-    pub exp: i64,
+struct Claims {
+    sub: Uuid,
+    role: i32,
+    ver: i32,
+    iat: i64,
+    exp: i64,
+}
+
+/// The signing secret and token lifetime, from config.
+pub struct Jwt<'a> {
+    pub secret: &'a str,
+    pub expires_in: Duration,
+}
+
+impl TokenIssuer for Jwt<'_> {
+    fn issue(&self, user: Uuid, role_id: i32, version: i32) -> Result<String, TokenError> {
+        issue_token(self.secret, user, role_id, version, self.expires_in)
+    }
+
+    fn verify(&self, token: &str) -> Result<TokenClaims, TokenError> {
+        let claims = verify_token(self.secret, token)?;
+        Ok(TokenClaims {
+            sub: claims.sub,
+            role: claims.role,
+            ver: claims.ver,
+        })
+    }
 }
 
 /// Signs a token for `user_id` that expires `expires_in` from now.
@@ -24,7 +45,7 @@ pub fn issue_token(
     role_id: i32,
     version: i32,
     expires_in: Duration,
-) -> Result<String, AppError> {
+) -> Result<String, TokenError> {
     let now = OffsetDateTime::now_utc();
     let claims = Claims {
         sub: user_id,
@@ -37,19 +58,19 @@ pub fn issue_token(
         .and_then(|key| encode(&Header::new(Algorithm::HS256), &claims, &key))
         .map_err(|err| {
             tracing::error!(%err, "jwt signing failed");
-            AppError::internal()
+            TokenError::Failed
         })
 }
 
-/// Checks signature, algorithm and expiry. Every failure is 401 `unauthorized`.
-pub fn verify_token(secret: &str, token: &str) -> Result<Claims, AppError> {
+/// Checks signature, algorithm and expiry. Every failure is `Invalid`.
+fn verify_token(secret: &str, token: &str) -> Result<Claims, TokenError> {
     let mut validation = Validation::new(Algorithm::HS256);
     validation.leeway = 0;
     validation.set_required_spec_claims(&["exp", "sub"]);
     DecodingKey::from_secret(secret.as_bytes())
         .and_then(|key| decode::<Claims>(token, &key, &validation))
         .map(|data| data.claims)
-        .map_err(|_| AppError::unauthorized())
+        .map_err(|_| TokenError::Invalid)
 }
 
 #[cfg(test)]
@@ -71,8 +92,8 @@ mod tests {
     fn expired_token_is_unauthorized() {
         let token = issue_token(SECRET, Uuid::new_v4(), 1, 0, Duration::seconds(-10)).unwrap();
         assert_eq!(
-            verify_token(SECRET, &token).unwrap_err().code(),
-            crate::error::ErrorCode::Unauthorized
+            verify_token(SECRET, &token).unwrap_err(),
+            TokenError::Invalid
         );
     }
 
