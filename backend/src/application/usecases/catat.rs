@@ -306,3 +306,207 @@ pub async fn execute(
         photo_keys,
     )))
 }
+
+#[cfg(test)]
+mod tests {
+    use std::sync::Arc;
+
+    use rust_decimal::Decimal;
+
+    use super::*;
+    use crate::application::fakes::FakeDatabase;
+    use crate::domain::auth::{Actor, Permissions};
+    use crate::domain::catat::ops::OpInput;
+
+    fn ctx(user: Uuid, perms: &[Perm]) -> Ctx {
+        let mut p = Permissions::default();
+        for perm in perms {
+            p.grant(1, *perm);
+        }
+        Ctx {
+            actor: Actor {
+                id: user,
+                role_id: 1,
+            },
+            perms: Arc::new(p),
+        }
+    }
+
+    fn all(user: Uuid) -> Ctx {
+        ctx(user, &[Perm::TransactionCreate, Perm::ProductManage])
+    }
+
+    fn sale(line_no: u32, product: &str, qty: i64) -> OpInput {
+        OpInput::Sale {
+            line_no,
+            product: product.into(),
+            quantity: Some(Decimal::from(qty)),
+        }
+    }
+
+    fn input(uuid: Uuid, ops: Vec<OpInput>) -> BatchInput {
+        BatchInput {
+            client_uuid: uuid,
+            raw_text: "kopi 2".into(),
+            ops,
+        }
+    }
+
+    async fn stock(db: &FakeDatabase, product: i64) -> Decimal {
+        db.session().await.unwrap().stock_of(product).unwrap()
+    }
+
+    #[tokio::test]
+    async fn a_sale_lowers_stock_at_the_server_price() {
+        let (db, user) = (FakeDatabase::default(), Uuid::new_v4());
+        let product = {
+            let mut s = db.session().await.unwrap();
+            s.add_product(user, "Kopi", 5000, 5)
+        };
+        let (created, saved) = save(
+            &db,
+            None,
+            &all(user),
+            input(Uuid::new_v4(), vec![sale(1, " KOPI ", 2)]),
+        )
+        .await
+        .unwrap();
+        assert!(created);
+        let t = saved.transaction.unwrap();
+        assert_eq!(t.total, 10_000);
+        assert_eq!((t.items[0].unit_price, t.items[0].quantity), (5000, 2));
+        assert_eq!(stock(&db, product).await, Decimal::from(3));
+        let movements = db.session().await.unwrap().movements_of(product);
+        assert_eq!(movements, [("sale", Decimal::from(-2))]);
+        assert_eq!(
+            saved.products_changed,
+            [ProductStock {
+                id: product,
+                name: "Kopi".into(),
+                price: 5000,
+                stock: 3
+            }]
+        );
+    }
+
+    #[tokio::test]
+    async fn a_product_created_in_the_batch_can_be_sold_in_it() {
+        let (db, user) = (FakeDatabase::default(), Uuid::new_v4());
+        let create = OpInput::CreateProduct {
+            line_no: 1,
+            name: "Es  Teh".into(),
+            price: Some(Decimal::from(3000)),
+            stock: Some(Decimal::from(5)),
+        };
+        let ops = vec![create, sale(2, "es teh", 2)];
+        let (_, saved) = save(&db, None, &all(user), input(Uuid::new_v4(), ops))
+            .await
+            .unwrap();
+        let t = saved.transaction.unwrap();
+        assert_eq!(
+            (t.total, t.items[0].product_name.as_str()),
+            (6000, "Es Teh")
+        );
+        let id = saved.products_changed[0].id;
+        assert_eq!(saved.products_changed[0].stock, 3);
+        let movements = db.session().await.unwrap().movements_of(id);
+        assert_eq!(
+            movements,
+            [("initial", Decimal::from(5)), ("sale", Decimal::from(-2))]
+        );
+    }
+
+    #[tokio::test]
+    async fn one_bad_line_writes_nothing_and_every_line_error_comes_back() {
+        let (db, user) = (FakeDatabase::default(), Uuid::new_v4());
+        let mut seed = db.session().await.unwrap();
+        let product = seed.add_product(user, "Kopi", 5000, 1);
+        let create = OpInput::CreateProduct {
+            line_no: 1,
+            name: "Gula".into(),
+            price: Some(Decimal::from(1000)),
+            stock: Some(Decimal::from(1)),
+        };
+        let ops = vec![
+            create,
+            sale(2, "kopi", 1),
+            sale(3, "teh", 1),
+            sale(4, "kopi", 1),
+        ];
+        let uuid = Uuid::new_v4();
+        let err = save(&db, None, &all(user), input(uuid, ops))
+            .await
+            .unwrap_err();
+        let CatatError::Invalid(BatchInvalid::Lines(lines)) = err else {
+            panic!("expected line errors, got {err:?}");
+        };
+        let got: Vec<_> = lines.into_iter().map(|l| (l.line_no, l.kind)).collect();
+        assert_eq!(
+            got,
+            [
+                (3, LineErrorKind::ProductNotFound),
+                (4, LineErrorKind::StockInsufficient)
+            ]
+        );
+        assert_eq!(stock(&db, product).await, Decimal::ONE);
+        let mut s = db.session().await.unwrap();
+        assert!(s.movements_of(product).is_empty());
+        assert!(s.find_by_client_uuid(user, uuid).await.unwrap().is_none());
+        assert_eq!(
+            s.lock_all(user).await.unwrap().len(),
+            1,
+            "Gula was not created"
+        );
+    }
+
+    #[tokio::test]
+    async fn a_retry_returns_the_stored_transaction() {
+        let (db, user) = (FakeDatabase::default(), Uuid::new_v4());
+        let product = db
+            .session()
+            .await
+            .unwrap()
+            .add_product(user, "Kopi", 5000, 5);
+        let (uuid, ctx) = (Uuid::new_v4(), all(user));
+        let ops = || vec![sale(1, "kopi", 2)];
+        let (first, a) = save(&db, None, &ctx, input(uuid, ops())).await.unwrap();
+        let (second, b) = save(&db, None, &ctx, input(uuid, ops())).await.unwrap();
+        assert!(first && !second);
+        assert_eq!(a.transaction.unwrap().id, b.transaction.unwrap().id);
+        assert_eq!(b.products_changed[0].stock, 3);
+        assert_eq!(stock(&db, product).await, Decimal::from(3));
+    }
+
+    #[tokio::test]
+    async fn permissions_are_checked_before_anything_else() {
+        let (db, user) = (FakeDatabase::default(), Uuid::new_v4());
+        // 403 wins over an invalid batch.
+        let err = save(&db, None, &ctx(user, &[]), input(Uuid::new_v4(), vec![]))
+            .await
+            .unwrap_err();
+        assert_eq!(err, CatatError::Forbidden);
+
+        // A non-sale line needs product.manage, even for a product that does not exist.
+        let seller = ctx(user, &[Perm::TransactionCreate]);
+        let restock = OpInput::Restock {
+            line_no: 1,
+            product: "kopi".into(),
+            quantity: Some(Decimal::ONE),
+        };
+        let err = save(&db, None, &seller, input(Uuid::new_v4(), vec![restock]))
+            .await
+            .unwrap_err();
+        assert_eq!(err, CatatError::Forbidden);
+
+        // A sale gets past the checks and reaches the planner.
+        let err = save(
+            &db,
+            None,
+            &seller,
+            input(Uuid::new_v4(), vec![sale(1, "kopi", 1)]),
+        )
+        .await
+        .unwrap_err();
+        assert!(matches!(err, CatatError::Invalid(BatchInvalid::Lines(_))));
+    }
+}
