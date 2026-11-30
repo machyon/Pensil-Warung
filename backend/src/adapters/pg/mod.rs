@@ -1,6 +1,7 @@
 //! PostgreSQL side: `PgDatabase`/`PgSession` and the SQLSTATE to `RepoError`
 //! mapping. Constraint names are only mentioned here.
 
+pub mod broadcasts;
 pub mod permissions;
 
 use deadpool_postgres::{Object, Pool, PoolError};
