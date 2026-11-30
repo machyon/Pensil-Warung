@@ -1,6 +1,6 @@
 mod common;
 
-use backend::db;
+use backend::infrastructure::db;
 use common::TestApp;
 
 /// `TestApp::new` has already applied V1 on an empty database.

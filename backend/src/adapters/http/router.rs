@@ -17,8 +17,8 @@ use tower_http::trace::{DefaultOnResponse, TraceLayer};
 use tracing::Level;
 use uuid::Uuid;
 
-use crate::error::{AppError, AppResult, ErrorCode};
-use crate::state::AppState;
+use crate::adapters::http::error::{AppError, AppResult, ErrorCode};
+use crate::adapters::http::state::AppState;
 
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(15);
 /// Default body limit; routes that need more (photo upload) override it.
@@ -131,11 +131,11 @@ async fn health_db(State(state): State<AppState>) -> AppResult<Json<serde_json::
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::adapters::http::extract::ApiJson;
     use crate::adapters::pg::PgDatabase;
-    use crate::common::extract::ApiJson;
-    use crate::config::Config;
-    use crate::db;
     use crate::infrastructure::clock::SystemClock;
+    use crate::infrastructure::config::Config;
+    use crate::infrastructure::db;
     use crate::infrastructure::image::ImageProcessor;
     use axum::body::Body;
     use axum::routing::post;

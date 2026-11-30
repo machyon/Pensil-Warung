@@ -210,7 +210,6 @@ async fn google(
 }
 
 /// The caller named by the `Authorization: Bearer` token. Shared by `Ctx` and
-/// the `AuthUser` shim.
 pub(crate) async fn authenticate(parts: &Parts, state: &AppState) -> Result<Actor, AppError> {
     let token = parts
         .headers

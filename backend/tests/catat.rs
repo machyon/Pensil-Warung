@@ -4,15 +4,15 @@ use std::sync::Arc;
 
 use axum::http::StatusCode;
 use axum::response::IntoResponse;
+use backend::adapters::http::error::AppError;
+use backend::adapters::http::state::AppState;
 use backend::adapters::pg::PgDatabase;
 use backend::application::ports::db::Database;
+use backend::application::ports::storage::Storage;
 use backend::application::usecases::catat::execute;
-use backend::auth::perms::Permissions;
+use backend::domain::auth::Permissions;
 use backend::domain::catat::ops::Batch;
 use backend::domain::catat::plan::{Plan, ProductRef, Step};
-use backend::error::AppError;
-use backend::state::AppState;
-use backend::storage::Storage;
 use common::{TestApp, TestResponse};
 use http_body_util::BodyExt;
 use rust_decimal::Decimal;
@@ -435,7 +435,7 @@ async fn permissions_are_checked_before_any_db_work() {
         storage: None,
         photos: backend::infrastructure::image::ImageProcessor,
     };
-    app.router = backend::routes::router(state);
+    app.router = backend::adapters::http::router::router(state);
     let cashier = backend::infrastructure::jwt::issue_token(
         &app.config.jwt_secret,
         uid,

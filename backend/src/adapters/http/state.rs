@@ -11,13 +11,13 @@ use crate::infrastructure::image::ImageProcessor;
 use crate::infrastructure::jwt::Jwt;
 use crate::infrastructure::password::Argon2Hasher;
 
-use crate::auth::perms::Permissions;
-use crate::config::Config;
-use crate::storage::Storage;
+use crate::application::ports::storage::Storage;
+use crate::domain::auth::Permissions;
+use crate::infrastructure::config::Config;
 
 #[derive(Clone)]
 pub struct AppState {
-    /// Raw pool, until the unmoved modules use `db`.
+    /// Raw pool, for the readiness check (`/health/db`).
     pub pool: Pool,
     pub db: PgDatabase,
     pub clock: SystemClock,

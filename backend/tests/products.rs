@@ -1,8 +1,8 @@
 mod common;
 
+use backend::adapters::http::error::AppError;
 use backend::adapters::pg::products;
 use backend::domain::products::NewProduct;
-use backend::error::AppError;
 use common::TestApp;
 use rust_decimal::Decimal;
 use uuid::Uuid;
@@ -79,7 +79,10 @@ async fn move_stock_find_by_name_and_delete() {
         .await
         .map_err(AppError::from)
         .unwrap_err();
-    assert_eq!(err.code(), backend::error::ErrorCode::StockInsufficient);
+    assert_eq!(
+        err.code(),
+        backend::adapters::http::error::ErrorCode::StockInsufficient
+    );
 
     let found = products::find_by_name(&**client, siti, "  NASI   goreng ")
         .await
@@ -129,7 +132,10 @@ async fn duplicate_name_is_name_taken_ignoring_case_and_spaces() {
     .map_err(AppError::from)
     .err()
     .unwrap();
-    assert_eq!(err.code(), backend::error::ErrorCode::NameTaken);
+    assert_eq!(
+        err.code(),
+        backend::adapters::http::error::ErrorCode::NameTaken
+    );
 }
 
 use axum::http::StatusCode;
