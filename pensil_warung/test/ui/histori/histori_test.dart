@@ -157,6 +157,15 @@ void main() {
     expect(find.text('Ubah'), findsOneWidget);
   });
 
+  testWidgets('detail: reloads when history changes elsewhere (Urungkan in Catat)', (tester) async {
+    await pumpDetail(tester, _tx());
+    expect(find.text('Batalkan'), findsOneWidget);
+    reply = (_) => _json(200, _tx(status: 'voided'));
+    txRepo.markChanged();
+    await tester.pumpAndSettle();
+    expect(find.text('Batalkan'), findsNothing);
+  });
+
   testWidgets('detail: a voided sale shows Dibatalkan and hides the actions', (tester) async {
     await pumpDetail(tester, _tx(status: 'voided'));
     expect(find.text('Dibatalkan'), findsOneWidget);

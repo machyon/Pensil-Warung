@@ -114,7 +114,7 @@ class _BodyState extends State<_Body> {
             Padding(padding: const EdgeInsets.all(16), child: Text(context.tr('Belum ada jualan bulan ini.', 'No sales this month yet.'), style: appText(15, color: context.colors.muted))),
           for (final d in shown) ...[DayTile(vm: vm, d: d), const SizedBox(height: 8)],
           if (!vm.showAll && vm.days.length > _firstDays)
-            TextButton(onPressed: vm.expandList, child: Text(context.tr('Lihat semua ${vm.days.length} hari', 'See all ${vm.days.length} days'), style: appText(15, weight: FontWeight.w700))),
+            TextButton(onPressed: vm.expandList, child: Text(context.tr('Lihat semua ${vm.days.length} hari', 'See all ${vm.days.length} days'), style: appText(15, weight: FontWeight.w800, color: context.colors.ink))),
         ],
       ),
     );
