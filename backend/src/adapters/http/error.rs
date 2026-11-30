@@ -288,6 +288,8 @@ impl From<Validation> for AppError {
             ValidationKind::TooLong { max } => format!("{field} maksimal {max} karakter."),
             ValidationKind::NotWhole => format!("{field} harus berupa bilangan bulat."),
             ValidationKind::Negative => format!("{field} tidak boleh negatif."),
+            ValidationKind::NotPositive => format!("{field} harus lebih dari 0."),
+            ValidationKind::TooBig { max } => format!("{field} maksimal {max}."),
         };
         AppError::validation(ErrorCode::InvalidValue, field, message)
     }

@@ -11,9 +11,11 @@ use uuid::Uuid;
 
 use super::dto::{Batch, CatatResponse, LineError, ProductStock, lines_invalid};
 use super::plan::{Plan, ProductRef, Step};
+use crate::adapters::pg::products;
 use crate::common::money::line_total;
+use crate::common::validate::non_negative_money;
+use crate::domain::products::NewProduct;
 use crate::error::{AppError, AppResult, ErrorCode};
-use crate::products::{self, NewProduct};
 use crate::transactions::dto::TransactionResponse;
 use crate::transactions::{TRANSACTION_COLUMNS, with_items};
 
@@ -248,7 +250,10 @@ pub async fn execute(
                 }
                 Step::SetPrice { product, price, .. } => {
                     let id = resolve(&created, product)?;
-                    products::set_price(tx, user_id, id, price).await?;
+                    non_negative_money("price", price)?;
+                    if !products::set_price(tx, user_id, id, price).await? {
+                        return Err(AppError::not_found());
+                    }
                     touched.insert(id);
                 }
                 Step::CreateProduct {

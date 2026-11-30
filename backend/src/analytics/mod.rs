@@ -12,12 +12,12 @@ use time::{Date, Duration, OffsetDateTime};
 use tokio_postgres::GenericClient;
 use uuid::Uuid;
 
+use crate::adapters::pg::products::like_pattern;
 use crate::common::time::{
     Month, format_month, month_bounds, month_days_bounds, next_month, previous_month,
     same_days_previous_month, through_day, today_wib, wib_day_bounds,
 };
 use crate::error::AppResult;
-use crate::products::like_pattern;
 use dto::{
     DayItem, DayItems, DaySales, MonthItem, MonthItems, MonthRevenue, MonthSummary, Previous,
     TopItem, Unsold, WeekdayAvg,

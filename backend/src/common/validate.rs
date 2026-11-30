@@ -1,67 +1,42 @@
-//! Input validation helpers. Messages are Indonesian; `details.field` names
-//! the offending field.
+//! Thin `AppError` wrappers over `domain::shared::validation`, for modules that
+//! have not moved yet. Messages are Indonesian; `details.field` names the field.
 
 use rust_decimal::Decimal;
 
-use crate::error::{AppError, ErrorCode};
+use crate::domain::shared::validation as v;
+use crate::error::AppError;
 
 /// Request DTOs implement this and handlers call it right after extraction.
 pub trait Validate {
     fn validate(&self) -> Result<(), AppError>;
 }
 
-fn invalid(field: &str, message: String) -> AppError {
-    AppError::validation(ErrorCode::InvalidValue, field, message)
-}
-
 /// Trims the value and rejects it if nothing is left.
-pub fn trim_required(field: &str, value: &str) -> Result<String, AppError> {
-    let trimmed = value.trim();
-    if trimmed.is_empty() {
-        return Err(invalid(field, format!("{field} wajib diisi.")));
-    }
-    Ok(trimmed.to_owned())
+pub fn trim_required(field: &'static str, value: &str) -> Result<String, AppError> {
+    Ok(v::trim_required(field, value)?)
 }
 
 /// Rejects values longer than `max` characters (not bytes).
-pub fn max_len(field: &str, value: &str, max: usize) -> Result<(), AppError> {
-    if value.chars().count() > max {
-        return Err(invalid(field, format!("{field} maksimal {max} karakter.")));
-    }
-    Ok(())
+pub fn max_len(field: &'static str, value: &str, max: usize) -> Result<(), AppError> {
+    Ok(v::max_len(field, value, max)?)
 }
 
-/// Largest quantity accepted in one line.
-pub const MAX_QUANTITY: i64 = 999_999_999;
+pub use crate::domain::shared::validation::MAX_QUANTITY;
 
 /// A quantity must be a whole number greater than zero, at most [`MAX_QUANTITY`].
-pub fn whole_quantity(field: &str, value: Decimal) -> Result<(), AppError> {
-    if value <= Decimal::ZERO {
-        return Err(invalid(field, format!("{field} harus lebih dari 0.")));
-    }
-    if !value.fract().is_zero() {
-        return Err(invalid(
-            field,
-            format!("{field} harus berupa bilangan bulat."),
-        ));
-    }
-    if value > Decimal::from(MAX_QUANTITY) {
-        return Err(invalid(field, format!("{field} maksimal {MAX_QUANTITY}.")));
-    }
-    Ok(())
+pub fn whole_quantity(field: &'static str, value: Decimal) -> Result<(), AppError> {
+    Ok(v::whole_quantity(field, value)?)
 }
 
 /// Money in whole rupiah must not be negative.
-pub fn non_negative_money(field: &str, value: i64) -> Result<(), AppError> {
-    if value < 0 {
-        return Err(invalid(field, format!("{field} tidak boleh negatif.")));
-    }
-    Ok(())
+pub fn non_negative_money(field: &'static str, value: i64) -> Result<(), AppError> {
+    Ok(v::non_negative_money(field, value)?)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::error::ErrorCode;
     use std::str::FromStr;
 
     fn dec(s: &str) -> Decimal {

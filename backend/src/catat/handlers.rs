@@ -10,11 +10,11 @@ use uuid::Uuid;
 use super::dto::{CatatRequest, CatatResponse, Op, lines_invalid};
 use super::exec::{execute, find_by_client_uuid, product_stocks};
 use super::{load_products, plan::plan};
+use crate::application::usecases::products::delete_object;
 use crate::auth::extractor::AuthUser;
 use crate::auth::perms::Perm;
 use crate::common::extract::ApiJson;
 use crate::error::AppError;
-use crate::products::photo;
 use crate::state::AppState;
 use tokio_postgres::GenericClient;
 
@@ -82,7 +82,7 @@ async fn catat(
     };
     tx.commit().await?;
     for key in photo_keys {
-        photo::delete_object(&state.storage, Some(key)).await;
+        delete_object(state.storage.as_deref(), Some(key)).await;
     }
     Ok((StatusCode::CREATED, Json(response)))
 }

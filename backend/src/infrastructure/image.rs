@@ -1,13 +1,11 @@
-//! Photo validation and resizing: any jpeg/png/webp in, a small JPEG out.
+//! Photo resizing with the `image` crate: any jpeg/png/webp in, a small JPEG out.
 
 use std::io::Cursor;
-use std::sync::Arc;
 
 use image::imageops::FilterType;
 use image::{DynamicImage, ImageDecoder, ImageFormat, ImageReader, Limits, Rgb, RgbImage};
 
-use crate::error::{AppError, AppResult, ErrorCode};
-use crate::storage::Storage;
+use crate::application::ports::photos::{PhotoError, PhotoProcessor};
 
 /// Longest side of a stored photo, in pixels.
 const MAX_SIDE: u32 = 512;
@@ -16,33 +14,28 @@ const JPEG_QUALITY: u8 = 80;
 const MAX_INPUT_SIDE: u32 = 8000;
 const MAX_ALLOC_BYTES: u64 = 256 * 1024 * 1024;
 
-pub const CONTENT_TYPE: &str = "image/jpeg";
+#[derive(Debug, Clone, Copy, Default)]
+pub struct ImageProcessor;
 
-/// Deletes a photo object after the DB change committed. Best effort: a failure
-/// is logged, never returned. Does nothing without storage or without a key.
-pub async fn delete_object(storage: &Option<Arc<dyn Storage>>, key: Option<String>) {
-    if let (Some(storage), Some(key)) = (storage, key)
-        && let Err(e) = storage.delete(&key).await
-    {
-        tracing::warn!(error = %e, key, "could not delete photo object");
+impl PhotoProcessor for ImageProcessor {
+    async fn prepare(&self, bytes: Vec<u8>) -> Result<Vec<u8>, PhotoError> {
+        tokio::task::spawn_blocking(move || prepare(&bytes))
+            .await
+            .map_err(|_| PhotoError::Failed)?
     }
-}
-
-fn unsupported() -> AppError {
-    AppError::new(ErrorCode::UnsupportedImage)
 }
 
 /// Checks the magic bytes (the client's content type is ignored), decodes,
 /// shrinks so the longest side is at most 512 px (never upscales), flattens
-/// transparency onto white and returns JPEG bytes. CPU heavy: call it from
-/// `spawn_blocking`. Anything that is not a decodable jpeg/png/webp is 415.
-pub fn prepare(bytes: &[u8]) -> AppResult<Vec<u8>> {
-    let format = image::guess_format(bytes).map_err(|_| unsupported())?;
+/// transparency onto white and returns JPEG bytes. Anything that is not a
+/// decodable jpeg/png/webp is `Unsupported`.
+fn prepare(bytes: &[u8]) -> Result<Vec<u8>, PhotoError> {
+    let format = image::guess_format(bytes).map_err(|_| PhotoError::Unsupported)?;
     if !matches!(
         format,
         ImageFormat::Jpeg | ImageFormat::Png | ImageFormat::WebP
     ) {
-        return Err(unsupported());
+        return Err(PhotoError::Unsupported);
     }
     let mut limits = Limits::default();
     limits.max_image_width = Some(MAX_INPUT_SIDE);
@@ -50,10 +43,10 @@ pub fn prepare(bytes: &[u8]) -> AppResult<Vec<u8>> {
     limits.max_alloc = Some(MAX_ALLOC_BYTES);
     let mut reader = ImageReader::with_format(Cursor::new(bytes), format);
     reader.limits(limits);
-    let mut decoder = reader.into_decoder().map_err(|_| unsupported())?;
+    let mut decoder = reader.into_decoder().map_err(|_| PhotoError::Unsupported)?;
     // Phone photos carry their rotation in EXIF.
-    let orientation = decoder.orientation().map_err(|_| unsupported())?;
-    let mut img = DynamicImage::from_decoder(decoder).map_err(|_| unsupported())?;
+    let orientation = decoder.orientation().map_err(|_| PhotoError::Unsupported)?;
+    let mut img = DynamicImage::from_decoder(decoder).map_err(|_| PhotoError::Unsupported)?;
     img.apply_orientation(orientation);
     if img.width().max(img.height()) > MAX_SIDE {
         img = img.resize(MAX_SIDE, MAX_SIDE, FilterType::Lanczos3);
@@ -74,7 +67,7 @@ pub fn prepare(bytes: &[u8]) -> AppResult<Vec<u8>> {
         &mut out,
         JPEG_QUALITY,
     ))
-    .map_err(|_| AppError::internal())?;
+    .map_err(|_| PhotoError::Failed)?;
     Ok(out)
 }
 
@@ -125,13 +118,13 @@ mod tests {
             b"\x89PNG\r\n\x1a\ntruncated",
         ] {
             let err = prepare(bytes).unwrap_err();
-            assert_eq!(err.code(), ErrorCode::UnsupportedImage);
+            assert_eq!(err, PhotoError::Unsupported);
         }
     }
 
     #[test]
     fn oversized_dimensions_are_rejected() {
         let err = prepare(&png(8001, 1, Rgba([0, 0, 0, 255]))).unwrap_err();
-        assert_eq!(err.code(), ErrorCode::UnsupportedImage);
+        assert_eq!(err, PhotoError::Unsupported);
     }
 }

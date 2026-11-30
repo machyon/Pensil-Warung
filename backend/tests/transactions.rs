@@ -796,6 +796,7 @@ async fn revise_needs_create_and_void_and_is_scoped_to_the_user() {
         perms: Arc::new(Permissions::load(&app.pool).await.unwrap()),
         google_keys: Arc::default(),
         storage: None,
+        photos: backend::infrastructure::image::ImageProcessor,
     });
     for role in [3, 2] {
         let token = backend::auth::jwt::issue_token(

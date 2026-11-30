@@ -430,6 +430,7 @@ async fn permissions_are_checked_before_any_db_work() {
         perms: Arc::new(Permissions::load(&app.pool).await.unwrap()),
         google_keys: Arc::default(),
         storage: None,
+        photos: backend::infrastructure::image::ImageProcessor,
     };
     app.router = backend::routes::router(state);
     let cashier = backend::auth::jwt::issue_token(
