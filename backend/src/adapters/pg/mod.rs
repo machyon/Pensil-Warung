@@ -4,6 +4,7 @@
 pub mod broadcasts;
 pub mod permissions;
 pub mod products;
+pub mod users;
 
 use deadpool_postgres::{Object, Pool, PoolError};
 

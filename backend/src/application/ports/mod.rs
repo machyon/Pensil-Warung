@@ -7,3 +7,4 @@ pub mod paging;
 pub mod photos;
 pub mod products;
 pub mod storage;
+pub mod users;
