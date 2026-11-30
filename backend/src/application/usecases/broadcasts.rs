@@ -19,6 +19,9 @@ pub enum BroadcastError {
     Invalid(#[from] BroadcastInvalid),
     #[error("forbidden")]
     Forbidden,
+    /// The cursor could not be decoded (by the caller-supplied decoder).
+    #[error("invalid cursor")]
+    InvalidCursor,
     #[error("broadcast not found")]
     NotFound,
     /// Already sent, cancelled or became due.
@@ -55,10 +58,12 @@ where
 }
 
 /// Every scheduled broadcast and a page (`limit + 1` rows) of sent ones.
+/// `decode` turns the raw cursor into `(shown_at, id)`; it runs after the permission check.
 pub async fn home<D>(
     db: &D,
     ctx: &Ctx,
-    before: Option<(OffsetDateTime, i64)>,
+    cursor: Option<&str>,
+    decode: impl FnOnce(&str) -> Result<(OffsetDateTime, i64), BroadcastError>,
     limit: i64,
 ) -> Result<BroadcasterHome, BroadcastError>
 where
@@ -66,6 +71,7 @@ where
     D::Session: BroadcastRepo,
 {
     ctx.require(Perm::BroadcastCreate)?;
+    let before = cursor.map(decode).transpose()?;
     Ok(db.session().await?.home(before, limit).await?)
 }
 

@@ -5,7 +5,6 @@ use axum::routing::{get, post};
 use axum::{Json, Router};
 use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
-use time::format_description::well_known::Rfc3339;
 
 use super::error::{AppError, ErrorCode};
 use super::extract::{ApiJson, ApiPath, ApiQuery};
@@ -39,6 +38,9 @@ impl From<BroadcastError> for AppError {
         match err {
             BroadcastError::Invalid(e) => e.into(),
             BroadcastError::Forbidden => AppError::forbidden(),
+            BroadcastError::InvalidCursor => {
+                AppError::validation(ErrorCode::InvalidValue, "cursor", "Cursor tidak valid.")
+            }
             BroadcastError::NotFound => AppError::not_found(),
             BroadcastError::NotEditable => AppError::new(ErrorCode::NotEditable),
             BroadcastError::Repo(e) => e.into(),
@@ -55,6 +57,11 @@ impl From<BroadcastInvalid> for AppError {
                 "category harus update, berita, info atau tips.",
             ),
             BroadcastInvalid::Field(v) => v.into(),
+            BroadcastInvalid::SendAtFormat => AppError::validation(
+                ErrorCode::InvalidValue,
+                "send_at",
+                "send_at harus berformat RFC 3339.",
+            ),
             BroadcastInvalid::TimePassed => AppError::validation(
                 ErrorCode::TimePassed,
                 "send_at",
@@ -63,17 +70,6 @@ impl From<BroadcastInvalid> for AppError {
             BroadcastInvalid::NothingToUpdate => AppError::new(ErrorCode::NothingToUpdate),
         }
     }
-}
-
-/// An RFC 3339 time. Whether it is in the future is a domain rule.
-fn parse_send_at(send_at: &str) -> Result<OffsetDateTime, AppError> {
-    OffsetDateTime::parse(send_at, &Rfc3339).map_err(|_| {
-        AppError::validation(
-            ErrorCode::InvalidValue,
-            "send_at",
-            "send_at harus berformat RFC 3339.",
-        )
-    })
 }
 
 #[derive(Serialize)]
@@ -190,15 +186,13 @@ async fn broadcaster_home(
     ctx: Ctx,
     ApiQuery(q): ApiQuery<HomeQuery>,
 ) -> Result<Json<HomeResponse>, AppError> {
-    let before = q.cursor.as_deref().map(Cursor::decode).transpose()?;
     let limit = clamp_limit(q.limit);
-    let home = uc::home(
-        &state.db,
-        &ctx,
-        before.map(|c| (c.occurred_at, c.id)),
-        limit,
-    )
-    .await?;
+    let decode = |c: &str| {
+        Cursor::decode(c)
+            .map(|c| (c.occurred_at, c.id))
+            .map_err(|_| BroadcastError::InvalidCursor)
+    };
+    let home = uc::home(&state.db, &ctx, q.cursor.as_deref(), decode, limit).await?;
     Ok(Json(HomeResponse::new(home, limit)))
 }
 
@@ -222,7 +216,7 @@ async fn create_one(
         title: b.title,
         summary: b.summary,
         body: b.body,
-        send_at: b.send_at.as_deref().map(parse_send_at).transpose()?,
+        send_at: b.send_at,
     };
     let made = uc::create(&state.db, &state.clock, &ctx, input).await?;
     Ok(Created(made.into()))
@@ -258,10 +252,7 @@ async fn update_one(
         title: b.title,
         summary: b.summary,
         body: b.body,
-        send_at: b
-            .send_at
-            .map(|s| s.as_deref().map(parse_send_at).transpose())
-            .transpose()?,
+        send_at: b.send_at,
     };
     let updated = uc::update(&state.db, &state.clock, &ctx, id, input).await?;
     Ok(Json(updated.into()))

@@ -3,6 +3,7 @@
 
 use thiserror::Error;
 use time::OffsetDateTime;
+use time::format_description::well_known::Rfc3339;
 
 use super::shared::validation::{Validation, max_len, trim_required};
 
@@ -50,6 +51,8 @@ pub enum BroadcastInvalid {
     Category,
     #[error("invalid {}", .0.field)]
     Field(Validation),
+    #[error("send_at is not RFC 3339")]
+    SendAtFormat,
     #[error("send_at is not in the future")]
     TimePassed,
     #[error("patch has no fields")]
@@ -69,7 +72,8 @@ pub struct NewBroadcastInput {
     pub title: String,
     pub summary: String,
     pub body: Option<String>,
-    pub send_at: Option<OffsetDateTime>,
+    /// RFC 3339 text, parsed by the rules so permission is checked first.
+    pub send_at: Option<String>,
 }
 
 /// A validated new broadcast.
@@ -90,7 +94,11 @@ impl NewBroadcast {
             title: check_title(&input.title)?,
             summary: check_summary(&input.summary)?,
             body: input.body.as_deref().and_then(check_body),
-            send_at: input.send_at.map(|t| check_future(t, now)).transpose()?,
+            send_at: input
+                .send_at
+                .as_deref()
+                .map(|t| check_send_at(t, now))
+                .transpose()?,
         })
     }
 }
@@ -103,7 +111,7 @@ pub struct BroadcastPatchInput {
     pub title: Option<String>,
     pub summary: Option<String>,
     pub body: Option<String>,
-    pub send_at: Option<Option<OffsetDateTime>>,
+    pub send_at: Option<Option<String>>,
 }
 
 /// A validated PATCH with at least one field.
@@ -139,14 +147,15 @@ impl BroadcastPatch {
             check_category(c)?;
         }
         Ok(BroadcastPatch {
+            send_now: send_at == Some(None),
             category,
             title: title.as_deref().map(check_title).transpose()?,
             summary: summary.as_deref().map(check_summary).transpose()?,
             body: body.as_deref().map(check_body),
-            send_now: send_at == Some(None),
             reschedule: send_at
                 .flatten()
-                .map(|t| check_future(t, now))
+                .as_deref()
+                .map(|t| check_send_at(t, now))
                 .transpose()?,
         })
     }
@@ -177,10 +186,10 @@ fn check_body(body: &str) -> Option<String> {
     Some(body.trim().to_owned()).filter(|b| !b.is_empty())
 }
 
-fn check_future(
-    at: OffsetDateTime,
-    now: OffsetDateTime,
-) -> Result<OffsetDateTime, BroadcastInvalid> {
+/// An RFC 3339 time that is still in the future.
+fn check_send_at(send_at: &str, now: OffsetDateTime) -> Result<OffsetDateTime, BroadcastInvalid> {
+    let at =
+        OffsetDateTime::parse(send_at, &Rfc3339).map_err(|_| BroadcastInvalid::SendAtFormat)?;
     if at <= now {
         return Err(BroadcastInvalid::TimePassed);
     }
@@ -189,7 +198,6 @@ fn check_future(
 
 #[cfg(test)]
 mod tests {
-    use time::Duration;
     use time::macros::datetime;
 
     use super::*;
@@ -229,10 +237,17 @@ mod tests {
                 kind: ValidationKind::Blank
             })
         );
-        assert_eq!(bad(|i| i.send_at = Some(NOW)), BroadcastInvalid::TimePassed);
+        assert_eq!(
+            bad(|i| i.send_at = Some("2026-01-01T00:00:00Z".into())),
+            BroadcastInvalid::TimePassed
+        );
+        assert_eq!(
+            bad(|i| i.send_at = Some("besok".into())),
+            BroadcastInvalid::SendAtFormat
+        );
         let ok = NewBroadcast::new(
             NewBroadcastInput {
-                send_at: Some(NOW + Duration::hours(1)),
+                send_at: Some("2026-01-01T01:00:00Z".into()),
                 ..input()
             },
             NOW,
