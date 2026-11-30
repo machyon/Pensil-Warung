@@ -41,7 +41,7 @@ class DayTile extends StatelessWidget {
           const SizedBox(height: 8),
           TextButton(
             onPressed: () => context.push('/hari/${d.day}'),
-            child: Text(context.tr('Lihat ${d.count} transaksi', 'View ${txCount(d.count, true)}'), style: appText(15, weight: FontWeight.w700)),
+            child: Text(context.tr('Lihat ${d.count} transaksi', 'View ${txCount(d.count, true)}'), style: appText(15, weight: FontWeight.w800, color: context.colors.ink)),
           ),
         ],
       ],

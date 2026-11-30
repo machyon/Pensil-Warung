@@ -5,6 +5,7 @@ import '../../domain/transaction.dart';
 
 class DetailViewModel extends ChangeNotifier {
   DetailViewModel(this._repo, this.id) {
+    _repo.addListener(load); // a void/revise done elsewhere (Catat's Urungkan) must show here
     load();
   }
 
@@ -32,6 +33,7 @@ class DetailViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _repo.removeListener(load);
     super.dispose();
   }
 }

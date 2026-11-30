@@ -108,7 +108,7 @@ class AnalitikView extends StatelessWidget {
             _h2(context.tr('Per hari', 'Per day')),
             for (final d in shown) ...[DayTile(vm: vm, d: d), const SizedBox(height: 8)],
             if (!vm.showAll && vm.days.length > _firstDays)
-              TextButton(onPressed: vm.expandList, child: Text(context.tr('Lihat semua ${vm.days.length} hari', 'See all ${vm.days.length} days'), style: appText(15, weight: FontWeight.w700))),
+              TextButton(onPressed: vm.expandList, child: Text(context.tr('Lihat semua ${vm.days.length} hari', 'See all ${vm.days.length} days'), style: appText(15, weight: FontWeight.w800, color: context.colors.ink))),
           ],
         ],
       ),
@@ -154,7 +154,7 @@ class _HeroCard extends StatelessWidget {
                         height: 14,
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: Text(t.revenue == 0 ? '' : rupiahCompact(t.revenue), style: appText(11, weight: t.month == s.month ? FontWeight.w800 : FontWeight.w600, color: context.colors.onAccent)),
+                          child: Text(t.revenue == 0 || t.month != s.month ? '' : rupiahCompact(t.revenue), style: appText(11, weight: t.month == s.month ? FontWeight.w800 : FontWeight.w600, color: context.colors.onAccent)),
                         ),
                       ),
                       const SizedBox(height: 4),
