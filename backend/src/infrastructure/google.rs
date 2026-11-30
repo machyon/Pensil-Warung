@@ -7,7 +7,8 @@ use jsonwebtoken::{Algorithm, DecodingKey, Validation, decode, decode_header};
 use serde::Deserialize;
 use tokio::sync::Mutex;
 
-use crate::error::AppError;
+use crate::application::ports::auth::{GoogleError, GoogleVerifier};
+use crate::domain::users::GoogleIdentity;
 
 pub const GOOGLE_JWKS_URL: &str = "https://www.googleapis.com/oauth2/v3/certs";
 const ISSUERS: [&str; 2] = ["accounts.google.com", "https://accounts.google.com"];
@@ -27,6 +28,27 @@ pub struct GoogleClaims {
     pub iat: Option<i64>,
 }
 
+/// Checks Google ID tokens against one JWKS URL and set of client ids.
+pub struct GoogleJwks<'a> {
+    pub keys: &'a GoogleKeys,
+    pub jwks_url: &'a str,
+    pub client_ids: &'a [String],
+}
+
+impl GoogleVerifier for GoogleJwks<'_> {
+    async fn verify(&self, id_token: &str) -> Result<GoogleIdentity, GoogleError> {
+        let claims = self
+            .keys
+            .verify(self.jwks_url, self.client_ids, id_token)
+            .await?;
+        Ok(GoogleIdentity {
+            sub: claims.sub,
+            email: claims.email,
+            name: claims.name,
+        })
+    }
+}
+
 #[derive(Default)]
 struct Cached {
     keys: Option<JwkSet>,
@@ -42,14 +64,14 @@ pub struct GoogleKeys {
 }
 
 impl GoogleKeys {
-    /// Verifies signature (RS256), `iss`, `aud`, `exp` and `email_verified`. Every failure is 401.
+    /// Verifies signature (RS256), `iss`, `aud`, `exp` and `email_verified`.
     pub async fn verify(
         &self,
         jwks_url: &str,
         client_ids: &[String],
         id_token: &str,
-    ) -> Result<GoogleClaims, AppError> {
-        let bad = || AppError::unauthorized().with_message("Token Google tidak valid.");
+    ) -> Result<GoogleClaims, GoogleError> {
+        let bad = || GoogleError::Invalid;
         if client_ids.is_empty() {
             return Err(bad());
         }
@@ -72,7 +94,7 @@ impl GoogleKeys {
     }
 
     /// Looks up the key for `kid`, refetching when the cache is stale or the `kid` is unknown.
-    async fn key(&self, url: &str, kid: &str) -> Result<Option<DecodingKey>, AppError> {
+    async fn key(&self, url: &str, kid: &str) -> Result<Option<DecodingKey>, GoogleError> {
         let mut cached = self.cached.lock().await;
         let now = Instant::now();
         let fresh = cached.expires.is_some_and(|e| now < e);
@@ -91,7 +113,7 @@ impl GoogleKeys {
         }
         let (keys, ttl) = self.fetch(url).await.map_err(|err| {
             tracing::error!(%err, "google jwks fetch failed");
-            AppError::internal()
+            GoogleError::Unavailable
         })?;
         *cached = Cached {
             keys: Some(keys),

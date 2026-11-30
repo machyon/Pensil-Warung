@@ -1,9 +1,4 @@
-//! Authentication building blocks: password hashing, JWT, extractor, permissions.
+//! Shims for the handlers that have not moved to `Ctx` yet.
 
 pub mod extractor;
-pub mod google;
-pub mod handlers;
-pub mod jwt;
-pub mod password;
 pub mod perms;
-pub mod user;

@@ -5,8 +5,10 @@ use clap::{Parser, Subcommand};
 use tracing_subscriber::EnvFilter;
 
 use backend::adapters::pg::PgDatabase;
+use backend::application::usecases::auth;
 use backend::auth::perms::Permissions;
 use backend::config::{AppEnv, Config};
+use backend::domain::users::{ROLE_BROADCASTER, ROLE_USER};
 use backend::infrastructure::clock::SystemClock;
 use backend::infrastructure::image::ImageProcessor;
 use backend::state::AppState;
@@ -56,8 +58,8 @@ async fn main() -> ExitCode {
     let result = match cli.command.unwrap_or(Command::Serve) {
         Command::Serve => serve(config).await,
         Command::Migrate => migrate(&config).await,
-        Command::Promote { email } => set_role(&config, &email, 2).await,
-        Command::Demote { email } => set_role(&config, &email, 1).await,
+        Command::Promote { email } => set_role(&config, &email, ROLE_BROADCASTER).await,
+        Command::Demote { email } => set_role(&config, &email, ROLE_USER).await,
     };
 
     match result {
@@ -101,18 +103,14 @@ async fn migrate(config: &Config) -> Result<(), AnyError> {
 /// Sets the role (1 user, 2 broadcaster). `token_version` is bumped in the same
 /// UPDATE so the old JWT is rejected and the user logs in again with the new role.
 async fn set_role(config: &Config, email: &str, role_id: i32) -> Result<(), AnyError> {
-    let pool = db::create_pool(config)?;
-    let client = pool.get().await?;
-    let row = client
-        .query_opt(
-            "UPDATE users SET role_id = $2, token_version = token_version + 1
-              WHERE email = lower($1) RETURNING email",
-            &[&email.trim(), &role_id],
-        )
-        .await?
-        .ok_or("no user with that email")?;
-    let role = if role_id == 2 { "broadcaster" } else { "user" };
-    println!("{} is now a {role}", row.get::<_, String>(0));
+    let db = PgDatabase::new(db::create_pool(config)?);
+    let email = auth::set_role(&db, email, role_id).await?;
+    let role = if role_id == ROLE_BROADCASTER {
+        "broadcaster"
+    } else {
+        "user"
+    };
+    println!("{email} is now a {role}");
     Ok(())
 }
 

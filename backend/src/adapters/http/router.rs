@@ -33,7 +33,7 @@ pub fn router(state: AppState) -> Router {
 fn api_routes() -> Router<AppState> {
     let v1 = Router::new()
         .route("/health/db", get(health_db))
-        .merge(crate::auth::handlers::routes())
+        .merge(crate::adapters::http::auth::routes())
         .merge(crate::account::handlers::routes())
         .merge(crate::adapters::http::products::routes())
         .merge(crate::catat::handlers::routes())

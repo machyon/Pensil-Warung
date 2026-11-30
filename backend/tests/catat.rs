@@ -433,7 +433,7 @@ async fn permissions_are_checked_before_any_db_work() {
         photos: backend::infrastructure::image::ImageProcessor,
     };
     app.router = backend::routes::router(state);
-    let cashier = backend::auth::jwt::issue_token(
+    let cashier = backend::infrastructure::jwt::issue_token(
         &app.config.jwt_secret,
         uid,
         3,

@@ -3,24 +3,25 @@
 //! `/me/email` and `/me/password` return the login body with a fresh token.
 
 use axum::extract::State;
-use axum::http::StatusCode;
 use axum::routing::{get, patch, put};
 use axum::{Json, Router};
 use serde::Deserialize;
 use time::OffsetDateTime;
 use uuid::Uuid;
 
-use crate::auth::extractor::AuthUser;
-use crate::auth::handlers::{
-    AuthResponse, check_password_len, hash_blocking, normalize_email, token_for,
+use crate::adapters::http::auth::{
+    AuthResponse, UserResponse, check_password_len, hash_blocking, normalize_email, token_for,
 };
-use crate::auth::password::verify_password;
-use crate::auth::user::{UserResponse, load_user};
+use crate::adapters::pg::users;
+use crate::application::ports::auth::GoogleError;
+use crate::auth::extractor::AuthUser;
 use crate::common::extract::ApiJson;
 use crate::common::names::sanitize_display_name;
 use crate::common::response::NoContent;
 use crate::common::validate::max_len;
+use crate::domain::auth::Permissions;
 use crate::error::{AppError, ErrorCode};
+use crate::infrastructure::password::verify_password;
 use crate::state::AppState;
 
 pub fn routes() -> Router<AppState> {
@@ -30,6 +31,18 @@ pub fn routes() -> Router<AppState> {
         .route("/me/display-name", patch(set_display_name))
         .route("/me/email", patch(set_email))
         .route("/me/password", put(set_password))
+}
+
+/// Loads one user. A missing row means the account was deleted: 401 `account_gone`.
+async fn load_user(
+    client: &deadpool_postgres::Client,
+    perms: &Permissions,
+    id: Uuid,
+) -> Result<UserResponse, AppError> {
+    let user = users::get(&***client, id)
+        .await?
+        .ok_or_else(|| AppError::new(ErrorCode::AccountGone))?;
+    Ok(UserResponse::new(user, perms))
 }
 
 async fn me(State(state): State<AppState>, user: AuthUser) -> Result<Json<UserResponse>, AppError> {
@@ -203,7 +216,7 @@ async fn set_password(
     check_password_len("new_password", &body.new_password)?;
     let client = state.pool.get().await?;
     check_current_password(&client, user.id, body.current_password).await?;
-    let hash = hash_blocking(body.new_password).await?;
+    let hash = hash_blocking(&state, body.new_password).await?;
     let row = client
         .query_opt(
             "WITH p AS (UPDATE auth_identities SET password_hash = $1
@@ -269,10 +282,10 @@ async fn delete_me(
             )
             .await
             .map_err(|e| {
-                if e.status() == StatusCode::UNAUTHORIZED {
+                if e == GoogleError::Invalid {
                     reauth_required()
                 } else {
-                    e
+                    e.into()
                 }
             })?;
         let age =

@@ -169,7 +169,7 @@ impl Config {
             .unwrap_or_default();
 
         let google_jwks_url = get("GOOGLE_JWKS_URL")
-            .unwrap_or_else(|| crate::auth::google::GOOGLE_JWKS_URL.to_owned());
+            .unwrap_or_else(|| crate::infrastructure::google::GOOGLE_JWKS_URL.to_owned());
 
         let storage = resolve_storage(&get)?;
 
