@@ -13,7 +13,7 @@ pub mod photo;
 pub use crate::domain::products::clean_note;
 
 use rust_decimal::Decimal;
-use tokio_postgres::{GenericClient, Row};
+use tokio_postgres::GenericClient;
 use uuid::Uuid;
 
 use crate::common::names::{name_key, normalize_product_name};
@@ -23,20 +23,6 @@ pub use crate::domain::products::{Movement, NewProduct, Product, ProductPatch};
 use crate::error::{AppError, AppResult};
 
 const COLUMNS: &str = "id, name, price, stock, photo_key, created_at, updated_at";
-
-impl From<&Row> for Product {
-    fn from(row: &Row) -> Self {
-        Product {
-            id: row.get("id"),
-            name: row.get("name"),
-            price: row.get("price"),
-            stock: row.get("stock"),
-            photo_key: row.get("photo_key"),
-            created_at: row.get("created_at"),
-            updated_at: row.get("updated_at"),
-        }
-    }
-}
 
 /// Inserts a product. A duplicate name is 409 `name_taken` (mapped from the
 /// unique index). A stock above 0 gets its `initial` movement from the trigger.

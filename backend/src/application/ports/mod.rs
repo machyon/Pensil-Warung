@@ -3,4 +3,6 @@
 pub mod broadcasts;
 pub mod clock;
 pub mod db;
+pub mod photos;
+pub mod products;
 pub mod storage;
