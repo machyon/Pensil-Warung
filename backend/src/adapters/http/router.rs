@@ -131,9 +131,11 @@ async fn health_db(State(state): State<AppState>) -> AppResult<Json<serde_json::
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::adapters::pg::PgDatabase;
     use crate::common::extract::ApiJson;
     use crate::config::Config;
     use crate::db;
+    use crate::infrastructure::clock::SystemClock;
     use axum::body::Body;
     use axum::routing::post;
     use http_body_util::BodyExt;
@@ -148,6 +150,8 @@ mod tests {
         .expect("config");
         let pool = db::create_pool(&config).expect("pool");
         AppState {
+            db: PgDatabase::new(pool.clone()),
+            clock: SystemClock,
             pool,
             config: Arc::new(config),
             perms: Arc::default(),

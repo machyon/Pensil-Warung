@@ -14,9 +14,11 @@ use std::sync::Arc;
 use axum::Router;
 use axum::body::Body;
 use axum::http::{HeaderMap, Method, Request, StatusCode, header};
+use backend::adapters::pg::PgDatabase;
 use backend::auth::perms::Permissions;
 use backend::config::Config;
 use backend::db;
+use backend::infrastructure::clock::SystemClock;
 use backend::routes;
 use backend::state::AppState;
 use backend::storage::{MemoryStorage, Storage};
@@ -92,6 +94,8 @@ impl TestApp {
         let config = Arc::new(config);
         let storage = with_storage.then(|| Arc::new(MemoryStorage::default()));
         let state = AppState {
+            db: PgDatabase::new(pool.clone()),
+            clock: SystemClock,
             pool: pool.clone(),
             config: config.clone(),
             perms: Arc::default(),

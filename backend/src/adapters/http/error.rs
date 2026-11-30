@@ -9,6 +9,8 @@ use axum::response::{IntoResponse, Response};
 use serde::Serialize;
 use serde_json::json;
 
+use crate::application::ports::db::{Conflict, RepoError};
+
 pub type AppResult<T> = Result<T, AppError>;
 
 /// Machine-readable error codes. The wire string is the snake_case name.
@@ -277,53 +279,41 @@ impl IntoResponse for AppError {
     }
 }
 
-/// Maps a PostgreSQL SQLSTATE and the violated constraint name to an error.
-/// Pure, so the mapping can be tested without a database.
-fn map_sql_state(code: &str, constraint: Option<&str>) -> AppError {
-    match (code, constraint) {
-        ("23505", Some("users_email_key")) => AppError::new(ErrorCode::EmailTaken),
-        ("23505", Some("users_username_key")) => AppError::new(ErrorCode::UsernameTaken),
-        ("23505", Some("products_user_name_key")) => AppError::new(ErrorCode::NameTaken),
-        ("23505", _) => AppError::new(ErrorCode::InvalidValue).with_status(StatusCode::CONFLICT),
-        ("23514", Some("products_stock_nonneg")) => AppError::new(ErrorCode::StockInsufficient),
-        ("23514", _) => AppError::new(ErrorCode::InvalidValue),
-        ("23503", _) => AppError::new(ErrorCode::AccountGone),
-        _ => {
-            tracing::error!(sqlstate = code, constraint, "unmapped database error");
-            AppError::internal()
+impl From<RepoError> for AppError {
+    fn from(err: RepoError) -> Self {
+        match err {
+            RepoError::Unavailable => AppError::db_unavailable(),
+            RepoError::AccountGone => AppError::new(ErrorCode::AccountGone),
+            RepoError::Conflict(Conflict::Email) => AppError::new(ErrorCode::EmailTaken),
+            RepoError::Conflict(Conflict::Username) => AppError::new(ErrorCode::UsernameTaken),
+            RepoError::Conflict(Conflict::ProductName) => AppError::new(ErrorCode::NameTaken),
+            RepoError::Conflict(Conflict::ClientUuid | Conflict::Other) => {
+                AppError::new(ErrorCode::InvalidValue).with_status(StatusCode::CONFLICT)
+            }
+            RepoError::StockNegative => AppError::new(ErrorCode::StockInsufficient),
+            RepoError::Invalid => AppError::new(ErrorCode::InvalidValue),
+            RepoError::Other(_) => AppError::internal(),
         }
     }
 }
 
+// Old, not-yet-moved modules still use `?` on raw driver errors.
 impl From<tokio_postgres::Error> for AppError {
     fn from(err: tokio_postgres::Error) -> Self {
-        match err.code() {
-            Some(state) => {
-                let constraint = err.as_db_error().and_then(|db| db.constraint());
-                map_sql_state(state.code(), constraint)
-            }
-            None if err.is_closed() => {
-                tracing::warn!(error = %err, "database connection closed");
-                AppError::db_unavailable()
-            }
-            None => {
-                tracing::error!(error = %err, "database call failed without an SQLSTATE");
-                AppError::internal()
-            }
-        }
+        RepoError::from(err).into()
     }
 }
 
 impl From<deadpool_postgres::PoolError> for AppError {
     fn from(err: deadpool_postgres::PoolError) -> Self {
-        tracing::warn!(error = %err, "could not get a database connection");
-        AppError::db_unavailable()
+        RepoError::from(err).into()
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::adapters::pg::map_sql_state;
     use axum::body::to_bytes;
 
     const ALL: [ErrorCode; 32] = [
@@ -406,47 +396,47 @@ mod tests {
 
     #[test]
     fn unique_violations_map_to_codes() {
-        let err = map_sql_state("23505", Some("users_email_key"));
+        let err = AppError::from(map_sql_state("23505", Some("users_email_key")));
         assert_eq!(err.code(), ErrorCode::EmailTaken);
         assert_eq!(err.status(), StatusCode::CONFLICT);
 
-        let err = map_sql_state("23505", Some("users_username_key"));
+        let err = AppError::from(map_sql_state("23505", Some("users_username_key")));
         assert_eq!(err.code(), ErrorCode::UsernameTaken);
 
-        let err = map_sql_state("23505", Some("products_user_name_key"));
+        let err = AppError::from(map_sql_state("23505", Some("products_user_name_key")));
         assert_eq!(err.code(), ErrorCode::NameTaken);
         assert_eq!(err.status(), StatusCode::CONFLICT);
 
-        let err = map_sql_state("23505", Some("some_unknown_key"));
+        let err = AppError::from(map_sql_state("23505", Some("some_unknown_key")));
         assert_eq!(err.code(), ErrorCode::InvalidValue);
         assert_eq!(err.status(), StatusCode::CONFLICT);
 
-        let err = map_sql_state("23505", None);
+        let err = AppError::from(map_sql_state("23505", None));
         assert_eq!(err.code(), ErrorCode::InvalidValue);
         assert_eq!(err.status(), StatusCode::CONFLICT);
     }
 
     #[test]
     fn check_violations_map_to_codes() {
-        let err = map_sql_state("23514", Some("products_stock_nonneg"));
+        let err = AppError::from(map_sql_state("23514", Some("products_stock_nonneg")));
         assert_eq!(err.code(), ErrorCode::StockInsufficient);
         assert_eq!(err.status(), StatusCode::UNPROCESSABLE_ENTITY);
 
-        let err = map_sql_state("23514", Some("products_price_nonneg"));
+        let err = AppError::from(map_sql_state("23514", Some("products_price_nonneg")));
         assert_eq!(err.code(), ErrorCode::InvalidValue);
         assert_eq!(err.status(), StatusCode::UNPROCESSABLE_ENTITY);
     }
 
     #[test]
     fn foreign_key_violation_means_account_gone() {
-        let err = map_sql_state("23503", Some("products_user_id_fkey"));
+        let err = AppError::from(map_sql_state("23503", Some("products_user_id_fkey")));
         assert_eq!(err.code(), ErrorCode::AccountGone);
         assert_eq!(err.status(), StatusCode::UNAUTHORIZED);
     }
 
     #[test]
     fn other_sql_states_are_internal() {
-        let err = map_sql_state("42P01", None);
+        let err = AppError::from(map_sql_state("42P01", None));
         assert_eq!(err.code(), ErrorCode::Internal);
         assert_eq!(err.status(), StatusCode::INTERNAL_SERVER_ERROR);
     }

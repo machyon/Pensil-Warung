@@ -423,6 +423,8 @@ async fn permissions_are_checked_before_any_db_work() {
         .await
         .unwrap();
     let state = AppState {
+        db: backend::adapters::pg::PgDatabase::new(app.pool.clone()),
+        clock: backend::infrastructure::clock::SystemClock,
         pool: app.pool.clone(),
         config: app.config.clone(),
         perms: Arc::new(Permissions::load(&app.pool).await.unwrap()),
