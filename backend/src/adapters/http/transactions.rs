@@ -1,13 +1,58 @@
-//! `/transactions` JSON shapes. Quantities are whole numbers in v1, so they go
-//! out as plain integers; money is whole rupiah.
+//! `/transactions` endpoints and their JSON shapes. Quantities are whole
+//! numbers in v1, so they go out as plain integers; money is whole rupiah.
 
-use serde::Serialize;
+use axum::body::Bytes;
+use axum::extract::State;
+use axum::http::StatusCode;
+use axum::routing::{get, post};
+use axum::{Json, Router};
+use serde::{Deserialize, Serialize};
+use serde_json::json;
 
+use super::error::{AppError, ErrorCode};
+use super::extract::{ApiJson, ApiPath, ApiQuery};
 use super::products::rfc3339;
-use crate::application::ports::paging::Cursor;
+use super::state::AppState;
+use crate::application::context::Ctx;
+use crate::application::ports::paging::{Cursor, Page, clamp_limit};
+use crate::application::usecases::transactions::{self as uc, TransactionError};
+use crate::auth::extractor::AuthUser;
+use crate::auth::perms::Perm;
 use crate::domain::transactions::{
     DaySummary, HistoryEntry, Transaction, TransactionItem, TransactionListItem,
 };
+use crate::transactions::revise::{ReviseRequest, revise};
+
+pub fn routes() -> Router<AppState> {
+    Router::new()
+        .route("/transactions", get(list))
+        .route("/transactions/{id}", get(detail))
+        .route("/transactions/{id}/void", post(void_one))
+        .route("/transactions/{id}/revise", post(revise_one))
+}
+
+impl From<TransactionError> for AppError {
+    fn from(err: TransactionError) -> Self {
+        match err {
+            TransactionError::Invalid(v) => v.into(),
+            TransactionError::InvalidDate => AppError::validation(
+                ErrorCode::InvalidValue,
+                "date",
+                "Tanggal harus berformat YYYY-MM-DD.",
+            ),
+            TransactionError::InvalidCursor => {
+                AppError::validation(ErrorCode::InvalidValue, "cursor", "Cursor tidak valid.")
+            }
+            TransactionError::InvalidBody(reason) => {
+                AppError::new(ErrorCode::InvalidBody).with_details(json!({ "reason": reason }))
+            }
+            TransactionError::Forbidden => AppError::forbidden(),
+            TransactionError::NotFound => AppError::not_found(),
+            TransactionError::AlreadyVoided => AppError::new(ErrorCode::AlreadyVoided),
+            TransactionError::Repo(e) => e.into(),
+        }
+    }
+}
 
 /// Items named in a list row's `summary` before " +N lainnya".
 const SUMMARY_ITEMS: usize = 3;
@@ -158,6 +203,98 @@ impl From<DaySummary> for DayResponse {
             revenue: d.revenue,
         }
     }
+}
+
+#[derive(Deserialize)]
+struct ListQuery {
+    date: Option<String>,
+    cursor: Option<String>,
+    limit: Option<i64>,
+}
+
+#[derive(Serialize)]
+struct ListResponse {
+    #[serde(flatten)]
+    page: Page<ListItemResponse>,
+    /// Only on the first page (no `cursor`).
+    day: Option<DayResponse>,
+}
+
+async fn list(
+    State(state): State<AppState>,
+    ctx: Ctx,
+    ApiQuery(q): ApiQuery<ListQuery>,
+) -> Result<Json<ListResponse>, AppError> {
+    let limit = clamp_limit(q.limit);
+    let decode = |c: &str| {
+        Cursor::decode(c)
+            .map(|c| (c.occurred_at, c.id))
+            .map_err(|_| TransactionError::InvalidCursor)
+    };
+    let list = uc::list(
+        &state.db,
+        &state.clock,
+        &ctx,
+        q.date.as_deref(),
+        q.cursor.as_deref(),
+        decode,
+        limit,
+    )
+    .await?;
+    let rows = list.rows.into_iter().map(ListItemResponse::from).collect();
+    Ok(Json(ListResponse {
+        page: Page::new(rows, limit, |t| t.cursor),
+        day: list.day.map(Into::into),
+    }))
+}
+
+async fn detail(
+    State(state): State<AppState>,
+    ctx: Ctx,
+    ApiPath(id): ApiPath<i64>,
+) -> Result<Json<TransactionResponse>, AppError> {
+    Ok(Json(uc::detail(&state.db, &ctx, id).await?.into()))
+}
+
+#[derive(Deserialize)]
+struct VoidRequest {
+    reason: Option<String>,
+}
+
+async fn void_one(
+    State(state): State<AppState>,
+    ctx: Ctx,
+    ApiPath(id): ApiPath<i64>,
+    body: Bytes,
+) -> Result<Json<TransactionResponse>, AppError> {
+    // An empty body means no reason; anything else must be valid JSON.
+    let read = || {
+        if body.is_empty() {
+            return Ok(None);
+        }
+        serde_json::from_slice::<VoidRequest>(&body)
+            .map(|r| r.reason)
+            .map_err(|e| TransactionError::InvalidBody(e.to_string()))
+    };
+    Ok(Json(uc::void(&state.db, &ctx, id, read).await?.into()))
+}
+
+/// Until revise moves (branch 22): the old permission check and pool.
+async fn revise_one(
+    State(state): State<AppState>,
+    user: AuthUser,
+    ApiPath(id): ApiPath<i64>,
+    ApiJson(req): ApiJson<ReviseRequest>,
+) -> Result<(StatusCode, Json<TransactionResponse>), AppError> {
+    state.perms.require(&user, Perm::TransactionCreate)?;
+    state.perms.require(&user, Perm::TransactionVoid)?;
+    let (created, t) = revise(&state.pool, user.id, id, req).await?;
+    let status = if created {
+        StatusCode::CREATED
+    } else {
+        StatusCode::OK
+    };
+    Ok((status, Json(t)))
 }
 
 #[cfg(test)]
