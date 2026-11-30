@@ -13,10 +13,12 @@ use time::OffsetDateTime;
 use tokio_postgres::GenericClient;
 use uuid::Uuid;
 
-use super::dto::TransactionResponse;
-use super::void;
+use crate::adapters::http::transactions::TransactionResponse;
+use crate::adapters::pg::transactions::{
+    find_by_client_uuid, insert_snapshot_item, insert_transaction, void,
+};
+use crate::application::ports::db::RepoError;
 use crate::catat::dto::{LineError, lines_invalid, quantity_of};
-use crate::catat::exec::{find_by_client_uuid, insert_snapshot_item, insert_transaction};
 use crate::common::money::line_total;
 use crate::error::{AppError, AppResult, ErrorCode};
 
@@ -80,7 +82,7 @@ pub async fn revise(
     }
     let mut client = pool.get().await?;
     if let Some(t) = find_by_client_uuid(&**client, user_id, req.client_uuid).await? {
-        return Ok((false, t));
+        return Ok((false, t.into()));
     }
     let tx = client.transaction().await?;
     match run(&*tx, user_id, id, &req).await {
@@ -92,7 +94,7 @@ pub async fn revise(
             drop(tx);
             // A concurrent retry may have won the lock and stored the sale.
             match find_by_client_uuid(&**client, user_id, req.client_uuid).await? {
-                Some(t) => Ok((false, t)),
+                Some(t) => Ok((false, t.into())),
                 None => Err(e),
             }
         }
@@ -253,7 +255,9 @@ async fn run(
         .join("\n");
 
     // Void first so the new items see the restored stock.
-    void(tx, user_id, id, None).await?;
+    if !void(tx, user_id, id, None).await? {
+        return Err(AppError::new(ErrorCode::AlreadyVoided));
+    }
     let new_id = insert_transaction(
         tx,
         user_id,
@@ -277,16 +281,15 @@ async fn run(
             l.quantity,
         )
         .await
-        .map_err(|e| match e.code() {
-            ErrorCode::StockInsufficient => lines_invalid(&[LineError::new(
+        .map_err(|e| match e {
+            RepoError::StockNegative => lines_invalid(&[LineError::new(
                 *line_no,
                 ErrorCode::StockInsufficient,
                 "Stok tidak cukup.",
             )]),
-            _ => e,
+            _ => e.into(),
         })?;
     }
-    find_by_client_uuid(tx, user_id, req.client_uuid)
-        .await?
-        .ok_or_else(AppError::internal)
+    let found = find_by_client_uuid(tx, user_id, req.client_uuid).await?;
+    found.map(Into::into).ok_or_else(AppError::internal)
 }

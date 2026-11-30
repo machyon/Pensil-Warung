@@ -11,11 +11,11 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Number, json};
 use uuid::Uuid;
 
+use crate::adapters::http::transactions::TransactionResponse;
 use crate::common::names::{name_key, normalize_product_name};
 use crate::common::validate::{MAX_QUANTITY, whole_quantity};
 use crate::domain::products::clean_note;
 use crate::error::{AppError, ErrorCode};
-use crate::transactions::dto::TransactionResponse;
 
 const MAX_OPS: usize = 200;
 const MAX_RAW_TEXT_CHARS: usize = 20_000;

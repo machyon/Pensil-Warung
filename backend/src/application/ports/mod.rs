@@ -8,4 +8,5 @@ pub mod paging;
 pub mod photos;
 pub mod products;
 pub mod storage;
+pub mod transactions;
 pub mod users;
