@@ -1,5 +1,6 @@
 //! Users and the rules for registering them.
 
+use thiserror::Error;
 use uuid::Uuid;
 
 use super::shared::names::sanitize_display_name;
@@ -33,10 +34,13 @@ pub struct Login {
     pub token_version: i32,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Error)]
 pub enum UserInvalid {
+    #[error("invalid field {}", .0.field)]
     Field(Validation),
+    #[error("invalid email format")]
     EmailFormat,
+    #[error("password too short")]
     PasswordTooShort { field: &'static str },
 }
 
