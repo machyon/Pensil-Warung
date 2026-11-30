@@ -108,4 +108,69 @@ impl UserRepo for FakeSession {
             u.email.clone()
         }))
     }
+
+    async fn set_username(&mut self, id: Uuid, username: &str) -> Result<bool, RepoError> {
+        let mut users = self.users.lock().unwrap();
+        if users.iter().any(|u| u.id != id && u.username == username) {
+            return Err(RepoError::Conflict(Conflict::Username));
+        }
+        Ok(users
+            .iter_mut()
+            .find(|u| u.id == id)
+            .map(|u| u.username = username.to_owned())
+            .is_some())
+    }
+
+    async fn set_display_name(&mut self, id: Uuid, name: &str) -> Result<bool, RepoError> {
+        let mut users = self.users.lock().unwrap();
+        Ok(users
+            .iter_mut()
+            .find(|u| u.id == id)
+            .map(|u| u.display_name = name.to_owned())
+            .is_some())
+    }
+
+    async fn password_hash(&mut self, id: Uuid) -> Result<Option<Option<String>>, RepoError> {
+        let users = self.users.lock().unwrap();
+        Ok(users
+            .iter()
+            .find(|u| u.id == id)
+            .map(|u| u.password_hash.clone()))
+    }
+
+    async fn set_email(&mut self, id: Uuid, email: &str) -> Result<Option<Login>, RepoError> {
+        let mut users = self.users.lock().unwrap();
+        if users.iter().any(|u| u.id != id && u.email == email) {
+            return Err(RepoError::Conflict(Conflict::Email));
+        }
+        Ok(users.iter_mut().find(|u| u.id == id).map(|u| {
+            u.email = email.to_owned();
+            u.token_version += 1;
+            u.login()
+        }))
+    }
+
+    async fn set_password(&mut self, id: Uuid, hash: &str) -> Result<Option<Login>, RepoError> {
+        let mut users = self.users.lock().unwrap();
+        let found = users
+            .iter_mut()
+            .find(|u| u.id == id && u.password_hash.is_some());
+        Ok(found.map(|u| {
+            u.password_hash = Some(hash.to_owned());
+            u.token_version += 1;
+            u.login()
+        }))
+    }
+
+    async fn has_google(&mut self, id: Uuid, sub: &str) -> Result<bool, RepoError> {
+        let users = self.users.lock().unwrap();
+        Ok(users
+            .iter()
+            .any(|u| u.id == id && u.google_sub.as_deref() == Some(sub)))
+    }
+
+    async fn delete(&mut self, id: Uuid) -> Result<(), RepoError> {
+        self.users.lock().unwrap().retain(|u| u.id != id);
+        Ok(())
+    }
 }

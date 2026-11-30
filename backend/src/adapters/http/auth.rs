@@ -14,11 +14,10 @@ use super::extract::ApiJson;
 use super::response::Created;
 use super::state::AppState;
 use crate::application::context::{Ctx, Forbidden};
-use crate::application::ports::auth::TokenIssuer;
-use crate::application::ports::auth::{GoogleError, HashError, PasswordHasher, TokenError};
+use crate::application::ports::auth::{GoogleError, HashError, TokenError};
 use crate::application::usecases::auth::{self as uc, AuthError, Authed, LoginRequest};
 use crate::domain::auth::{Actor, Permissions};
-use crate::domain::users::{self, MIN_PASSWORD_CHARS, RegisterInput, User, UserInvalid};
+use crate::domain::users::{MIN_PASSWORD_CHARS, RegisterInput, User, UserInvalid};
 
 pub fn routes() -> Router<AppState> {
     Router::new()
@@ -55,6 +54,16 @@ impl From<UserInvalid> for AppError {
                 ErrorCode::InvalidValue,
                 field,
                 format!("Kata sandi minimal {MIN_PASSWORD_CHARS} karakter."),
+            ),
+            UserInvalid::Username => AppError::validation(
+                ErrorCode::InvalidValue,
+                "username",
+                "Username 3-30 karakter: huruf kecil, angka, dan garis bawah.",
+            ),
+            UserInvalid::DisplayName => AppError::validation(
+                ErrorCode::InvalidName,
+                "display_name",
+                "Nama 1-50 karakter: huruf, angka, dan spasi.",
             ),
         }
     }
@@ -120,7 +129,7 @@ pub(crate) struct AuthResponse {
 }
 
 impl AuthResponse {
-    fn new(authed: Authed, perms: &Permissions) -> Self {
+    pub(crate) fn new(authed: Authed, perms: &Permissions) -> Self {
         AuthResponse {
             token: authed.token,
             user: UserResponse::new(authed.user, perms),
@@ -198,29 +207,6 @@ async fn google(
             created,
         }),
     ))
-}
-
-// Helpers for `account/`, until it moves.
-
-pub(crate) fn normalize_email(raw: &str) -> Result<String, AppError> {
-    Ok(users::normalize_email(raw)?)
-}
-
-pub(crate) fn check_password_len(field: &'static str, password: &str) -> Result<(), AppError> {
-    Ok(users::check_password_len(field, password)?)
-}
-
-pub(crate) fn token_for(
-    state: &AppState,
-    id: Uuid,
-    role_id: i32,
-    version: i32,
-) -> Result<String, AppError> {
-    Ok(state.tokens().issue(id, role_id, version)?)
-}
-
-pub(crate) async fn hash_blocking(state: &AppState, password: String) -> Result<String, AppError> {
-    Ok(state.hasher().hash(password).await?)
 }
 
 /// The caller named by the `Authorization: Bearer` token. Shared by `Ctx` and

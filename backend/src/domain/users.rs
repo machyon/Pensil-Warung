@@ -42,6 +42,10 @@ pub enum UserInvalid {
     EmailFormat,
     #[error("password too short")]
     PasswordTooShort { field: &'static str },
+    #[error("invalid username")]
+    Username,
+    #[error("invalid display name")]
+    DisplayName,
 }
 
 impl From<Validation> for UserInvalid {
@@ -79,6 +83,8 @@ pub struct GoogleIdentity {
     pub sub: String,
     pub email: String,
     pub name: Option<String>,
+    /// Issued-at, unix seconds, when the token says so.
+    pub iat: Option<i64>,
 }
 
 impl NewUser {
@@ -86,11 +92,7 @@ impl NewUser {
     /// password to hash next to the user.
     pub fn register(input: RegisterInput) -> Result<(NewUser, String), UserInvalid> {
         max_len("display_name", &input.display_name, 100)?;
-        let email = normalize_email(&input.email)?;
-        max_len("email", &email, 254)?;
-        if !email.contains('@') {
-            return Err(UserInvalid::EmailFormat);
-        }
+        let email = check_email(&input.email)?;
         check_password_len("password", &input.password)?;
         let user = NewUser {
             email,
@@ -113,6 +115,36 @@ pub fn normalize_google_email(raw: &str) -> String {
 
 pub fn normalize_email(raw: &str) -> Result<String, Validation> {
     Ok(trim_required("email", raw)?.to_lowercase())
+}
+
+/// A normalized email that is short enough and has an `@`.
+pub fn check_email(raw: &str) -> Result<String, UserInvalid> {
+    let email = normalize_email(raw)?;
+    max_len("email", &email, 254)?;
+    if !email.contains('@') {
+        return Err(UserInvalid::EmailFormat);
+    }
+    Ok(email)
+}
+
+/// 3-30 characters: lowercase letters, digits and underscores.
+pub fn check_username(s: &str) -> Result<(), UserInvalid> {
+    let ok = (3..=30).contains(&s.len())
+        && s.bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_');
+    if ok {
+        Ok(())
+    } else {
+        Err(UserInvalid::Username)
+    }
+}
+
+/// The sanitized display name to store: 1-50 characters after cleaning.
+pub fn clean_display_name(raw: &str) -> Result<String, UserInvalid> {
+    max_len("display_name", raw, 100)?;
+    sanitize_display_name(raw)
+        .filter(|n| n.chars().count() <= 50)
+        .ok_or(UserInvalid::DisplayName)
 }
 
 pub fn check_password_len(field: &'static str, password: &str) -> Result<(), UserInvalid> {
@@ -144,6 +176,24 @@ mod tests {
         assert_eq!(pw, "rahasia123");
         let (user, _) = NewUser::register(input("!!!", "a@b.c", "rahasia123")).unwrap();
         assert_eq!(user.display_name, None);
+    }
+
+    #[test]
+    fn username_and_display_name_rules() {
+        assert!(check_username("warung_ani1").is_ok());
+        for bad in ["ab", "Ani", "a b c", &"x".repeat(31)] {
+            assert_eq!(check_username(bad), Err(UserInvalid::Username));
+        }
+        assert_eq!(clean_display_name(" Déwi  *Sari* ").unwrap(), "Dewi Sari");
+        assert_eq!(clean_display_name("!!!"), Err(UserInvalid::DisplayName));
+        assert_eq!(
+            clean_display_name(&"x".repeat(51)),
+            Err(UserInvalid::DisplayName)
+        );
+        assert!(matches!(
+            clean_display_name(&"x".repeat(101)),
+            Err(UserInvalid::Field(_))
+        ));
     }
 
     #[test]

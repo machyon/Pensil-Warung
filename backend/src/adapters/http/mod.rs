@@ -1,5 +1,6 @@
 //! HTTP side: router, state, extractors and the error type.
 
+pub mod account;
 pub mod auth;
 pub mod broadcasts;
 pub mod error;

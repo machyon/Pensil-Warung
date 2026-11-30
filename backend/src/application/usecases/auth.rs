@@ -235,6 +235,7 @@ mod tests {
             sub: "g-1".into(),
             email: email.into(),
             name: Some("Siti".into()),
+            iat: None,
         }))
     }
 
