@@ -7,6 +7,7 @@ use crate::application::ports::db::{Conflict, RepoError};
 use crate::application::ports::users::UserRepo;
 use crate::domain::users::{Login, NewIdentity, NewUser, ROLE_BROADCASTER, User};
 
+#[derive(Clone)]
 pub(super) struct FakeUser {
     id: Uuid,
     email: String,
@@ -30,7 +31,8 @@ impl FakeUser {
 
 impl UserRepo for FakeSession {
     async fn create(&mut self, user: &NewUser, identity: &NewIdentity) -> Result<Login, RepoError> {
-        let mut users = self.users.lock().unwrap();
+        let mut store = self.store.lock().unwrap();
+        let users = &mut store.users;
         let username = format!("user{}", users.len() + 1);
         if users.iter().any(|u| u.email == user.email) {
             return Err(RepoError::Conflict(Conflict::Email));
@@ -58,7 +60,8 @@ impl UserRepo for FakeSession {
     }
 
     async fn get(&mut self, id: Uuid) -> Result<Option<User>, RepoError> {
-        let users = self.users.lock().unwrap();
+        let store = self.store.lock().unwrap();
+        let users = &store.users;
         Ok(users.iter().find(|u| u.id == id).map(|u| User {
             id,
             display_name: u.display_name.clone(),
@@ -79,28 +82,38 @@ impl UserRepo for FakeSession {
         &mut self,
         email: &str,
     ) -> Result<Option<(Login, Option<String>)>, RepoError> {
-        let users = self.users.lock().unwrap();
+        let store = self.store.lock().unwrap();
+        let users = &store.users;
         let found = users.iter().find(|u| u.email == email);
         Ok(found.map(|u| (u.login(), u.password_hash.clone())))
     }
 
     async fn find_by_google(&mut self, sub: &str) -> Result<Option<Login>, RepoError> {
-        let users = self.users.lock().unwrap();
+        let store = self.store.lock().unwrap();
+        let users = &store.users;
         let found = users.iter().find(|u| u.google_sub.as_deref() == Some(sub));
         Ok(found.map(FakeUser::login))
     }
 
     async fn email_exists(&mut self, email: &str) -> Result<bool, RepoError> {
-        Ok(self.users.lock().unwrap().iter().any(|u| u.email == email))
+        Ok(self
+            .store
+            .lock()
+            .unwrap()
+            .users
+            .iter()
+            .any(|u| u.email == email))
     }
 
     async fn token_version(&mut self, id: Uuid) -> Result<Option<i32>, RepoError> {
-        let users = self.users.lock().unwrap();
+        let store = self.store.lock().unwrap();
+        let users = &store.users;
         Ok(users.iter().find(|u| u.id == id).map(|u| u.token_version))
     }
 
     async fn set_role(&mut self, email: &str, role_id: i32) -> Result<Option<String>, RepoError> {
-        let mut users = self.users.lock().unwrap();
+        let mut store = self.store.lock().unwrap();
+        let users = &mut store.users;
         let found = users.iter_mut().find(|u| u.email == email.to_lowercase());
         Ok(found.map(|u| {
             u.role_id = role_id;
@@ -110,7 +123,8 @@ impl UserRepo for FakeSession {
     }
 
     async fn set_username(&mut self, id: Uuid, username: &str) -> Result<bool, RepoError> {
-        let mut users = self.users.lock().unwrap();
+        let mut store = self.store.lock().unwrap();
+        let users = &mut store.users;
         if users.iter().any(|u| u.id != id && u.username == username) {
             return Err(RepoError::Conflict(Conflict::Username));
         }
@@ -122,7 +136,8 @@ impl UserRepo for FakeSession {
     }
 
     async fn set_display_name(&mut self, id: Uuid, name: &str) -> Result<bool, RepoError> {
-        let mut users = self.users.lock().unwrap();
+        let mut store = self.store.lock().unwrap();
+        let users = &mut store.users;
         Ok(users
             .iter_mut()
             .find(|u| u.id == id)
@@ -131,7 +146,8 @@ impl UserRepo for FakeSession {
     }
 
     async fn password_hash(&mut self, id: Uuid) -> Result<Option<Option<String>>, RepoError> {
-        let users = self.users.lock().unwrap();
+        let store = self.store.lock().unwrap();
+        let users = &store.users;
         Ok(users
             .iter()
             .find(|u| u.id == id)
@@ -139,7 +155,8 @@ impl UserRepo for FakeSession {
     }
 
     async fn set_email(&mut self, id: Uuid, email: &str) -> Result<Option<Login>, RepoError> {
-        let mut users = self.users.lock().unwrap();
+        let mut store = self.store.lock().unwrap();
+        let users = &mut store.users;
         if users.iter().any(|u| u.id != id && u.email == email) {
             return Err(RepoError::Conflict(Conflict::Email));
         }
@@ -151,7 +168,8 @@ impl UserRepo for FakeSession {
     }
 
     async fn set_password(&mut self, id: Uuid, hash: &str) -> Result<Option<Login>, RepoError> {
-        let mut users = self.users.lock().unwrap();
+        let mut store = self.store.lock().unwrap();
+        let users = &mut store.users;
         let found = users
             .iter_mut()
             .find(|u| u.id == id && u.password_hash.is_some());
@@ -163,14 +181,15 @@ impl UserRepo for FakeSession {
     }
 
     async fn has_google(&mut self, id: Uuid, sub: &str) -> Result<bool, RepoError> {
-        let users = self.users.lock().unwrap();
+        let store = self.store.lock().unwrap();
+        let users = &store.users;
         Ok(users
             .iter()
             .any(|u| u.id == id && u.google_sub.as_deref() == Some(sub)))
     }
 
     async fn delete(&mut self, id: Uuid) -> Result<(), RepoError> {
-        self.users.lock().unwrap().retain(|u| u.id != id);
+        self.store.lock().unwrap().users.retain(|u| u.id != id);
         Ok(())
     }
 }
