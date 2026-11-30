@@ -36,7 +36,7 @@ fn api_routes() -> Router<AppState> {
         .merge(crate::adapters::http::auth::routes())
         .merge(crate::adapters::http::account::routes())
         .merge(crate::adapters::http::products::routes())
-        .merge(crate::catat::handlers::routes())
+        .merge(crate::adapters::http::catat::routes())
         .merge(crate::adapters::http::transactions::routes())
         .merge(crate::analytics::handlers::routes())
         .merge(crate::adapters::http::broadcasts::routes());

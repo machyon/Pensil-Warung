@@ -50,6 +50,19 @@ pub trait ProductRepo: Send {
         ids: &[i64],
     ) -> impl Future<Output = Result<Vec<Product>, RepoError>> + Send;
 
+    /// Locks all of the user's products (until the transaction ends) and returns them.
+    fn lock_all(
+        &mut self,
+        user: Uuid,
+    ) -> impl Future<Output = Result<Vec<Product>, RepoError>> + Send;
+
+    /// The user's products among `ids`, ordered by id, without locking them.
+    fn by_ids(
+        &mut self,
+        user: Uuid,
+        ids: &[i64],
+    ) -> impl Future<Output = Result<Vec<Product>, RepoError>> + Send;
+
     /// Applies the patch's name and price (stock goes through `move_stock`).
     fn update_fields(
         &mut self,
@@ -57,6 +70,14 @@ pub trait ProductRepo: Send {
         id: i64,
         patch: &ProductPatch,
     ) -> impl Future<Output = Result<(), RepoError>> + Send;
+
+    /// Sets the price; `false` if the product is not the user's.
+    fn set_price(
+        &mut self,
+        user: Uuid,
+        id: i64,
+        price: i64,
+    ) -> impl Future<Output = Result<bool, RepoError>> + Send;
 
     /// Records a movement and returns the new stock. Going below 0 is
     /// `RepoError::StockNegative`.

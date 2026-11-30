@@ -9,11 +9,19 @@ use std::collections::HashMap;
 
 use rust_decimal::Decimal;
 
-use super::ProductSnapshot;
-use super::dto::{LineError, Op};
-use crate::common::money::line_total;
-use crate::common::names::name_key;
-use crate::error::ErrorCode;
+use super::ops::{LineError, LineErrorKind, Op};
+use crate::domain::shared::money::line_total;
+use crate::domain::shared::names::name_key;
+
+/// A product as the planner sees it. `name_key` is `names::name_key(name)`.
+#[derive(Debug, Clone)]
+pub struct ProductSnapshot {
+    pub id: i64,
+    pub name_key: String,
+    pub price: i64,
+    pub stock: Decimal,
+    pub photo_key: Option<String>,
+}
 
 /// Which product a step acts on.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -109,14 +117,14 @@ pub fn plan(ops: &[Op], products: Vec<ProductSnapshot>) -> Result<Plan, Vec<Line
 
     for op in ops {
         let line_no = op.line_no();
-        let mut fail = |code, message: &str| errors.push(LineError::new(line_no, code, message));
+        let mut fail = |kind| errors.push(LineError::new(line_no, kind));
         match op {
             Op::CreateProduct {
                 name, price, stock, ..
             } => {
                 let key = name_key(name);
                 if state.contains_key(&key) {
-                    fail(ErrorCode::NameTaken, "Nama produk sudah digunakan.");
+                    fail(LineErrorKind::NameTaken);
                     continue;
                 }
                 state.insert(
@@ -141,7 +149,7 @@ pub fn plan(ops: &[Op], products: Vec<ProductSnapshot>) -> Result<Plan, Vec<Line
                     product: sim.product,
                     photo_key: sim.photo_key,
                 }),
-                None => fail(ErrorCode::ProductNotFound, "Produk tidak ditemukan."),
+                None => fail(LineErrorKind::ProductNotFound),
             },
             Op::Restock { key, quantity, .. } => match state.get_mut(key) {
                 Some(sim) => {
@@ -152,7 +160,7 @@ pub fn plan(ops: &[Op], products: Vec<ProductSnapshot>) -> Result<Plan, Vec<Line
                         quantity: *quantity,
                     });
                 }
-                None => fail(ErrorCode::ProductNotFound, "Produk tidak ditemukan."),
+                None => fail(LineErrorKind::ProductNotFound),
             },
             Op::SetPrice { key, price, .. } => match state.get_mut(key) {
                 Some(sim) => {
@@ -163,24 +171,24 @@ pub fn plan(ops: &[Op], products: Vec<ProductSnapshot>) -> Result<Plan, Vec<Line
                         price: *price,
                     });
                 }
-                None => fail(ErrorCode::ProductNotFound, "Produk tidak ditemukan."),
+                None => fail(LineErrorKind::ProductNotFound),
             },
             Op::AdjustDown { key, quantity, .. } | Op::Sale { key, quantity, .. } => {
                 let Some(sim) = state.get_mut(key) else {
-                    fail(ErrorCode::ProductNotFound, "Produk tidak ditemukan.");
+                    fail(LineErrorKind::ProductNotFound);
                     continue;
                 };
                 if sim.stock < *quantity {
-                    fail(ErrorCode::StockInsufficient, "Stok tidak cukup.");
+                    fail(LineErrorKind::StockInsufficient);
                     continue;
                 }
                 if let Op::Sale { .. } = op {
                     let Some(lt) = line_total(*quantity, sim.price) else {
-                        fail(ErrorCode::InvalidValue, "Total baris terlalu besar.");
+                        fail(LineErrorKind::LineTotalTooBig);
                         continue;
                     };
                     let Some(new_total) = total.checked_add(lt) else {
-                        fail(ErrorCode::InvalidValue, "Total transaksi terlalu besar.");
+                        fail(LineErrorKind::TransactionTotalTooBig);
                         continue;
                     };
                     total = new_total;
@@ -218,7 +226,7 @@ pub fn plan(ops: &[Op], products: Vec<ProductSnapshot>) -> Result<Plan, Vec<Line
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::common::names::name_key;
+    use crate::domain::shared::names::name_key;
 
     fn snap(id: i64, name: &str, price: i64, stock: i64) -> ProductSnapshot {
         ProductSnapshot {
@@ -266,8 +274,11 @@ mod tests {
         }
     }
 
-    fn errs(r: Result<Plan, Vec<LineError>>) -> Vec<(u32, ErrorCode)> {
-        r.unwrap_err().iter().map(|e| (e.line_no, e.code)).collect()
+    fn errs(r: Result<Plan, Vec<LineError>>) -> Vec<(u32, LineErrorKind)> {
+        r.unwrap_err()
+            .into_iter()
+            .map(|e| (e.line_no, e.kind))
+            .collect()
     }
 
     #[test]
@@ -332,7 +343,7 @@ mod tests {
         );
         assert_eq!(
             errs(r),
-            [(1, ErrorCode::NameTaken), (3, ErrorCode::NameTaken)]
+            [(1, LineErrorKind::NameTaken), (3, LineErrorKind::NameTaken)]
         );
     }
 
@@ -350,9 +361,9 @@ mod tests {
         assert_eq!(
             errs(r),
             [
-                (2, ErrorCode::ProductNotFound),
-                (3, ErrorCode::ProductNotFound),
-                (4, ErrorCode::ProductNotFound)
+                (2, LineErrorKind::ProductNotFound),
+                (3, LineErrorKind::ProductNotFound),
+                (4, LineErrorKind::ProductNotFound)
             ]
         );
     }
@@ -391,7 +402,7 @@ mod tests {
         let products = vec![snap(1, "Kopi", 1_000, 1)];
         assert_eq!(
             errs(plan(&[sale(1, "kopi", 5)], products.clone())),
-            [(1, ErrorCode::StockInsufficient)]
+            [(1, LineErrorKind::StockInsufficient)]
         );
         let p = plan(&[restock(1, "kopi", 10), sale(2, "kopi", 5)], products).unwrap();
         assert_eq!(p.total, 5_000);
@@ -417,10 +428,10 @@ mod tests {
         assert_eq!(
             errs(r),
             [
-                (1, ErrorCode::StockInsufficient),
-                (2, ErrorCode::ProductNotFound),
-                (3, ErrorCode::StockInsufficient),
-                (4, ErrorCode::ProductNotFound),
+                (1, LineErrorKind::StockInsufficient),
+                (2, LineErrorKind::ProductNotFound),
+                (3, LineErrorKind::StockInsufficient),
+                (4, LineErrorKind::ProductNotFound),
             ]
         );
     }
@@ -434,7 +445,7 @@ mod tests {
         // 3 + 3 > 5: the second line is the short one, the first still counts.
         assert_eq!(
             errs(plan(&[sale(1, "kopi", 3), sale(2, "kopi", 3)], products)),
-            [(2, ErrorCode::StockInsufficient)]
+            [(2, LineErrorKind::StockInsufficient)]
         );
     }
 
@@ -445,7 +456,7 @@ mod tests {
             &[sale(1, "kopi", 4), sale(2, "kopi", 3)],
             vec![snap(1, "Kopi", 1, 3)],
         );
-        assert_eq!(errs(r), [(1, ErrorCode::StockInsufficient)]);
+        assert_eq!(errs(r), [(1, LineErrorKind::StockInsufficient)]);
     }
 
     #[test]
@@ -476,7 +487,7 @@ mod tests {
                 ..snap(1, "Mahal", i64::MAX, 0)
             }],
         );
-        assert_eq!(errs(r), [(1, ErrorCode::InvalidValue)]);
+        assert_eq!(errs(r), [(1, LineErrorKind::LineTotalTooBig)]);
     }
 
     fn set_price(line_no: u32, key: &str, price: i64) -> Op {
@@ -546,8 +557,8 @@ mod tests {
         assert_eq!(
             errs(r),
             [
-                (1, ErrorCode::ProductNotFound),
-                (3, ErrorCode::ProductNotFound)
+                (1, LineErrorKind::ProductNotFound),
+                (3, LineErrorKind::ProductNotFound)
             ]
         );
     }

@@ -3,8 +3,7 @@
 //! stock on INSERT into an `initial` movement, and `move_stock` inserts
 //! movements for everything else.
 //!
-//! The free functions take a `GenericClient`, so unmoved modules (catat) can
-//! call them inside their own transaction.
+//! The free functions take a `GenericClient`, so tests can call them directly.
 
 use rust_decimal::Decimal;
 use time::OffsetDateTime;
@@ -78,6 +77,37 @@ pub(crate) async fn lock_many(
             &format!(
                 "SELECT {COLUMNS} FROM products
                   WHERE user_id = $1 AND id = ANY($2) ORDER BY id FOR UPDATE"
+            ),
+            &[&user_id, &ids],
+        )
+        .await?;
+    Ok(rows.iter().map(Product::from).collect())
+}
+
+/// All of the user's products, locked until the transaction ends.
+pub(crate) async fn lock_all(
+    client: &impl GenericClient,
+    user_id: Uuid,
+) -> Result<Vec<Product>, RepoError> {
+    let rows = client
+        .query(
+            &format!("SELECT {COLUMNS} FROM products WHERE user_id = $1 FOR UPDATE"),
+            &[&user_id],
+        )
+        .await?;
+    Ok(rows.iter().map(Product::from).collect())
+}
+
+/// The user's products among `ids`, ordered by id.
+pub(crate) async fn by_ids(
+    client: &impl GenericClient,
+    user_id: Uuid,
+    ids: &[i64],
+) -> Result<Vec<Product>, RepoError> {
+    let rows = client
+        .query(
+            &format!(
+                "SELECT {COLUMNS} FROM products WHERE user_id = $1 AND id = ANY($2) ORDER BY id"
             ),
             &[&user_id, &ids],
         )
@@ -314,6 +344,14 @@ impl ProductRepo for PgSession {
         lock_many(self.client(), user, ids).await
     }
 
+    async fn lock_all(&mut self, user: Uuid) -> Result<Vec<Product>, RepoError> {
+        lock_all(self.client(), user).await
+    }
+
+    async fn by_ids(&mut self, user: Uuid, ids: &[i64]) -> Result<Vec<Product>, RepoError> {
+        by_ids(self.client(), user, ids).await
+    }
+
     async fn update_fields(
         &mut self,
         user: Uuid,
@@ -321,6 +359,10 @@ impl ProductRepo for PgSession {
         patch: &ProductPatch,
     ) -> Result<(), RepoError> {
         update_fields(self.client(), user, id, patch).await
+    }
+
+    async fn set_price(&mut self, user: Uuid, id: i64, price: i64) -> Result<bool, RepoError> {
+        set_price(self.client(), user, id, price).await
     }
 
     async fn move_stock(

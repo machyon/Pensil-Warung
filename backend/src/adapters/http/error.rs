@@ -14,6 +14,29 @@ use crate::domain::shared::validation::{Validation, ValidationKind};
 
 pub type AppResult<T> = Result<T, AppError>;
 
+/// A problem with one line of a batch. Serialized as `{line_no, code, message}`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct LineError {
+    pub line_no: u32,
+    pub code: ErrorCode,
+    pub message: String,
+}
+
+impl LineError {
+    pub fn new(line_no: u32, code: ErrorCode, message: impl Into<String>) -> Self {
+        Self {
+            line_no,
+            code,
+            message: message.into(),
+        }
+    }
+}
+
+/// 422 `lines_invalid` with `details.lines: [{line_no, code, message}]`.
+pub fn lines_invalid(lines: &[LineError]) -> AppError {
+    AppError::new(ErrorCode::LinesInvalid).with_details(json!({ "lines": lines }))
+}
+
 /// Machine-readable error codes. The wire string is the snake_case name.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -398,6 +421,19 @@ mod tests {
         assert_eq!(json["error"]["code"], "invalid_value");
         assert_eq!(json["error"]["message"], "Harga harus lebih dari 0.");
         assert_eq!(json["error"]["details"], json!({ "field": "price" }));
+    }
+
+    #[test]
+    fn lines_invalid_carries_lines_in_details() {
+        let err = lines_invalid(&[LineError::new(2, ErrorCode::InvalidPrice, "Harga salah.")]);
+        assert_eq!(err.code(), ErrorCode::LinesInvalid);
+        assert_eq!(err.status(), StatusCode::UNPROCESSABLE_ENTITY);
+        let line = serde_json::to_value(LineError::new(2, ErrorCode::InvalidPrice, "Harga salah."))
+            .unwrap();
+        assert_eq!(
+            line,
+            json!({"line_no": 2, "code": "invalid_price", "message": "Harga salah."})
+        );
     }
 
     #[test]
