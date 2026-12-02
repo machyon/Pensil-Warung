@@ -1,1 +1,30 @@
+# Environment & secrets
 .env
+.env.*
+!.env.example
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+*.iml
+
+# Logs & local archives
+*.log
+*.zip
+
+# Rust (backend/)
+/backend/target/
+**/*.rs.bk
+
+# Flutter / Android (pensil_warung/)
+/pensil_warung/android/build/
+
+# Local AI & design tooling
+.claude/
+.agents/
+.design/
