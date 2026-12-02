@@ -4,12 +4,15 @@ use std::sync::Arc;
 
 use axum::http::StatusCode;
 use axum::response::IntoResponse;
-use backend::auth::perms::Permissions;
-use backend::catat::dto::Batch;
-use backend::catat::exec::execute;
-use backend::catat::plan::{Plan, ProductRef, Step};
-use backend::state::AppState;
-use backend::storage::Storage;
+use backend::adapters::http::error::AppError;
+use backend::adapters::http::state::AppState;
+use backend::adapters::pg::PgDatabase;
+use backend::application::ports::db::Database;
+use backend::application::ports::storage::Storage;
+use backend::application::usecases::catat::execute;
+use backend::domain::auth::Permissions;
+use backend::domain::catat::ops::Batch;
+use backend::domain::catat::plan::{Plan, ProductRef, Step};
 use common::{TestApp, TestResponse};
 use http_body_util::BodyExt;
 use rust_decimal::Decimal;
@@ -423,14 +426,17 @@ async fn permissions_are_checked_before_any_db_work() {
         .await
         .unwrap();
     let state = AppState {
+        db: backend::adapters::pg::PgDatabase::new(app.pool.clone()),
+        clock: backend::infrastructure::clock::SystemClock,
         pool: app.pool.clone(),
         config: app.config.clone(),
         perms: Arc::new(Permissions::load(&app.pool).await.unwrap()),
         google_keys: Arc::default(),
         storage: None,
+        photos: backend::infrastructure::image::ImageProcessor,
     };
-    app.router = backend::routes::router(state);
-    let cashier = backend::auth::jwt::issue_token(
+    app.router = backend::adapters::http::router::router(state);
+    let cashier = backend::infrastructure::jwt::issue_token(
         &app.config.jwt_secret,
         uid,
         3,
@@ -486,14 +492,13 @@ async fn run_plan(app: &TestApp, user: Uuid, steps: Vec<Step>) -> (StatusCode, V
             _ => 0,
         })
         .sum();
-    let mut client = app.client().await;
-    let tx = client.transaction().await.unwrap();
-    let err = match execute(&*tx, user, &batch(Uuid::new_v4()), Plan { steps, total }).await {
+    let mut tx = PgDatabase::new(app.pool.clone()).begin().await.unwrap();
+    let err = match execute(&mut tx, user, &batch(Uuid::new_v4()), Plan { steps, total }).await {
         Err(e) => e,
         Ok(_) => panic!("the executor accepted an oversell"),
     };
     drop(tx); // rollback
-    let res = err.into_response();
+    let res = AppError::from(err).into_response();
     let status = res.status();
     let bytes = res.into_body().collect().await.unwrap().to_bytes();
     let json: Value = serde_json::from_slice(&bytes).unwrap();
@@ -567,13 +572,12 @@ async fn executor_reports_a_lost_client_uuid_race_without_side_effects() {
         .await
         .unwrap();
 
-    let mut client = app.client().await;
-    let tx = client.transaction().await.unwrap();
+    let mut tx = PgDatabase::new(app.pool.clone()).begin().await.unwrap();
     let plan = Plan {
         steps: vec![sale(1, nasi, 2, 15000)],
         total: 30000,
     };
-    let out = execute(&*tx, uid, &batch(uuid), plan).await;
+    let out = execute(&mut tx, uid, &batch(uuid), plan).await;
     assert!(matches!(out, Ok(None)), "expected the conflict outcome");
     drop(tx);
 

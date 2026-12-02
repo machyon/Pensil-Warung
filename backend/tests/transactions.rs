@@ -1,7 +1,7 @@
 mod common;
 
 use axum::http::StatusCode;
-use backend::common::time::today_wib;
+use backend::domain::shared::time::wib_date;
 use common::{TestApp, TestResponse};
 use rust_decimal::Decimal;
 use serde_json::{Value, json};
@@ -100,7 +100,10 @@ async fn day_filter_uses_wib_boundaries_and_lists_newest_first() {
     let e = sell(&app, &t, &[("Nasi goreng", 1)]).await;
     let res = app.get(URL, Some(&t)).await;
     assert_eq!(ids(&res), [e]);
-    assert_eq!(res.json["day"]["date"], today_wib().to_string());
+    assert_eq!(
+        res.json["day"]["date"],
+        wib_date(time::OffsetDateTime::now_utc()).to_string()
+    );
 
     for bad in ["2026-13-01", "17-11-2026", "abc", ""] {
         let res = app.get(&day(bad), Some(&t)).await;
@@ -354,7 +357,7 @@ async fn broadcaster_cannot_read_or_void_transactions() {
         .unwrap()
         .get(0);
     // Same user, but the token carries the seeded `broadcaster` role (id 2).
-    let b = backend::auth::jwt::issue_token(
+    let b = backend::infrastructure::jwt::issue_token(
         &app.config.jwt_secret,
         uid,
         2,
@@ -748,8 +751,8 @@ async fn item_of_a_deleted_product_survives_a_revision() {
 
 #[tokio::test]
 async fn revise_needs_create_and_void_and_is_scoped_to_the_user() {
-    use backend::auth::perms::Permissions;
-    use backend::state::AppState;
+    use backend::adapters::http::state::AppState;
+    use backend::domain::auth::Permissions;
     use std::sync::Arc;
     let mut app = TestApp::new().await;
     let t = app
@@ -788,15 +791,18 @@ async fn revise_needs_create_and_void_and_is_scoped_to_the_user() {
         )
         .await
         .unwrap();
-    app.router = backend::routes::router(AppState {
+    app.router = backend::adapters::http::router::router(AppState {
+        db: backend::adapters::pg::PgDatabase::new(app.pool.clone()),
+        clock: backend::infrastructure::clock::SystemClock,
         pool: app.pool.clone(),
         config: app.config.clone(),
         perms: Arc::new(Permissions::load(&app.pool).await.unwrap()),
         google_keys: Arc::default(),
         storage: None,
+        photos: backend::infrastructure::image::ImageProcessor,
     });
     for role in [3, 2] {
-        let token = backend::auth::jwt::issue_token(
+        let token = backend::infrastructure::jwt::issue_token(
             &app.config.jwt_secret,
             uid,
             role,

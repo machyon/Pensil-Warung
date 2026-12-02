@@ -4,11 +4,18 @@ use std::sync::Arc;
 use clap::{Parser, Subcommand};
 use tracing_subscriber::EnvFilter;
 
-use backend::auth::perms::Permissions;
-use backend::config::{AppEnv, Config};
-use backend::state::AppState;
-use backend::storage::{Storage, TigrisStorage};
-use backend::{db, routes};
+use backend::adapters::http::router;
+use backend::adapters::http::state::AppState;
+use backend::adapters::pg::PgDatabase;
+use backend::application::ports::storage::Storage;
+use backend::application::usecases::auth;
+use backend::domain::auth::Permissions;
+use backend::domain::users::{ROLE_BROADCASTER, ROLE_USER};
+use backend::infrastructure::clock::SystemClock;
+use backend::infrastructure::config::{AppEnv, Config};
+use backend::infrastructure::db;
+use backend::infrastructure::image::ImageProcessor;
+use backend::infrastructure::storage::TigrisStorage;
 
 #[derive(Parser)]
 #[command(name = "backend", about = "Pensil Warung API server")]
@@ -53,8 +60,8 @@ async fn main() -> ExitCode {
     let result = match cli.command.unwrap_or(Command::Serve) {
         Command::Serve => serve(config).await,
         Command::Migrate => migrate(&config).await,
-        Command::Promote { email } => set_role(&config, &email, 2).await,
-        Command::Demote { email } => set_role(&config, &email, 1).await,
+        Command::Promote { email } => set_role(&config, &email, ROLE_BROADCASTER).await,
+        Command::Demote { email } => set_role(&config, &email, ROLE_USER).await,
     };
 
     match result {
@@ -98,18 +105,14 @@ async fn migrate(config: &Config) -> Result<(), AnyError> {
 /// Sets the role (1 user, 2 broadcaster). `token_version` is bumped in the same
 /// UPDATE so the old JWT is rejected and the user logs in again with the new role.
 async fn set_role(config: &Config, email: &str, role_id: i32) -> Result<(), AnyError> {
-    let pool = db::create_pool(config)?;
-    let client = pool.get().await?;
-    let row = client
-        .query_opt(
-            "UPDATE users SET role_id = $2, token_version = token_version + 1
-              WHERE email = lower($1) RETURNING email",
-            &[&email.trim(), &role_id],
-        )
-        .await?
-        .ok_or("no user with that email")?;
-    let role = if role_id == 2 { "broadcaster" } else { "user" };
-    println!("{} is now a {role}", row.get::<_, String>(0));
+    let db = PgDatabase::new(db::create_pool(config)?);
+    let email = auth::set_role(&db, email, role_id).await?;
+    let role = if role_id == ROLE_BROADCASTER {
+        "broadcaster"
+    } else {
+        "user"
+    };
+    println!("{email} is now a {role}");
     Ok(())
 }
 
@@ -125,13 +128,16 @@ async fn serve(config: Config) -> Result<(), AnyError> {
         tracing::warn!("Tigris is not configured: product photo routes return 503");
     }
     let state = AppState {
+        db: PgDatabase::new(pool.clone()),
+        clock: SystemClock,
         pool,
         config: Arc::new(config),
         perms,
         google_keys: Arc::default(),
         storage,
+        photos: ImageProcessor,
     };
-    let app = routes::router(state);
+    let app = router::router(state);
 
     let listener = tokio::net::TcpListener::bind(("0.0.0.0", port)).await?;
     tracing::info!(%port, "listening");

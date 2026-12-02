@@ -512,7 +512,7 @@ async fn analytics_are_private_and_need_the_permission() {
         .unwrap()
         .get(0);
     // Same user, but the token carries the seeded `broadcaster` role (id 2).
-    let b = backend::auth::jwt::issue_token(
+    let b = backend::infrastructure::jwt::issue_token(
         &app.config.jwt_secret,
         uid,
         2,

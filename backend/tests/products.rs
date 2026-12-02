@@ -1,6 +1,8 @@
 mod common;
 
-use backend::products::{self, NewProduct};
+use backend::adapters::http::error::AppError;
+use backend::adapters::pg::products;
+use backend::domain::products::NewProduct;
 use common::TestApp;
 use rust_decimal::Decimal;
 use uuid::Uuid;
@@ -75,8 +77,12 @@ async fn move_stock_find_by_name_and_delete() {
     assert_eq!(after, Decimal::from(5));
     let err = products::move_stock(&**client, p.id, Decimal::from(-9), "adjustment", None)
         .await
+        .map_err(AppError::from)
         .unwrap_err();
-    assert_eq!(err.code(), backend::error::ErrorCode::StockInsufficient);
+    assert_eq!(
+        err.code(),
+        backend::adapters::http::error::ErrorCode::StockInsufficient
+    );
 
     let found = products::find_by_name(&**client, siti, "  NASI   goreng ")
         .await
@@ -123,13 +129,17 @@ async fn duplicate_name_is_name_taken_ignoring_case_and_spaces() {
         &NewProduct::new(" nasi   GORENG", 1, 0).unwrap(),
     )
     .await
+    .map_err(AppError::from)
     .err()
     .unwrap();
-    assert_eq!(err.code(), backend::error::ErrorCode::NameTaken);
+    assert_eq!(
+        err.code(),
+        backend::adapters::http::error::ErrorCode::NameTaken
+    );
 }
 
 use axum::http::StatusCode;
-use backend::auth::jwt::issue_token;
+use backend::infrastructure::jwt::issue_token;
 use serde_json::{Value, json};
 
 const P: &str = "/api/v1/products";

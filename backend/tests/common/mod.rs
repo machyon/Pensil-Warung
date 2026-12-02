@@ -14,12 +14,15 @@ use std::sync::Arc;
 use axum::Router;
 use axum::body::Body;
 use axum::http::{HeaderMap, Method, Request, StatusCode, header};
-use backend::auth::perms::Permissions;
-use backend::config::Config;
-use backend::db;
-use backend::routes;
-use backend::state::AppState;
-use backend::storage::{MemoryStorage, Storage};
+use backend::adapters::http::router;
+use backend::adapters::http::state::AppState;
+use backend::adapters::pg::PgDatabase;
+use backend::application::ports::storage::Storage;
+use backend::domain::auth::Permissions;
+use backend::infrastructure::clock::SystemClock;
+use backend::infrastructure::config::Config;
+use backend::infrastructure::db;
+use backend::infrastructure::storage::MemoryStorage;
 use deadpool_postgres::{Object, Pool};
 use http_body_util::BodyExt;
 use serde_json::Value;
@@ -92,11 +95,14 @@ impl TestApp {
         let config = Arc::new(config);
         let storage = with_storage.then(|| Arc::new(MemoryStorage::default()));
         let state = AppState {
+            db: PgDatabase::new(pool.clone()),
+            clock: SystemClock,
             pool: pool.clone(),
             config: config.clone(),
             perms: Arc::default(),
             google_keys: Arc::default(),
             storage: storage.clone().map(|s| s as Arc<dyn Storage>),
+            photos: backend::infrastructure::image::ImageProcessor,
         };
 
         // Built before the migrations, so a failure below still drops the database.
@@ -120,7 +126,7 @@ impl TestApp {
             ),
             ..state
         };
-        app.router = routes::router(state);
+        app.router = router::router(state);
         app
     }
 
@@ -186,7 +192,7 @@ impl TestApp {
             )
             .await
             .expect("insert google identity");
-        backend::auth::jwt::issue_token(
+        backend::infrastructure::jwt::issue_token(
             &self.config.jwt_secret,
             id,
             1,
